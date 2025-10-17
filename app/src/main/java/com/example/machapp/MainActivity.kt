@@ -36,6 +36,8 @@ class MainActivity : AppCompatActivity() {
         // Pantallas principales (sin flecha de retroceso)
         appBarConfig = AppBarConfiguration(
             setOf(
+                R.id.logInFragment,
+                R.id.signUpFragment,
                 R.id.mainMenuFragment,
                 R.id.workOutFragment,
                 R.id.calendarFragment,
