@@ -71,7 +71,14 @@ class MainActivity : AppCompatActivity() {
             // Gestionar visibilidad
             if (destination.id == R.id.mainMenuFragment) {
                 bottomNavView.visibility = View.GONE
-            } else {
+            }
+            else if (destination.id == R.id.logInFragment) {
+                bottomNavView.visibility = View.GONE
+            }
+            else if (destination.id == R.id.signUpFragment) {
+                bottomNavView.visibility = View.GONE
+            }
+            else {
                 bottomNavView.visibility = View.VISIBLE
             }
 
