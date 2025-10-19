@@ -6,20 +6,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class WorkOutViewModel(private val workOutDao: WorkOutDao) : ViewModel() {
 
     private val _groups = MutableLiveData<Map<String, List<WorkOut>>>()
     val groups: LiveData<Map<String, List<WorkOut>>> = _groups
 
-    init {
-        refresh()
-    }
-
-    fun refresh() {
+    fun loadFromDb() {
         viewModelScope.launch(Dispatchers.IO) {
             val all = workOutDao.findAll()
-            _groups.postValue(groupByUserPolicy(all))
+            val grouped = groupByUserPolicy(all)
+            withContext(Dispatchers.Main) {
+                _groups.value = grouped
+            }
         }
     }
 
@@ -31,23 +31,5 @@ class WorkOutViewModel(private val workOutDao: WorkOutDao) : ViewModel() {
         } else {
             machappGrouped + mapOf("Mis rutinas" to othersList)
         }
-    }
-
-    suspend fun insert(workOut: WorkOut): Long {
-        val id = workOutDao.insert(workOut)
-        refresh()
-        return id
-    }
-
-    suspend fun update(workOut: WorkOut): Int {
-        val rows = workOutDao.update(workOut)
-        refresh()
-        return rows
-    }
-
-    suspend fun delete(workOut: WorkOut): Int {
-        val rows = workOutDao.delete(workOut)
-        refresh()
-        return rows
     }
 }

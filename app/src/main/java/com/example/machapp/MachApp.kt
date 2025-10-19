@@ -10,6 +10,6 @@ class MachApp : Application(){
             this,
             MachappDatabase::class.java,
             "machapp.db"
-        ).build()
+        ).createFromAsset("machapp.db").build()
     }
 }
