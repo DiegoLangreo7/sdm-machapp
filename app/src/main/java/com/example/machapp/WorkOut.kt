@@ -6,17 +6,16 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlinx.parcelize.Parcelize
-
-@Entity(tableName = "workOuts",
-    foreignKeys = [
-        ForeignKey(
-            entity = WorkOutSection::class,
-            parentColumns = ["id"],
-            childColumns = ["sectionId"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
-    indices = [Index("sectionId")])
+ //foreignKeys = [
+ //        ForeignKey(
+ //            entity = WorkOutSection::class,
+ //            parentColumns = ["id"],
+ //            childColumns = ["sectionId"],
+ //            onDelete = ForeignKey.CASCADE
+ //        )
+ //    ],
+//indices = [Index("sectionId")])
+@Entity(tableName = "workOuts")
 @Parcelize
 data class WorkOut(
     @PrimaryKey(autoGenerate = true)
@@ -26,5 +25,6 @@ data class WorkOut(
     val hardnessLevel: String,
     val workOutType: String,
     val imagenUrl: String,
-    val section: WorkOutSection? = null
+    val user : String
+    //val section: WorkOutSection? = null
 ) : Parcelable

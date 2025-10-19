@@ -16,7 +16,7 @@ class WorkOutAdapter(
     fun submit(list: List<WorkOut>) {
         items.clear()
         items.addAll(list)
-        //notifyDataSetChanged()
+        notifyDataSetChanged() // <— IMPORTANTE
     }
 
     inner class WorkOutViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -26,9 +26,7 @@ class WorkOutAdapter(
         init {
             view.setOnClickListener {
                 val pos = bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) {
-                    onItemClick(items[pos])
-                }
+                if (pos != RecyclerView.NO_POSITION) onItemClick(items[pos])
             }
         }
 
@@ -37,23 +35,15 @@ class WorkOutAdapter(
             val resId = itemView.context.resources.getIdentifier(
                 item.imagenUrl, "drawable", itemView.context.packageName
             )
-            if (resId != 0) {
-                imgIcon.setImageResource(resId)
-            } else {
-                imgIcon.setImageResource(android.R.drawable.ic_menu_help)
-            }
+            imgIcon.setImageResource(if (resId != 0) resId else android.R.drawable.ic_menu_help)
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorkOutViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_work_out, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_work_out, parent, false)
         return WorkOutViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: WorkOutViewHolder, position: Int) {
-        holder.bind(items[position])
-    }
-
+    override fun onBindViewHolder(holder: WorkOutViewHolder, position: Int) = holder.bind(items[position])
     override fun getItemCount(): Int = items.size
 }

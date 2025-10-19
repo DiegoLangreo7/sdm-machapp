@@ -6,107 +6,63 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-import com.google.android.material.snackbar.Snackbar
-
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
 
 class WorkOutFragment : Fragment() {
 
-    private var param1: String? = null
-    private var param2: String? = null
+    private lateinit var recyclerVertical: RecyclerView
+    private lateinit var groupAdapter: WorkOutGroupAdapter
 
-    private lateinit var recycler: RecyclerView
-    private lateinit var fab: ExtendedFloatingActionButton
-    private lateinit var adapter: WorkOutAdapter
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Infla el layout del fragment
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_work_out, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recycler = view.findViewById(R.id.recyclerTypeWorkOut)
-        fab = view.findViewById(R.id.floatingActionButton)
+        recyclerVertical = view.findViewById(R.id.recyclerTypeWorkOut)
+        recyclerVertical.layoutManager = LinearLayoutManager(requireContext())
 
-        recycler.layoutManager = GridLayoutManager(requireContext(), 2, GridLayoutManager.HORIZONTAL, false)
-
-        adapter = WorkOutAdapter { item ->
-            Toast.makeText(requireContext(), "Seleccionado: ${item.workOutName}", Toast.LENGTH_SHORT).show()
-        }
-
-        recycler.adapter = adapter
-        adapter.submit(dummyWorkOuts())
-
-        fab.setOnClickListener {
-            Snackbar.make(view, "Añadir rutina personalizada", Snackbar.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun dummyWorkOuts(): List<WorkOut> {
-        // NOTA: 'imagenUrl' debe coincidir con el nombre de un drawable (p.ej., ic_run)
-        // Crea 3-5 ejemplos para ver el carrusel
-        return listOf(
-            WorkOut(
-                id = 1,
-                workOutName = "Cardio rápido",
-                timeInMinutes = 20.0,
-                hardnessLevel = "Media",
-                workOutType = "Cardio",
-                imagenUrl = "baseline_home_24"
-            ),
-            WorkOut(
-                id = 2,
-                workOutName = "Fuerza full body",
-                timeInMinutes = 45.0,
-                hardnessLevel = "Alta",
-                workOutType = "Fuerza",
-                imagenUrl = "baseline_home_24"
-            ),
-            WorkOut(
-                id = 3,
-                workOutName = "Yoga suave",
-                timeInMinutes = 30.0,
-                hardnessLevel = "Baja",
-                workOutType = "Movilidad",
-                imagenUrl = "baseline_home_24"
-            ),
-            WorkOut(
-                id = 4,
-                workOutName = "Otra opcion",
-                timeInMinutes = 30.0,
-                hardnessLevel = "Baja",
-                workOutType = "Movilidad",
-                imagenUrl = "baseline_home_24"
-            )
-        )
-    }
-
-    companion object {
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            WorkOutFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+        groupAdapter = WorkOutGroupAdapter(
+            onItemClick = { item ->
+                Toast.makeText(requireContext(), "Seleccionado: ${item.workOutName}", Toast.LENGTH_SHORT).show()
             }
+        )
+        recyclerVertical.adapter = groupAdapter
+        val all = dummyWorkOuts()
+
+        // TÍTULO de cada fila = atributo del workout (aquí usamos workOutType)
+        val grouped = groupByUserPolicy(all)
+
+        groupAdapter.submitGroups(grouped)
     }
+    private fun groupByUserPolicy(all: List<WorkOut>): Map<String, List<WorkOut>> {
+        val (machappList, othersList) = all.partition { it.user.equals("machapp", ignoreCase = true) }
+
+        val machappGrouped = machappList.groupBy { it.workOutType } // varias filas por tipo
+
+        return if (othersList.isEmpty()) {
+            machappGrouped
+        } else {
+            // “Mis rutinas” siempre aparece si hay workouts de usuario != machapp
+            machappGrouped + mapOf("Mis rutinas" to othersList)
+        }
+    }
+    // Datos de ejemplo para ver la UI
+    private fun dummyWorkOuts(): List<WorkOut> = listOf(
+        WorkOut(1, "20 Minute HIIT Workout 01", 25.0, "Novato", "Perder peso", "baseline_home_24","machapp"),
+        WorkOut(2, "HIT Express", 20.0, "Novato", "Perder peso", "baseline_home_24","machapp"),
+        WorkOut(3, "@HIPERTROFIA 1 SYNERGYM", 40.0, "Novato", "Ganar músculo", "baseline_home_24","machapp"),
+        WorkOut(4, "@HIPERTROFIA 2 SYNERGYM", 45.0, "Intermedio", "Ganar músculo", "baseline_home_24","machapp"),
+        WorkOut(5, "@ESTIRAMIENTOS 1 SYNERGYM", 12.0, "Principiante", "Bienestar", "baseline_home_24","machapp"),
+        WorkOut(6, "@ESTIRAMIENTOS 2 SYNERGYM", 15.0, "Principiante", "Bienestar", "baseline_home_24","machapp"),
+        WorkOut(6, "@Manolos Bake 2 SYNERGYM", 15.0, "Principiante", "WorkShop", "baseline_home_24","machapp"),
+        WorkOut(6, "@Manolos Bake 2 SYNERGYM", 15.0, "Principiante", "Bienestar", "baseline_home_24","machapp"),
+        WorkOut(6, "@Manolos Bake 2 SYNERGYM", 15.0, "Principiante", "Ganar musculo", "baseline_home_24","La Pallaringa")
+
+
+
+
+        )
 }
