@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -45,7 +46,7 @@ class WorkOutFragment : Fragment() {
         recycler = view.findViewById(R.id.recyclerTypeWorkOut)
         fab = view.findViewById(R.id.floatingActionButton)
 
-        recycler.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        recycler.layoutManager = GridLayoutManager(requireContext(), 2, GridLayoutManager.HORIZONTAL, false)
 
         adapter = WorkOutAdapter { item ->
             Toast.makeText(requireContext(), "Seleccionado: ${item.workOutName}", Toast.LENGTH_SHORT).show()
@@ -82,6 +83,14 @@ class WorkOutFragment : Fragment() {
             WorkOut(
                 id = 3,
                 workOutName = "Yoga suave",
+                timeInMinutes = 30.0,
+                hardnessLevel = "Baja",
+                workOutType = "Movilidad",
+                imagenUrl = "baseline_home_24"
+            ),
+            WorkOut(
+                id = 4,
+                workOutName = "Otra opcion",
                 timeInMinutes = 30.0,
                 hardnessLevel = "Baja",
                 workOutType = "Movilidad",
