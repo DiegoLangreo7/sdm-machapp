@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("androidx.navigation.safeargs.kotlin")
+    id("kotlin-parcelize")
+    id("com.google.devtools.ksp") version "2.0.21-1.0.28"
 }
 
 android {
@@ -39,7 +41,7 @@ android {
 dependencies {
 
     implementation("androidx.cardview:cardview:1.0.0")
-
+    implementation(libs.coil)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -50,4 +52,18 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    //Librerías de corrutinas
+
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.2")
+
+    //Librerías de Room
+
+    val room_version = "2.8.2"
+    implementation("androidx.room:room-runtime:$room_version")
+    //Generación de código mediante KSP
+    ksp("androidx.room:room-compiler:$room_version")
+    //Extensiones de Kotlin y corrutinas
+    implementation("androidx.room:room-ktx:$room_version")
 }
