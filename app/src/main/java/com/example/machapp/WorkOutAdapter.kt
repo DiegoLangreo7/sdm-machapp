@@ -21,6 +21,7 @@ class WorkOutAdapter(
 
     inner class WorkOutViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val tvName: TextView = view.findViewById(R.id.tvOptionName)
+        private val tvDetail: TextView = view.findViewById(R.id.tvDetails)
         private val imgIcon: ImageView = view.findViewById(R.id.imgIcon)
 
         init {
@@ -32,6 +33,7 @@ class WorkOutAdapter(
 
         fun bind(item: WorkOut) {
             tvName.text = item.workOutName
+            tvDetail.text = "${item.timeInMinutes.toInt()} min – ${item.hardnessLevel} - ${item.workOutType}"
             val resId = itemView.context.resources.getIdentifier(
                 item.imagenUrl, "drawable", itemView.context.packageName
             )

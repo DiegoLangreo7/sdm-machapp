@@ -30,5 +30,11 @@
             android:paddingTop="8dp"
             android:text="Opción"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:id="@+id/tvDetails"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="TextView" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
