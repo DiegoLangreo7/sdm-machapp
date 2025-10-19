@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 
 class WorkOutAdapter(
     private val onItemClick: (WorkOut) -> Unit
@@ -34,6 +35,7 @@ class WorkOutAdapter(
         fun bind(item: WorkOut) {
             tvName.text = item.workOutName
             tvDetail.text = "${item.timeInMinutes.toInt()} min – ${item.hardnessLevel} - ${item.workOutType}"
+            imgIcon.load(item.imagenUrl)
             val resId = itemView.context.resources.getIdentifier(
                 item.imagenUrl, "drawable", itemView.context.packageName
             )
