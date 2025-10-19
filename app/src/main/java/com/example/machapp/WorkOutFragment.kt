@@ -5,21 +5,23 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.snackbar.Snackbar
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
-/**
- * A simple [Fragment] subclass.
- * Use the [WorkOutFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class WorkOutFragment : Fragment() {
-    // TODO: Rename and change types of parameters
+
     private var param1: String? = null
     private var param2: String? = null
+
+    private lateinit var recycler: RecyclerView
+    private lateinit var fab: ExtendedFloatingActionButton
+    private lateinit var adapter: WorkOutAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,20 +35,62 @@ class WorkOutFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
+        // Infla el layout del fragment
         return inflater.inflate(R.layout.fragment_work_out, container, false)
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        recycler = view.findViewById(R.id.recyclerTypeWorkOut)
+        fab = view.findViewById(R.id.floatingActionButton)
+
+        recycler.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+        adapter = WorkOutAdapter { item ->
+            Toast.makeText(requireContext(), "Seleccionado: ${item.workOutName}", Toast.LENGTH_SHORT).show()
+        }
+
+        recycler.adapter = adapter
+        adapter.submit(dummyWorkOuts())
+
+        fab.setOnClickListener {
+            Snackbar.make(view, "Añadir rutina personalizada", Snackbar.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun dummyWorkOuts(): List<WorkOut> {
+        // NOTA: 'imagenUrl' debe coincidir con el nombre de un drawable (p.ej., ic_run)
+        // Crea 3-5 ejemplos para ver el carrusel
+        return listOf(
+            WorkOut(
+                id = 1,
+                workOutName = "Cardio rápido",
+                timeInMinutes = 20.0,
+                hardnessLevel = "Media",
+                workOutType = "Cardio",
+                imagenUrl = "baseline_home_24"
+            ),
+            WorkOut(
+                id = 2,
+                workOutName = "Fuerza full body",
+                timeInMinutes = 45.0,
+                hardnessLevel = "Alta",
+                workOutType = "Fuerza",
+                imagenUrl = "baseline_home_24"
+            ),
+            WorkOut(
+                id = 3,
+                workOutName = "Yoga suave",
+                timeInMinutes = 30.0,
+                hardnessLevel = "Baja",
+                workOutType = "Movilidad",
+                imagenUrl = "baseline_home_24"
+            )
+        )
+    }
+
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment WorkOutFragment.
-         */
-        // TODO: Rename and change types and number of parameters
         @JvmStatic
         fun newInstance(param1: String, param2: String) =
             WorkOutFragment().apply {
