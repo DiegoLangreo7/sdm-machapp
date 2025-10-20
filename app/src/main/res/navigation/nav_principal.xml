@@ -30,7 +30,7 @@
         tools:layout="@layout/fragment_profile" />
     <fragment
         android:id="@+id/workOutFragment"
-        android:name="com.example.machapp.WorkOutFragment"
+        android:name="com.example.machapp.workout.WorkOutFragment"
         android:label="fragment_work_out"
         tools:layout="@layout/fragment_work_out" />
     <fragment
