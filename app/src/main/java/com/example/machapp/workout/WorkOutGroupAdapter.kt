@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.workout
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.machapp.R
 
 class WorkOutGroupAdapter(
     private val onItemClick: (WorkOut) -> Unit

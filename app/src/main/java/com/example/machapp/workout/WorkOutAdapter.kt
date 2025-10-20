@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.workout
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.example.machapp.R
 
 class WorkOutAdapter(
     private val onItemClick: (WorkOut) -> Unit

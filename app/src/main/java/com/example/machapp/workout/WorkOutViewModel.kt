@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.workout
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

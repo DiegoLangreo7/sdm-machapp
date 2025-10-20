@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.workout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
