@@ -32,7 +32,11 @@
         android:id="@+id/workOutFragment"
         android:name="com.example.machapp.workout.WorkOutFragment"
         android:label="fragment_work_out"
-        tools:layout="@layout/fragment_work_out" />
+        tools:layout="@layout/fragment_work_out" >
+        <action
+            android:id="@+id/action_workOutFragment_to_workOutDetailsFragment"
+            app:destination="@id/workOutDetailsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/progressFragment"
         android:name="com.example.machapp.ProgressFragment"
@@ -43,4 +47,9 @@
         android:name="com.example.machapp.CalendarFragment"
         android:label="fragment_calendar"
         tools:layout="@layout/fragment_calendar" />
+    <fragment
+        android:id="@+id/workOutDetailsFragment"
+        android:name="com.example.machapp.workOutDetailsFragment"
+        android:label="fragment_work_out_details"
+        tools:layout="@layout/fragment_work_out_details" />
 </navigation>
