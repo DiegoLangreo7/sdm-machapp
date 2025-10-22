@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
 
@@ -30,9 +31,9 @@ class WorkOutFragment : Fragment() {
         recyclerVertical = view.findViewById(R.id.recyclerTypeWorkOut)
         recyclerVertical.layoutManager = LinearLayoutManager(requireContext())
 
-        val groupAdapter = WorkOutGroupAdapter(
+        groupAdapter = WorkOutGroupAdapter(
             userGroupKey = WorkOutViewModel.USER_GROUP_KEY,
-            onItemClick = { workOut -> /* abrir rutina */ },
+            onItemClick = { workOut -> openDetails(workOut) },
             onAddClick = { /* abrir flujo de creación */ }
         )
         recyclerVertical.adapter = groupAdapter
@@ -42,5 +43,11 @@ class WorkOutFragment : Fragment() {
         }
 
         viewModel.loadFromDb()
+    }
+
+    private fun openDetails(item: WorkOut) {
+        // Usar Safe\-Args (directions) como en MainMenuFragment
+        val action = WorkOutFragmentDirections.actionWorkOutFragmentToWorkOutDetailsFragment(item)
+        findNavController().navigate(action)
     }
 }

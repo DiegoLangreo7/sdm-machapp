@@ -49,7 +49,11 @@
         tools:layout="@layout/fragment_calendar" />
     <fragment
         android:id="@+id/workOutDetailsFragment"
-        android:name="com.example.machapp.workOutDetailsFragment"
+        android:name="com.example.machapp.workout.WorkOutDetailsFragment"
         android:label="fragment_work_out_details"
-        tools:layout="@layout/fragment_work_out_details" />
+        tools:layout="@layout/fragment_work_out_details" >
+        <argument
+            android:name="arg_workout"
+            app:argType="com.example.machapp.workout.WorkOut" />
+    </fragment>
 </navigation>
