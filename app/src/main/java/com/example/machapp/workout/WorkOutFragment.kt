@@ -5,7 +5,6 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,19 +30,17 @@ class WorkOutFragment : Fragment() {
         recyclerVertical = view.findViewById(R.id.recyclerTypeWorkOut)
         recyclerVertical.layoutManager = LinearLayoutManager(requireContext())
 
-        groupAdapter = WorkOutGroupAdapter(
-            onItemClick = { item ->
-                Toast.makeText(requireContext(), "Seleccionado: ${item.workOutName}", Toast.LENGTH_SHORT).show()
-            }
+        val groupAdapter = WorkOutGroupAdapter(
+            userGroupKey = WorkOutViewModel.USER_GROUP_KEY,
+            onItemClick = { workOut -> /* abrir rutina */ },
+            onAddClick = { /* abrir flujo de creación */ }
         )
         recyclerVertical.adapter = groupAdapter
 
-        // Observar los datos de la BD ya agrupados
         viewModel.groups.observe(viewLifecycleOwner) { grouped ->
             groupAdapter.submitGroups(grouped)
         }
 
-        // Cargar desde Room
         viewModel.loadFromDb()
     }
 }
