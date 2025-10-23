@@ -1,25 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/workOutFragmentContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".WorkOutFragment">
+    tools:context=".workout.WorkOutFragment">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerTypeWorkOut"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         tools:listitem="@layout/recycler_options_work_out" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/floatingActionButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:layout_gravity="bottom|end"
-        android:text="Añadir rutina personalizada"
-        android:contentDescription="Añadir rutina personalizada"
-        app:icon="@android:drawable/ic_menu_add" />
 
 </FrameLayout>

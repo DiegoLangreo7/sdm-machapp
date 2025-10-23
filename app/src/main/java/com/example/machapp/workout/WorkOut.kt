@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.workout
 
 import android.os.Parcelable
 import androidx.room.Entity
