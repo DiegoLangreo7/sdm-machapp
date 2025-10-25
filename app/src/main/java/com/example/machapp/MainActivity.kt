@@ -36,6 +36,8 @@ class MainActivity : AppCompatActivity() {
         // Pantallas principales (sin flecha de retroceso)
         appBarConfig = AppBarConfiguration(
             setOf(
+                R.id.logInFragment,
+                R.id.signUpFragment,
                 R.id.mainMenuFragment,
                 R.id.workOutFragment,
                 R.id.calendarFragment,
@@ -71,7 +73,14 @@ class MainActivity : AppCompatActivity() {
             // Gestionar visibilidad
             if (destination.id == R.id.mainMenuFragment) {
                 bottomNavView.visibility = View.GONE
-            } else {
+            }
+            else if (destination.id == R.id.logInFragment) {
+                bottomNavView.visibility = View.GONE
+            }
+            else if (destination.id == R.id.signUpFragment) {
+                bottomNavView.visibility = View.GONE
+            }
+            else {
                 bottomNavView.visibility = View.VISIBLE
             }
 
