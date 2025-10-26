@@ -85,7 +85,7 @@
             android:id="@+id/nameEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Sofia Ramirez"
+            android:hint="Nombre"
             android:inputType="textPersonName"
             android:padding="16dp"
             android:textSize="16sp" />
@@ -126,7 +126,7 @@
             android:id="@+id/nicknameEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="sofiaramirez"
+            android:hint="Nickname"
             android:inputType="text"
             android:padding="16dp"
             android:textSize="16sp" />

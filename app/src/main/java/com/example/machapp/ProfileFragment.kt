@@ -6,20 +6,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {
 
-    // Referencia al View Binding para este fragmento
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
+
+    // Usamos activityViewModels para compartirlo con los fragmentos de edición
+    private val viewModel: ProfileViewModel by activityViewModels {
+        val app = (requireActivity().application as MachApp)
+        ProfileViewModelFactory(app.database.userDao(), app.sessionManager)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Infla el layout usando View Binding
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -27,7 +32,23 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Observar los datos del usuario
+        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
+            if (user != null) {
+                binding.userName.text = user.fullName
+                binding.userNickname.text = "@${user.username}"
+                // Aquí también podrías cargar la imagen de perfil si tuvieras el campo en la BD
+            } else {
+                // Si por alguna razón el usuario es nulo (sesión corrupta), volvemos al login
+                findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+            }
+        }
+
+        // Cargar los datos del usuario al crear la vista
+        viewModel.loadCurrentUser()
+
         binding.logoutButton.setOnClickListener {
+            viewModel.logout() // Limpia la sesión
             findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
         }
 
@@ -45,7 +66,6 @@ class ProfileFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Limpia la referencia al binding para evitar fugas de memoria
         _binding = null
     }
 }
