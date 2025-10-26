@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F5F5"
-    tools:context=".MainMenuFragment">
+    tools:context=".menu.MainMenuFragment">
 
     <!-- Título superior "Menú Principal" -->
 
@@ -14,8 +14,7 @@
         android:id="@+id/textViewWelcome"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Bienvenido, Usuario"
-        android:textColor="@android:color/black"
+        android:text="Bienvenido..." tools:text="Bienvenido, Usuario" android:textColor="@android:color/black"
         android:textSize="28sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"

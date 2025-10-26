@@ -1,11 +1,16 @@
-package com.example.machapp
+package com.example.machapp.menu
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.View
+import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
+import com.example.machapp.profile.ProfileViewModel
+import com.example.machapp.profile.ProfileViewModelFactory
+import com.example.machapp.R
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -20,6 +25,11 @@ private const val ARG_PARAM2 = "param2"
 class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
     private val viewModel by activityViewModels<MainViewModel>()
 
+    private val profileViewModel: ProfileViewModel by activityViewModels {
+        val app = (requireActivity().application as MachApp)
+        ProfileViewModelFactory(app.database.userDao(), app.sessionManager)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -27,6 +37,20 @@ class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
         val cardCalendar = view.findViewById<CardView>(R.id.cardCalendar)
         val cardProgess = view.findViewById<CardView>(R.id.cardProgress)
         val cardProfile = view.findViewById<CardView>(R.id.cardProfile)
+
+        val tvWelcome = view.findViewById<TextView>(R.id.textViewWelcome)
+
+        profileViewModel.currentUser.observe(viewLifecycleOwner) { user ->
+            if (user != null) {
+                // Actualiza el texto con el nombre real
+                tvWelcome.text = "Bienvenido, ${user.fullName}"
+            } else {
+                // Por si acaso, si no hay usuario
+                tvWelcome.text = "Bienvenido, Usuario"
+            }
+        }
+
+        profileViewModel.loadCurrentUser()
 
         cardWorkOut.setOnClickListener {
             navegarA(1)

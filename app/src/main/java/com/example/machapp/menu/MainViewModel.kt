@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.menu
 
 import androidx.lifecycle.ViewModel
 
