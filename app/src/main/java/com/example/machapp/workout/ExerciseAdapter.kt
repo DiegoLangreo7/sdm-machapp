@@ -1,6 +1,7 @@
 package com.example.machapp.workout
 
 
+
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,7 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.R
-import coil.load
+import coil.*
 
 class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
 
@@ -32,6 +33,9 @@ class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
                 crossfade(true)
                 placeholder(R.drawable.baseline_home_24)
                 error(R.drawable.baseline_home_24)
+                scale(coil.size.Scale.FILL)
+                fallback(R.drawable.baseline_home_24)
+
             }
         }
     }
