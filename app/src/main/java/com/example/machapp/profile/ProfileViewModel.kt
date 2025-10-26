@@ -1,13 +1,15 @@
-package com.example.machapp
+package com.example.machapp.profile
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.machapp.auth.User
+import com.example.machapp.auth.UserDao
+import com.example.machapp.data.SessionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 // Enum para resultados de actualización
 enum class UpdateResult {

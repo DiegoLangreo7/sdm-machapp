@@ -2,7 +2,9 @@ package com.example.machapp
 
 import android.app.Application
 import androidx.room.Room
-import com.example.machapp.MachappDatabase.Companion.MIGRATION_1_2 // <-- Importa la migración
+import com.example.machapp.data.MachappDatabase
+import com.example.machapp.data.MachappDatabase.Companion.MIGRATION_1_2 // <-- Importa la migración
+import com.example.machapp.data.SessionManager
 
 class MachApp : Application(){
 

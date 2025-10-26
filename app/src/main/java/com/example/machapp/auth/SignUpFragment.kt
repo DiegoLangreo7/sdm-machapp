@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.auth
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,11 +8,14 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import com.example.machapp.databinding.FragmentLogInBinding
+import com.example.machapp.MachApp
+import com.example.machapp.R
+import com.example.machapp.databinding.FragmentSignUpBinding // Y aquí también
 
-class LogInFragment : Fragment() {
 
-    private var _binding: FragmentLogInBinding? = null
+class SignUpFragment : Fragment() {
+
+    private var _binding: FragmentSignUpBinding? = null
     private val binding get() = _binding!!
 
     // Inyectar el ViewModel
@@ -25,45 +28,46 @@ class LogInFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentLogInBinding.inflate(inflater, container, false)
+        _binding = FragmentSignUpBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar el resultado del login
+        // Observar el resultado del registro
         viewModel.authResult.observe(viewLifecycleOwner) { result ->
             when (result) {
                 AuthResult.SUCCESS -> {
-                    Toast.makeText(context, "Inicio de sesión exitoso", Toast.LENGTH_SHORT).show()
-                    findNavController().navigate(R.id.action_logInFragment_to_mainMenuFragment)
+                    Toast.makeText(context, "Usuario registrado", Toast.LENGTH_SHORT).show()
+                    findNavController().navigate(R.id.action_signUpFragment_to_mainMenuFragment)
                 }
-                AuthResult.FAIL_INVALID_CREDENTIALS -> {
-                    Toast.makeText(context, "Email o contraseña incorrectos.", Toast.LENGTH_SHORT).show()
+                AuthResult.FAIL_EMAIL_EXISTS -> {
+                    Toast.makeText(context, "El email ya está en uso.", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    // Manejar otros errores si es necesario
-                    Toast.makeText(context, "Error desconocido.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Error de registro.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
 
-        binding.loginButton.setOnClickListener {
+        binding.signUpButton.setOnClickListener {
             val email = binding.emailEditText.text.toString().trim()
             val password = binding.passwordEditText.text.toString().trim()
+            val username = binding.usernameEditText.text.toString().trim()
 
-            if (email.isEmpty() || password.isEmpty()) {
+            if (email.isEmpty() || password.isEmpty() || username.isEmpty()) {
                 Toast.makeText(context, "Por favor, rellena todos los campos.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            // --- Lógica de LOGIN REAL ---
-            viewModel.login(email, password)
+            // --- Lógica de REGISTRO REAL ---
+            // Usamos 'username' para 'fullName' y 'username' ya que el layout solo tiene un campo
+            viewModel.signup(fullName = username, username = username, email = email, pass = password)
         }
 
-        binding.signUpPrompt.setOnClickListener {
-            findNavController().navigate(R.id.action_logInFragment_to_signUpFragment)
+        binding.signInPrompt.setOnClickListener {
+            findNavController().navigate(R.id.action_signUpFragment_to_logInFragment)
         }
     }
 

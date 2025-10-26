@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.auth
 
 import androidx.room.Entity
 import androidx.room.Index

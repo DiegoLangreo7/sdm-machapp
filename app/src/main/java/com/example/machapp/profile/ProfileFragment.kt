@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.profile
 
 import android.os.Bundle
 import android.util.Log
@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
+import com.example.machapp.R
 import com.example.machapp.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {

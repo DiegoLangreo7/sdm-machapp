@@ -1,9 +1,11 @@
-package com.example.machapp
+package com.example.machapp.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration // Importa esto
 import androidx.sqlite.db.SupportSQLiteDatabase // Importa esto
+import com.example.machapp.auth.User
+import com.example.machapp.auth.UserDao
 import com.example.machapp.workout.WorkOut
 import com.example.machapp.workout.WorkOutDao
 

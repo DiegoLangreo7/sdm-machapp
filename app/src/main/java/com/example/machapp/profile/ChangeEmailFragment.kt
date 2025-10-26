@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.profile
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -8,11 +8,11 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import com.example.machapp.databinding.FragmentChangePasswordBinding
+import com.example.machapp.databinding.FragmentChangeEmailBinding
 
-class ChangePasswordFragment : Fragment() {
+class ChangeEmailFragment : Fragment() {
 
-    private var _binding: FragmentChangePasswordBinding? = null
+    private var _binding: FragmentChangeEmailBinding? = null
     private val binding get() = _binding!!
 
     // Compartir ViewModel
@@ -22,7 +22,7 @@ class ChangePasswordFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        _binding = FragmentChangePasswordBinding.inflate(inflater, container, false)
+        _binding = FragmentChangeEmailBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -33,12 +33,16 @@ class ChangePasswordFragment : Fragment() {
         viewModel.updateResult.observe(viewLifecycleOwner) { result ->
             when (result) {
                 UpdateResult.SUCCESS -> {
-                    Toast.makeText(context, "Contraseña actualizada", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Email actualizado", Toast.LENGTH_SHORT).show()
                     viewModel.clearUpdateResult()
                     findNavController().popBackStack()
                 }
                 UpdateResult.FAIL_WRONG_PASSWORD -> {
-                    Toast.makeText(context, "La contraseña actual es incorrecta", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "La contraseña es incorrecta", Toast.LENGTH_SHORT).show()
+                    viewModel.clearUpdateResult()
+                }
+                UpdateResult.FAIL_EMAIL_TAKEN -> {
+                    Toast.makeText(context, "Ese email ya está en uso", Toast.LENGTH_SHORT).show()
                     viewModel.clearUpdateResult()
                 }
                 UpdateResult.FAIL_UNKNOWN -> {
@@ -49,22 +53,16 @@ class ChangePasswordFragment : Fragment() {
             }
         }
 
-        binding.saveNewPasswordButton.setOnClickListener {
-            val currentPass = binding.currentPasswordEditText.text.toString().trim()
-            val newPass = binding.newPasswordEditText.text.toString().trim()
-            val confirmPass = binding.confirmPasswordEditText.text.toString().trim()
+        binding.saveNewEmailButton.setOnClickListener {
+            val newEmail = binding.newEmailEditText.text.toString().trim()
+            val password = binding.passwordConfirmEditText.text.toString().trim()
 
-            if (currentPass.isEmpty() || newPass.isEmpty() || confirmPass.isEmpty()) {
+            if (newEmail.isEmpty() || password.isEmpty()) {
                 Toast.makeText(context, "Rellena todos los campos", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            if (newPass != confirmPass) {
-                Toast.makeText(context, "Las nuevas contraseñas no coinciden", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            viewModel.updatePassword(currentPass, newPass)
+            viewModel.updateEmail(newEmail, password)
         }
     }
 

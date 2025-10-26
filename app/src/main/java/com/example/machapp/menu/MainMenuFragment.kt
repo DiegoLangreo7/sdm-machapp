@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.menu
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -7,6 +7,10 @@ import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
+import com.example.machapp.profile.ProfileViewModel
+import com.example.machapp.profile.ProfileViewModelFactory
+import com.example.machapp.R
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER

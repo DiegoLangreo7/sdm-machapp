@@ -1,4 +1,4 @@
-package com.example.machapp
+package com.example.machapp.data
 
 import android.content.Context
 import android.content.SharedPreferences

@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/mainMenuFragment"
-        android:name="com.example.machapp.MainMenuFragment"
+        android:name="com.example.machapp.menu.MainMenuFragment"
         android:label="fragment_main_menu"
         tools:layout="@layout/fragment_main_menu">
         <action
@@ -25,7 +25,7 @@
     </fragment>
     <fragment
         android:id="@+id/profileFragment"
-        android:name="com.example.machapp.ProfileFragment"
+        android:name="com.example.machapp.profile.ProfileFragment"
         android:label="fragment_profile"
         tools:layout="@layout/fragment_profile" >
         <action
@@ -54,17 +54,17 @@
     </fragment>
     <fragment
         android:id="@+id/progressFragment"
-        android:name="com.example.machapp.ProgressFragment"
+        android:name="com.example.machapp.progress.ProgressFragment"
         android:label="fragment_progress"
         tools:layout="@layout/fragment_progress" />
     <fragment
         android:id="@+id/calendarFragment"
-        android:name="com.example.machapp.CalendarFragment"
+        android:name="com.example.machapp.calendar.CalendarFragment"
         android:label="fragment_calendar"
         tools:layout="@layout/fragment_calendar" />
     <fragment
         android:id="@+id/logInFragment"
-        android:name="com.example.machapp.LogInFragment"
+        android:name="com.example.machapp.auth.LogInFragment"
         android:label="fragment_log_in"
         tools:layout="@layout/fragment_log_in">
         <action
@@ -76,7 +76,7 @@
     </fragment>
     <fragment
         android:id="@+id/signUpFragment"
-        android:name="com.example.machapp.SignUpFragment"
+        android:name="com.example.machapp.auth.SignUpFragment"
         android:label="fragment_sign_up"
         tools:layout="@layout/fragment_sign_up">
         <action
@@ -88,17 +88,17 @@
     </fragment>
     <fragment
         android:id="@+id/editProfileFragment"
-        android:name="com.example.machapp.EditProfileFragment"
+        android:name="com.example.machapp.profile.EditProfileFragment"
         android:label="fragment_edit_profile"
         tools:layout="@layout/fragment_edit_profile" />
     <fragment
         android:id="@+id/changePasswordFragment"
-        android:name="com.example.machapp.ChangePasswordFragment"
+        android:name="com.example.machapp.profile.ChangePasswordFragment"
         android:label="fragment_change_password"
         tools:layout="@layout/fragment_change_password" />
     <fragment
         android:id="@+id/changeEmailFragment"
-        android:name="com.example.machapp.ChangeEmailFragment"
+        android:name="com.example.machapp.profile.ChangeEmailFragment"
         android:label="fragment_change_email"
         tools:layout="@layout/fragment_change_email" />
     <fragment
