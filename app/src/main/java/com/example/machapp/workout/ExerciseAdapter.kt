@@ -1,11 +1,14 @@
 package com.example.machapp.workout
 
+
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.R
+import coil.load
 
 class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
 
@@ -20,10 +23,16 @@ class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
         private val tvTitle: TextView = view.findViewById(R.id.tvExerciseTitle)
         private val tvMeta: TextView = view.findViewById(R.id.tvExerciseMeta)
+        private val imgExercise: ImageView = view.findViewById(R.id.imgExercise)
 
         fun bind(item: Exercise) {
             tvTitle.text = item.title
             tvMeta.text = item.description
+            imgExercise.load(item.imagenUrl) {
+                crossfade(true)
+                placeholder(R.drawable.baseline_home_24)
+                error(R.drawable.baseline_home_24)
+            }
         }
     }
 
