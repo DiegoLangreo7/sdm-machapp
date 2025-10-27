@@ -11,13 +11,14 @@
         android:id="@+id/signUpIcon"
         android:layout_width="60dp"
         android:layout_height="60dp"
+        android:layout_marginTop="70dp"
         android:src="@drawable/baseline_group_add_24"
         app:layout_constraintBottom_toTopOf="@+id/signUpTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed"
-        app:tint="#0D6EFD" />
+        app:tint="#6C63FF" />
 
     <TextView
         android:id="@+id/signUpTitle"
@@ -139,7 +140,7 @@
         android:layout_marginStart="32dp"
         android:layout_marginTop="32dp"
         android:layout_marginEnd="32dp"
-        android:backgroundTint="#0D6EFD"
+        android:backgroundTint="#6C63FF"
         android:paddingTop="14dp"
         android:paddingBottom="14dp"
         android:text="Sign Up"
@@ -155,12 +156,12 @@
         android:id="@+id/signInPrompt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="32dp"
+        android:layout_marginTop="24dp"
         android:text="Already have an account? Sign In"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="#6C63FF"
         android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/signUpButton" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
