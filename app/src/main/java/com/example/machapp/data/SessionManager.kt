@@ -4,28 +4,20 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class SessionManager(context: Context) {
-
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("MachAppPrefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences("machapp_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        private const val USER_ID_KEY = "user_id"
+        private const val KEY_USER_ID = "key_user_id"
     }
 
-    fun saveUserId(id: Int) {
-        val editor = prefs.edit()
-        editor.putInt(USER_ID_KEY, id)
-        editor.apply()
+    fun saveUserId(id: Long) {
+        prefs.edit().putLong(KEY_USER_ID, id).apply()
     }
 
-    fun getUserId(): Int? {
-        val id = prefs.getInt(USER_ID_KEY, -1)
-        return if (id == -1) null else id
-    }
+    fun getUserId(): Long = prefs.getLong(KEY_USER_ID, 0L)
 
-    fun clearSession() {
-        val editor = prefs.edit()
-        editor.remove(USER_ID_KEY)
-        editor.apply()
+    fun clear() {
+        prefs.edit().remove(KEY_USER_ID).apply()
     }
 }

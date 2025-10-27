@@ -8,7 +8,6 @@ import androidx.room.Update
 
 @Dao
 interface WorkOutDao {
-
     @Query("SELECT * FROM workOuts")
     suspend fun findAll(): List<WorkOut>
 
@@ -20,6 +19,4 @@ interface WorkOutDao {
 
     @Delete
     suspend fun delete(workOut: WorkOut): Int
-
-
 }
