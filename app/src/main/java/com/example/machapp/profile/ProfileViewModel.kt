@@ -19,7 +19,10 @@ enum class UpdateResult {
     FAIL_UNKNOWN
 }
 
-class ProfileViewModel(private val userDao: UserDao, private val sessionManager: SessionManager) : ViewModel() {
+class ProfileViewModel(
+    private val userDao: UserDao,
+    private val sessionManager: SessionManager
+) : ViewModel() {
 
     // LiveData para el usuario actual
     private val _currentUser = MutableLiveData<User?>()
@@ -27,14 +30,15 @@ class ProfileViewModel(private val userDao: UserDao, private val sessionManager:
 
     // LiveData para resultados de operaciones
     private val _updateResult = MutableLiveData<UpdateResult?>()
-    val updateResult: MutableLiveData<UpdateResult?> = _updateResult
+    val updateResult: LiveData<UpdateResult?> = _updateResult
 
     private var userCache: User? = null // Caché simple del usuario
 
     fun loadCurrentUser() {
         val userId = sessionManager.getUserId()
-        if (userId == null) {
+        if (userId == 0L) {
             _currentUser.postValue(null)
+            userCache = null
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -45,18 +49,19 @@ class ProfileViewModel(private val userDao: UserDao, private val sessionManager:
     }
 
     fun logout() {
-        sessionManager.clearSession()
+        sessionManager.clear()
+        userCache = null
+        _currentUser.postValue(null)
     }
 
     fun updateUserProfile(fullName: String, username: String) {
-        val user = userCache ?: return // Usar usuario cacheado
-
+        val user = userCache ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val updatedUser = user.copy(fullName = fullName, username = username)
                 userDao.update(updatedUser)
-                userCache = updatedUser // Actualizar caché
-                _currentUser.postValue(updatedUser) // Notificar a la UI
+                userCache = updatedUser
+                _currentUser.postValue(updatedUser)
                 _updateResult.postValue(UpdateResult.SUCCESS)
             } catch (e: Exception) {
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
@@ -74,19 +79,17 @@ class ProfileViewModel(private val userDao: UserDao, private val sessionManager:
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // Verificar si el nuevo email ya está en uso
                 if (userDao.findByEmail(newEmail) != null) {
                     _updateResult.postValue(UpdateResult.FAIL_EMAIL_TAKEN)
                     return@launch
                 }
-
                 val updatedUser = user.copy(email = newEmail)
                 userDao.update(updatedUser)
                 userCache = updatedUser
                 _currentUser.postValue(updatedUser)
                 _updateResult.postValue(UpdateResult.SUCCESS)
             } catch (e: Exception) {
-                _updateResult.postValue(UpdateResult.FAIL_UNKNOWN) // Podría ser por la constraint 'unique'
+                _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
             }
         }
     }
@@ -113,7 +116,7 @@ class ProfileViewModel(private val userDao: UserDao, private val sessionManager:
 
     // Resetea el estado del resultado para no re-trigger en la UI
     fun clearUpdateResult() {
-        _updateResult.value = null
+        _updateResult.postValue(null)
     }
 }
 

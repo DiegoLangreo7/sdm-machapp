@@ -17,7 +17,10 @@ enum class AuthResult {
     FAIL_UNKNOWN
 }
 
-class AuthViewModel(private val userDao: UserDao, private val sessionManager: SessionManager) : ViewModel() {
+class AuthViewModel(
+    private val userDao: UserDao,
+    private val sessionManager: SessionManager
+) : ViewModel() {
 
     private val _authResult = MutableLiveData<AuthResult>()
     val authResult: LiveData<AuthResult> = _authResult
@@ -25,12 +28,12 @@ class AuthViewModel(private val userDao: UserDao, private val sessionManager: Se
     fun login(email: String, pass: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val user = userDao.login(email, pass)
-                if (user != null) {
-                    sessionManager.saveUserId(user.id)
-                    _authResult.postValue(AuthResult.SUCCESS)
-                } else {
+                val user = userDao.findByEmail(email)
+                if (user == null || user.password != pass) {
                     _authResult.postValue(AuthResult.FAIL_INVALID_CREDENTIALS)
+                } else {
+                    sessionManager.saveUserId(user.id) // id es Long
+                    _authResult.postValue(AuthResult.SUCCESS)
                 }
             } catch (e: Exception) {
                 _authResult.postValue(AuthResult.FAIL_UNKNOWN)
@@ -41,18 +44,20 @@ class AuthViewModel(private val userDao: UserDao, private val sessionManager: Se
     fun signup(fullName: String, username: String, email: String, pass: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // Primero, verifica si el email ya existe
                 if (userDao.findByEmail(email) != null) {
                     _authResult.postValue(AuthResult.FAIL_EMAIL_EXISTS)
                     return@launch
                 }
 
-                // Si no existe, crea el usuario
-                val newUser = User(fullName = fullName, username = username, email = email, password = pass)
-                val newId = userDao.insert(newUser)
-                sessionManager.saveUserId(newId.toInt())
+                val newUser = User(
+                    fullName = fullName,
+                    username = username,
+                    email = email,
+                    password = pass
+                )
+                val newId = userDao.insert(newUser) // devuelve Long
+                sessionManager.saveUserId(newId) // guardar como Long
                 _authResult.postValue(AuthResult.SUCCESS)
-
             } catch (e: Exception) {
                 _authResult.postValue(AuthResult.FAIL_UNKNOWN)
             }

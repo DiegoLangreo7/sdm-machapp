@@ -18,7 +18,8 @@ class WorkOutFragment : Fragment() {
     private lateinit var groupAdapter: WorkOutGroupAdapter
 
     private val viewModel: WorkOutViewModel by viewModels {
-        WorkOutModelFactory((requireActivity().application as MachApp).database.workOutDao())
+        val app = (requireActivity().application as MachApp)
+        WorkOutModelFactory(app.database.workOutDao(), app.sessionManager)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -34,7 +35,7 @@ class WorkOutFragment : Fragment() {
         groupAdapter = WorkOutGroupAdapter(
             userGroupKey = WorkOutViewModel.USER_GROUP_KEY,
             onItemClick = { workOut -> openDetails(workOut) },
-            onAddClick = { /* abrir flujo de creación */ }
+            onAddClick = { /* crear entrenamiento */ }
         )
         recyclerVertical.adapter = groupAdapter
 
@@ -46,7 +47,6 @@ class WorkOutFragment : Fragment() {
     }
 
     private fun openDetails(item: WorkOut) {
-        // Usar Safe\-Args (directions) como en MainMenuFragment
         val action = WorkOutFragmentDirections.actionWorkOutFragmentToWorkOutDetailsFragment(item)
         findNavController().navigate(action)
     }

@@ -6,13 +6,13 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "users",
-    indices = [Index(value = ["email"], unique = true)] // El email debe ser único
+    indices = [Index(value = ["email"], unique = true)]
 )
 data class User(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id: Long = 0L,
     val fullName: String,
-    val username: String, // El @nickname
+    val username: String,
     val email: String,
-    val password: String // NOTA: En producción, esto debería ser un hash
+    val password: String
 )
