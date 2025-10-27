@@ -19,7 +19,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class WorkOut(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id:Long = 0,
     val workOutName: String,
     val timeInMinutes: Double,
     val hardnessLevel: String,
