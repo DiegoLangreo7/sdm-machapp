@@ -51,7 +51,6 @@ class ProfileFragment : Fragment() {
 
         binding.logoutButton.setOnClickListener {
             viewModel.logout() // Limpia la sesión
-            findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
         }
 
         binding.editProfileCard.setOnClickListener {
