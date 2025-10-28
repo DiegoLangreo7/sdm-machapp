@@ -1,5 +1,6 @@
 package com.example.machapp.profile
 
+import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -16,6 +17,7 @@ enum class UpdateResult {
     SUCCESS,
     FAIL_WRONG_PASSWORD,
     FAIL_EMAIL_TAKEN,
+    FAIL_PASSWORD_IS_SAME,
     FAIL_UNKNOWN
 }
 
@@ -28,6 +30,10 @@ class ProfileViewModel(
     private val _currentUser = MutableLiveData<User?>()
     val currentUser: LiveData<User?> = _currentUser
 
+    // LiveData para la imagen de perfil
+    private val _profileImageUri = MutableLiveData<String?>()
+    val profileImageUri: LiveData<String?> = _profileImageUri
+
     // LiveData para resultados de operaciones
     private val _updateResult = MutableLiveData<UpdateResult?>()
     val updateResult: LiveData<UpdateResult?> = _updateResult
@@ -35,12 +41,17 @@ class ProfileViewModel(
     private var userCache: User? = null // Caché simple del usuario
 
     fun loadCurrentUser() {
+
         val userId = sessionManager.getUserId()
         if (userId == 0L) {
             _currentUser.postValue(null)
             userCache = null
             return
         }
+
+        val imageUri = sessionManager.getProfileImageUri(userId)
+        _profileImageUri.postValue(imageUri)
+
         viewModelScope.launch(Dispatchers.IO) {
             val user = userDao.findById(userId)
             userCache = user // Almacena en caché
@@ -52,6 +63,16 @@ class ProfileViewModel(
         sessionManager.clear()
         userCache = null
         _currentUser.postValue(null)
+        _profileImageUri.postValue(null)
+    }
+
+    fun updateProfileImage(uri: String) {
+        val userId = userCache?.id
+        // Asegúrate de que tenemos un usuario en caché antes de guardar
+        if (userId != null && userId != 0L) {
+            sessionManager.saveProfileImageUri(uri, userId)
+            _profileImageUri.postValue(uri)
+        }
     }
 
     fun updateUserProfile(fullName: String, username: String) {
@@ -99,6 +120,11 @@ class ProfileViewModel(
 
         if (user.password != oldPassword) {
             _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
+            return
+        }
+
+        if (user.password == newPassword) {
+            _updateResult.postValue(UpdateResult.FAIL_PASSWORD_IS_SAME)
             return
         }
 

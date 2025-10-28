@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.databinding.FragmentChangeEmailBinding
+import com.example.machapp.util.ValidationUtils
 
 class ChangeEmailFragment : Fragment() {
 
@@ -59,6 +60,11 @@ class ChangeEmailFragment : Fragment() {
 
             if (newEmail.isEmpty() || password.isEmpty()) {
                 Toast.makeText(context, "Rellena todos los campos", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidEmail(newEmail)) {
+                Toast.makeText(context, "El formato del email no es válido.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

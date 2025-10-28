@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.databinding.FragmentChangePasswordBinding
+import com.example.machapp.util.ValidationUtils
 
 class ChangePasswordFragment : Fragment() {
 
@@ -41,6 +42,10 @@ class ChangePasswordFragment : Fragment() {
                     Toast.makeText(context, "La contraseña actual es incorrecta", Toast.LENGTH_SHORT).show()
                     viewModel.clearUpdateResult()
                 }
+                UpdateResult.FAIL_PASSWORD_IS_SAME -> {
+                    Toast.makeText(context, "La nueva contraseña no puede ser igual a la anterior.", Toast.LENGTH_SHORT).show()
+                    viewModel.clearUpdateResult()
+                }
                 UpdateResult.FAIL_UNKNOWN -> {
                     Toast.makeText(context, "Error al actualizar", Toast.LENGTH_SHORT).show()
                     viewModel.clearUpdateResult()
@@ -61,6 +66,13 @@ class ChangePasswordFragment : Fragment() {
 
             if (newPass != confirmPass) {
                 Toast.makeText(context, "Las nuevas contraseñas no coinciden", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val passwordErrors = ValidationUtils.getPasswordErrors(newPass)
+            if (passwordErrors.isNotEmpty()) {
+                // Muestra el primer error de la lista
+                Toast.makeText(context, passwordErrors.first(), Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
 

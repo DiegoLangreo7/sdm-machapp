@@ -10,7 +10,8 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
-import com.example.machapp.databinding.FragmentSignUpBinding // Y aquí también
+import com.example.machapp.databinding.FragmentSignUpBinding
+import com.example.machapp.util.ValidationUtils
 
 
 class SignUpFragment : Fragment() {
@@ -61,6 +62,18 @@ class SignUpFragment : Fragment() {
                 return@setOnClickListener
             }
 
+            if (!ValidationUtils.isValidEmail(email)) {
+                Toast.makeText(context, "El formato del email no es válido.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val passwordErrors = ValidationUtils.getPasswordErrors(password)
+            if (passwordErrors.isNotEmpty()) {
+                // Muestra el primer error de la lista
+                Toast.makeText(context, passwordErrors.first(), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             // --- Lógica de REGISTRO REAL ---
             // Usamos 'username' para 'fullName' y 'username' ya que el layout solo tiene un campo
             viewModel.signup(fullName = username, username = username, email = email, pass = password)
@@ -75,4 +88,5 @@ class SignUpFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+
 }
