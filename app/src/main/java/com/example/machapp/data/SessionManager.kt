@@ -9,7 +9,7 @@ class SessionManager(context: Context) {
 
     companion object {
         private const val KEY_USER_ID = "key_user_id"
-        private const val USER_IMAGE_URI = "user_image_uri"
+        private const val PREFIX_IMAGE_URI = "image_uri_"
     }
 
     fun saveUserId(id: Long) {
@@ -18,16 +18,21 @@ class SessionManager(context: Context) {
 
     fun getUserId(): Long = prefs.getLong(KEY_USER_ID, 0L)
 
-    fun saveProfileImageUri(uri: String) {
-        prefs.edit().putString(USER_IMAGE_URI, uri).apply()
+    fun saveProfileImageUri(uri: String, userId: Long) {
+        // Crea una clave única para cada usuario, ej: "key_image_uri_1"
+        val key = "$PREFIX_IMAGE_URI$userId"
+        prefs.edit().putString(key, uri).apply()
     }
 
-    fun getProfileImageUri(): String? = prefs.getString(USER_IMAGE_URI, null)
+    fun getProfileImageUri(userId: Long): String? {
+        // Lee la clave única de ese usuario
+        val key = "$PREFIX_IMAGE_URI$userId"
+        return prefs.getString(key, null)
+    }
 
     fun clear() {
         prefs.edit()
             .remove(KEY_USER_ID)
-            .remove(USER_IMAGE_URI)
             .apply()
     }
 }

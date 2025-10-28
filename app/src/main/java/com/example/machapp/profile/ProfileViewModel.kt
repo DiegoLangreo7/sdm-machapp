@@ -41,8 +41,6 @@ class ProfileViewModel(
     private var userCache: User? = null // Caché simple del usuario
 
     fun loadCurrentUser() {
-        val imageUri = sessionManager.getProfileImageUri()
-        _profileImageUri.postValue(imageUri)
 
         val userId = sessionManager.getUserId()
         if (userId == 0L) {
@@ -50,6 +48,10 @@ class ProfileViewModel(
             userCache = null
             return
         }
+
+        val imageUri = sessionManager.getProfileImageUri(userId)
+        _profileImageUri.postValue(imageUri)
+
         viewModelScope.launch(Dispatchers.IO) {
             val user = userDao.findById(userId)
             userCache = user // Almacena en caché
@@ -65,8 +67,12 @@ class ProfileViewModel(
     }
 
     fun updateProfileImage(uri: String) {
-        sessionManager.saveProfileImageUri(uri)
-        _profileImageUri.postValue(uri)
+        val userId = userCache?.id
+        // Asegúrate de que tenemos un usuario en caché antes de guardar
+        if (userId != null && userId != 0L) {
+            sessionManager.saveProfileImageUri(uri, userId)
+            _profileImageUri.postValue(uri)
+        }
     }
 
     fun updateUserProfile(fullName: String, username: String) {
