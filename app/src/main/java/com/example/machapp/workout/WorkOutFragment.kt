@@ -35,7 +35,8 @@ class WorkOutFragment : Fragment() {
         groupAdapter = WorkOutGroupAdapter(
             userGroupKey = WorkOutViewModel.USER_GROUP_KEY,
             onItemClick = { workOut -> openDetails(workOut) },
-            onAddClick = { /* crear entrenamiento */ }
+            onAddClick = { findNavController().navigate(R.id.action_workOutFragment_to_addWorkOutFragment)
+            }
         )
         recyclerVertical.adapter = groupAdapter
 
