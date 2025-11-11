@@ -47,10 +47,13 @@
         android:id="@+id/workOutFragment"
         android:name="com.example.machapp.workout.WorkOutFragment"
         android:label="fragment_work_out"
-        tools:layout="@layout/fragment_work_out" >
+        tools:layout="@layout/fragment_work_out">
         <action
             android:id="@+id/action_workOutFragment_to_workOutDetailsFragment"
             app:destination="@id/workOutDetailsFragment" />
+        <action
+            android:id="@+id/action_workOutFragment_to_addWorkOutFragment"
+            app:destination="@id/addWorkOutFragment" />
     </fragment>
     <fragment
         android:id="@+id/progressFragment"
@@ -110,4 +113,8 @@
             android:name="arg_workout"
             app:argType="com.example.machapp.workout.WorkOut" />
     </fragment>
+    <fragment
+        android:id="@+id/addWorkOutFragment"
+        android:name="com.example.machapp.workout.AddWorkOutFragment"
+        android:label="Añadir rutina" />
 </navigation>

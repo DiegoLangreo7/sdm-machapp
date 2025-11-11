@@ -11,6 +11,9 @@ interface WorkOutDao {
     @Query("SELECT * FROM workOuts")
     suspend fun findAll(): List<WorkOut>
 
+    @Query("SELECT * FROM workOuts WHERE id = :id LIMIT 1")
+    suspend fun findById(id: Long): WorkOut?
+
     @Insert
     suspend fun insert(workOut: WorkOut): Long
 
