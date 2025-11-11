@@ -6,8 +6,10 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.PopupMenu
 import android.widget.Toast
+import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -31,7 +33,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
     private var isOwner: Boolean = false
     private lateinit var exerciseAdapter: ExerciseAdapter
 
-    // Vista \“ancla\” para el popup en el icono del menú (3 puntos)
+    // Vista ancla para el popup
     private var overflowAnchor: View? = null
 
     private val viewModel: WorkOutDetailsViewModel by viewModels {
@@ -52,7 +54,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
         val rv = view.findViewById<RecyclerView>(R.id.rvExercises)
         exerciseAdapter = ExerciseAdapter()
-        rv.layoutManager = LinearLayoutManager(requireContext()) // FIX: sin esto no se pinta nada
+        rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = exerciseAdapter
 
         viewModel.exercises.observe(viewLifecycleOwner) { exerciseAdapter.submit(it) }
@@ -68,22 +70,50 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
                 menu.clear()
                 if (isOwner) {
                     menuInflater.inflate(R.menu.menu_workout_detail, menu)
-                    // Intentar obtener la vista del ítem del ActionBar para anclar el Popup
-                    overflowAnchor = requireActivity().findViewById(R.id.action_more)
+                    // Intenta capturar el botón como ancla cuando el menú ya está inflado
+                    view?.post {
+                        overflowAnchor = requireActivity().findViewById(R.id.action_more)
+                    }
                 }
             }
+
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_more -> {
-                        // Ancla bajo el icono; si no se encuentra, usar la raíz del fragmento como respaldo
-                        val anchor = overflowAnchor ?: view ?: requireView()
-                        showActionsPopup(anchor)
+                        showActionsPopup(resolveOverflowAnchor())
                         true
                     }
                     else -> false
                 }
             }
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    // Resuelve un ancla fiable: 1) botón del menú, 2) ancla invisible en la esquina superior derecha
+    private fun resolveOverflowAnchor(): View {
+        overflowAnchor?.let { return it }
+
+        // 1) Intentar el propio item de acción
+        requireActivity().findViewById<View>(R.id.action_more)?.let {
+            overflowAnchor = it
+            return it
+        }
+
+        // 2) Crear ancla invisible en la raíz de contenido (FrameLayout)
+        val contentRoot = requireActivity().findViewById<View>(android.R.id.content) as? ViewGroup
+        if (contentRoot != null) {
+            val fake = View(requireContext())
+            val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.END)
+            val dp = resources.displayMetrics.density
+            lp.topMargin = (8 * dp).toInt()      // separa del borde superior
+            lp.marginEnd = (8 * dp).toInt()      // separa del borde derecho
+            contentRoot.addView(fake, lp)
+            overflowAnchor = fake
+            return fake
+        }
+
+        // Último recurso (evita que salga abajo en la mayoría de casos)
+        return requireView()
     }
 
     private fun showActionsPopup(anchor: View) {
