@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Colores para la gráfica -->
+    <color name="chart_line">#0D6EFD</color>
+    <color name="green_success">#198754</color>
+    <color name="red_error">#D32F2F</color>
+
 </resources>

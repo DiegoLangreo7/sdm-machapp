@@ -1,60 +1,218 @@
 package com.example.machapp.progress
 
+import android.graphics.Color
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import com.example.machapp.MachApp
 import com.example.machapp.R
+import com.example.machapp.databinding.FragmentProgressBinding
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.formatter.ValueFormatter
+import java.text.DecimalFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [ProgressFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class ProgressFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
+    private var _binding: FragmentProgressBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: ProgressViewModel by viewModels {
+        val app = (requireActivity().application as MachApp)
+        ProgressViewModelFactory(
+            app.database.userDao(),
+            app.database.weightEntryDao(),
+            app.sessionManager
+        )
     }
+
+    // Formateadores para la UI
+    private val df = DecimalFormat("#.0")
+    private val dfPercent = DecimalFormat("#.0'%'")
+    private val dfDate = SimpleDateFormat("d/M", Locale.getDefault())
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_progress, container, false)
+    ): View {
+        _binding = FragmentProgressBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ProgressFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ProgressFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupChart()
+        setupListeners()
+        setupObservers()
+
+        // Cargar datos (esto ahora se hace en el init del ViewModel, pero
+        // se puede dejar por si queremos recargar al volver a la pantalla)
+        // viewModel.loadAllData()
+    }
+
+    private fun setupListeners() {
+        // Guardar al perder el foco
+        binding.etAltura.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                viewModel.saveHeight(binding.etAltura.text.toString())
+            }
+        }
+        // Guardar al pulsar "Intro" (actionDone)
+        binding.etAltura.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                viewModel.saveHeight(v.text.toString())
+                v.clearFocus() // Ocultar teclado
+                true
+            } else {
+                false
+            }
+        }
+
+        // Ídem para el peso
+        binding.etPeso.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                viewModel.saveNewWeight(binding.etPeso.text.toString())
+            }
+        }
+        binding.etPeso.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                viewModel.saveNewWeight(v.text.toString())
+                v.clearFocus() // Ocultar teclado
+                // Limpiamos el campo después de guardar
+                v.text = ""
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun setupObservers() {
+        // Observar altura
+        viewModel.userHeightCm.observe(viewLifecycleOwner) { height ->
+            if (height != null && !binding.etAltura.isFocused) {
+                binding.etAltura.setText(df.format(height))
+            }
+        }
+
+        // Observar último peso
+        viewModel.latestWeight.observe(viewLifecycleOwner) { latest ->
+            binding.tvPesoActual.text = if (latest != null) {
+                "${df.format(latest.weightKg)} kg"
+            } else {
+                "- kg"
+            }
+            // No actualizamos etPeso, ya que es un campo de *entrada*
+        }
+
+        // Observar cambio de peso
+        viewModel.weightChangePercent.observe(viewLifecycleOwner) { percent ->
+            if (percent == null || percent == 0.0) {
+                binding.tvPesoCambio.text = "Últimos 30 días"
+                binding.tvPesoCambio.setTextColor(Color.DKGRAY)
+            } else {
+                val prefix = if (percent > 0) "+" else ""
+                val colorRes = if (percent > 0) R.color.red_error else R.color.green_success
+                binding.tvPesoCambio.text = "Últimos 30 días ${prefix}${dfPercent.format(percent)}"
+                binding.tvPesoCambio.setTextColor(ContextCompat.getColor(requireContext(), colorRes))
+            }
+        }
+
+        // Observar historial de peso (para la gráfica)
+        viewModel.weightHistory.observe(viewLifecycleOwner) { history ->
+            updateChart(history)
+        }
+
+        // Observar estado del IMC
+        viewModel.bmiStatus.observe(viewLifecycleOwner) { status ->
+            binding.tvIcm.text = if (status.bmi != null) df.format(status.bmi) else "-"
+            binding.tvIcmLabel.text = status.label
+            binding.pbIcm.progress = status.progress
+        }
+    }
+
+    private fun setupChart() {
+        binding.lineChart.apply {
+            description.isEnabled = false
+            legend.isEnabled = false
+            setTouchEnabled(true)
+            isDragEnabled = true
+            setScaleEnabled(true)
+            setDrawGridBackground(false)
+            setPinchZoom(true)
+
+            xAxis.apply {
+                position = XAxis.XAxisPosition.BOTTOM
+                setDrawGridLines(false)
+                granularity = 1f
+                // Formateador para mostrar fechas
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+                        // El 'value' aquí es el timestamp en milisegundos
+                        return dfDate.format(Date(value.toLong()))
+                    }
                 }
             }
+            axisLeft.apply {
+                setDrawGridLines(true)
+                // Poner el eje Y en el interior
+                setDrawLabels(false)
+                setDrawAxisLine(false)
+            }
+            axisRight.isEnabled = false
+        }
+    }
+
+    private fun updateChart(history: List<WeightEntry>) {
+        if (history.isEmpty()) {
+            binding.lineChart.clear()
+            binding.lineChart.invalidate()
+            return
+        }
+
+        // Convierte List<WeightEntry> en List<Entry>
+        val entries = history.map {
+            // Usamos el timestamp como valor X
+            Entry(it.timestamp.toFloat(), it.weightKg.toFloat())
+        }
+
+        val dataSet = LineDataSet(entries, "Peso")
+        dataSet.apply {
+            color = ContextCompat.getColor(requireContext(), R.color.chart_line)
+            valueTextColor = Color.BLACK
+            valueTextSize = 10f
+            setDrawValues(false) // No mostrar "75.0" en cada punto
+            setDrawCircles(true)
+            setCircleColor(Color.WHITE)
+            circleHoleColor = ContextCompat.getColor(requireContext(), R.color.chart_line)
+            circleRadius = 4f
+            circleHoleRadius = 2f
+            lineWidth = 2.5f
+            mode = LineDataSet.Mode.CUBIC_BEZIER // Línea suavizada
+            // Relleno degradado azul
+            setDrawFilled(true)
+            fillDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.chart_gradient)
+        }
+
+        val lineData = LineData(dataSet)
+        binding.lineChart.data = lineData
+        binding.lineChart.invalidate() // Refrescar gráfica
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
