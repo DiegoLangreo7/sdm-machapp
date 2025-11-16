@@ -22,7 +22,6 @@
                 android:layout_height="wrap_content" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- URL de imagen del ejercicio (opcional) -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilImageUrl"
             android:layout_width="match_parent"
@@ -36,7 +35,6 @@
                 android:layout_height="wrap_content" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Previsualización de imagen del ejercicio -->
         <ImageView
             android:id="@+id/ivPreview"
             android:layout_marginTop="8dp"
@@ -44,7 +42,7 @@
             android:layout_height="160dp"
             android:scaleType="centerCrop"
             android:contentDescription="Previsualización del ejercicio"
-            android:background="@android:color/darker_gray" />
+            android:background="?attr/colorSurfaceVariant" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilReps"

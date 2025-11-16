@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#F5F5F5"
+    android:background="?attr/colorSurface"
     tools:context=".progress.ProgressFragment">
 
     <LinearLayout
@@ -14,7 +14,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Card de Peso (Gráfica) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -32,25 +31,24 @@
                     android:layout_height="wrap_content"
                     android:text="Peso"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@android:color/black" />
+                    android:textColor="?attr/colorOnSurface" />
 
                 <TextView
                     android:id="@+id/tvPesoActual"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@android:color/black"
-                    android:textSize="34sp"
-                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textAppearance="?attr/textAppearanceHeadlineMedium"
                     tools:text="0.0 kg" />
 
                 <TextView
                     android:id="@+id/tvPesoCambio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     tools:text="Últimos 30 días -0.0%"
-                    tools:textColor="#D32F2F" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.github.mikephil.charting.charts.LineChart
                     android:id="@+id/lineChart"
@@ -61,7 +59,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card de Medidas (Inputs) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -80,7 +77,7 @@
                     android:layout_height="wrap_content"
                     android:text="Medidas"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@android:color/black"
+                    android:textColor="?attr/colorOnSurface"
                     android:layout_marginBottom="12dp"/>
 
                 <LinearLayout
@@ -129,7 +126,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card de Estado (IMC) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -148,22 +144,21 @@
                     android:layout_height="wrap_content"
                     android:text="Estado"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@android:color/black" />
+                    android:textColor="?attr/colorOnSurface" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="IMC"
-                    android:textSize="16sp" />
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                 <TextView
                     android:id="@+id/tvIcm"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@android:color/black"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
                     tools:text="0.0" />
 
                 <ProgressBar
@@ -180,7 +175,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textSize="16sp"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
                     tools:text="Normal" />
 
             </LinearLayout>
