@@ -18,7 +18,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:scaleType="centerCrop"
-            android:src="@android:color/darker_gray"/>
+            android:background="?attr/colorSurfaceVariant"/>
 
         <LinearLayout
             android:layout_marginStart="12dp"
@@ -31,15 +31,18 @@
                 android:textStyle="bold"
                 android:textSize="16sp"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"/>
             <TextView
                 android:id="@+id/tvReps"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
             <TextView
                 android:id="@+id/tvRest"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

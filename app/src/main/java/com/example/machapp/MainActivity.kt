@@ -25,7 +25,11 @@ class MainActivity : AppCompatActivity() {
         R.id.profileFragment to "Mi perfil",
         R.id.progressFragment to "Progreso",
         R.id.calendarFragment to "Calendario",
-        R.id.workOutDetailsFragment to "Detalles del entrenamiento"
+        R.id.workOutDetailsFragment to "Detalles del entrenamiento",
+        R.id.editProfileFragment to "Editar perfil",
+        R.id.changePasswordFragment to "Cambiar contraseña",
+        R.id.changeEmailFragment to "Cambiar email",
+        R.id.addWorkOutFragment to "Añadir rutina"
     )
 
     // Destinos donde no debe verse la barra superior

@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fillViewport="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:padding="16dp"
@@ -34,7 +35,6 @@
                 android:layout_height="wrap_content"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- URL de imagen de la rutina -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilImageUrl"
             android:layout_width="match_parent"
@@ -48,7 +48,6 @@
                 android:layout_height="wrap_content"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Previsualización de imagen de la rutina -->
         <ImageView
             android:id="@+id/ivRoutinePreview"
             android:layout_marginTop="8dp"
@@ -57,7 +56,7 @@
             android:adjustViewBounds="true"
             android:scaleType="centerCrop"
             android:contentDescription="Previsualización de imagen de la rutina"
-            android:background="@android:color/darker_gray" />
+            android:background="?attr/colorSurfaceVariant" />
 
         <TextView
             android:layout_marginTop="12dp"

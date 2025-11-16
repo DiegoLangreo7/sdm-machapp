@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -22,6 +21,8 @@ import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as MaterialR
 
 class ProgressFragment : Fragment() {
 
@@ -73,7 +74,7 @@ class ProgressFragment : Fragment() {
         binding.etAltura.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 viewModel.saveHeight(v.text.toString())
-                v.clearFocus() // Ocultar teclado
+                v.clearFocus()
                 true
             } else {
                 false
@@ -89,7 +90,7 @@ class ProgressFragment : Fragment() {
         binding.etPeso.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 viewModel.saveNewWeight(v.text.toString())
-                v.clearFocus() // Ocultar teclado
+                v.clearFocus()
                 // Limpiamos el campo después de guardar
                 v.text = ""
                 true
@@ -121,12 +122,12 @@ class ProgressFragment : Fragment() {
         viewModel.weightChangePercent.observe(viewLifecycleOwner) { percent ->
             if (percent == null || percent == 0.0) {
                 binding.tvPesoCambio.text = "Últimos 30 días"
-                binding.tvPesoCambio.setTextColor(Color.DKGRAY)
+                binding.tvPesoCambio.setTextColor(
+                    MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnSurfaceVariant, Color.DKGRAY)
+                )
             } else {
                 val prefix = if (percent > 0) "+" else ""
-                val colorRes = if (percent > 0) R.color.red_error else R.color.green_success
-                binding.tvPesoCambio.text = "Últimos 30 días ${prefix}${dfPercent.format(percent)}"
-                binding.tvPesoCambio.setTextColor(ContextCompat.getColor(requireContext(), colorRes))
+                binding.tvPesoCambio.text = "Últimos 30 días: ${prefix}${dfPercent.format(percent)}"
             }
         }
 
@@ -144,6 +145,12 @@ class ProgressFragment : Fragment() {
     }
 
     private fun setupChart() {
+        // Obtenemos los colores del tema
+        val colorOnSurface = MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnSurface, Color.BLACK)
+        var gridColor = MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnSurfaceVariant, Color.GRAY)
+        // Hacemos la rejilla más sutil
+        gridColor = Color.argb(80, Color.red(gridColor), Color.green(gridColor), Color.blue(gridColor))
+
         binding.lineChart.apply {
             description.isEnabled = false
             legend.isEnabled = false
@@ -157,6 +164,7 @@ class ProgressFragment : Fragment() {
                 position = XAxis.XAxisPosition.BOTTOM
                 setDrawGridLines(false)
                 granularity = 1f
+                textColor = colorOnSurface // Aplicar color de tema
                 // Formateador para mostrar fechas
                 valueFormatter = object : ValueFormatter() {
                     override fun getFormattedValue(value: Float): String {
@@ -167,6 +175,7 @@ class ProgressFragment : Fragment() {
             }
             axisLeft.apply {
                 setDrawGridLines(true)
+                this.gridColor = gridColor // Aplicar color de rejilla sutil
                 // Poner el eje Y en el interior
                 setDrawLabels(false)
                 setDrawAxisLine(false)
@@ -182,6 +191,11 @@ class ProgressFragment : Fragment() {
             return
         }
 
+        // Obtenemos los colores del tema
+        val colorPrimary = MaterialColors.getColor(requireContext(), android.R.attr.colorPrimary, Color.BLUE)
+        val colorOnPrimary = MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnPrimary, Color.WHITE)
+
+
         // Convierte List<WeightEntry> en List<Entry>
         val entries = history.map {
             // Usamos el timestamp como valor X
@@ -190,13 +204,13 @@ class ProgressFragment : Fragment() {
 
         val dataSet = LineDataSet(entries, "Peso")
         dataSet.apply {
-            color = ContextCompat.getColor(requireContext(), R.color.chart_line)
-            valueTextColor = Color.BLACK
+            color = colorPrimary // Color de tema
+            valueTextColor = colorOnPrimary // Color de tema
             valueTextSize = 10f
-            setDrawValues(false) // No mostrar "75.0" en cada punto
+            setDrawValues(false) // No mostrar "0.0" en cada punto
             setDrawCircles(true)
-            setCircleColor(Color.WHITE)
-            circleHoleColor = ContextCompat.getColor(requireContext(), R.color.chart_line)
+            setCircleColor(colorOnPrimary) // Color de tema
+            circleHoleColor = colorPrimary // Color de tema
             circleRadius = 4f
             circleHoleRadius = 2f
             lineWidth = 2.5f
