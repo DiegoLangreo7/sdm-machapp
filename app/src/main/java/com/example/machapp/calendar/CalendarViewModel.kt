@@ -3,6 +3,7 @@ package com.example.machapp.calendar
 import androidx.lifecycle.*
 import com.example.machapp.MachappDatabase
 import com.example.machapp.workout.Exercise
+import com.example.machapp.workout.WorkOut
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -13,8 +14,8 @@ class CalendarViewModel(
     private val _exercises = MutableLiveData<List<Exercise>>(emptyList())
     val exercises: LiveData<List<Exercise>> = _exercises
 
-    private val _activeRoutineName = MutableLiveData<String?>()
-    val activeRoutineName: LiveData<String?> = _activeRoutineName
+    private val _activeRoutine = MutableLiveData<WorkOut?>()
+    val activeRoutine: LiveData<WorkOut?> = _activeRoutine
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
@@ -47,7 +48,7 @@ class CalendarViewModel(
                 val exs = exerciseDao.findExercisesByWorkOutId(activeId)
 
                 _exercises.postValue(exs)
-                _activeRoutineName.postValue(workout.workOutName)
+                _activeRoutine.postValue(workout)
                 _errorMessage.postValue(null)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -58,7 +59,7 @@ class CalendarViewModel(
 
     private fun postError(msg: String) {
         _exercises.postValue(emptyList())
-        _activeRoutineName.postValue(null)
+        _activeRoutine.postValue(null)
         _errorMessage.postValue(msg)
     }
 }

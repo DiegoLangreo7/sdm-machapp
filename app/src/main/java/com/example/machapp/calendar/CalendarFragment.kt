@@ -1,6 +1,7 @@
 package com.example.machapp.calendar
 
 import android.os.Bundle
+import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,12 +9,14 @@ import android.widget.CalendarView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.ExerciseAdapter
+import com.example.machapp.workout.WorkOut
 import java.util.Calendar
 
 class CalendarFragment : Fragment() {
@@ -24,7 +27,7 @@ class CalendarFragment : Fragment() {
     private lateinit var exerciseAdapter: ExerciseAdapter
 
     private var allExercises: List<Exercise> = emptyList()
-    private var activeRoutineName: String? = null
+    private var activeRoutine: WorkOut? = null
 
     private val viewModel: CalendarViewModel by viewModels {
         val app = requireActivity().application as MachApp
@@ -48,11 +51,15 @@ class CalendarFragment : Fragment() {
         rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
         rvDayExercises.adapter = exerciseAdapter
 
+        tvHeader.isClickable = true
+        tvHeader.setOnClickListener { onHeaderClick() }
+
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
 
         if (userId <= 0L) {
             tvHeader.text = getString(R.string.calendar_login_prompt)
+            // Permite navegar a rutinas para que el usuario pueda autenticarse y verlas
             return
         }
 
@@ -61,8 +68,8 @@ class CalendarFragment : Fragment() {
             showExercisesForMillis(calendarView.date)
         }
 
-        viewModel.activeRoutineName.observe(viewLifecycleOwner) { name ->
-            activeRoutineName = name
+        viewModel.activeRoutine.observe(viewLifecycleOwner) { routine ->
+            activeRoutine = routine
             updateHeader()
         }
 
@@ -79,6 +86,21 @@ class CalendarFragment : Fragment() {
             val cal = Calendar.getInstance()
             cal.set(year, month, dayOfMonth)
             showExercisesForMillis(cal.timeInMillis)
+        }
+    }
+
+    private fun onHeaderClick() {
+        val navController = findNavController()
+        val routine = activeRoutine
+        if (routine != null) {
+            // Navega a detalles de la rutina activa
+            val bundle = Bundle().apply {
+                putParcelable("arg_workout", routine as Parcelable)
+            }
+            navController.navigate(R.id.workOutDetailsFragment, bundle)
+        } else {
+            // No hay rutina activa: navega a la lista de rutinas
+            navController.navigate(R.id.workOutFragment)
         }
     }
 
@@ -102,11 +124,9 @@ class CalendarFragment : Fragment() {
     }
 
     private fun updateHeader() {
-        val routinePart = activeRoutineName?.let {
-            getString(R.string.calendar_header_active, it)
+        tvHeader.text = activeRoutine?.let {
+            getString(R.string.calendar_header_active, it.workOutName)
         } ?: getString(R.string.calendar_header_inactive)
-
-        tvHeader.text = routinePart
     }
 
     private fun dayNameFromCalendar(dayOfWeek: Int): String =
