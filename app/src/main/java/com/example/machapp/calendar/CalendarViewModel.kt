@@ -33,11 +33,7 @@ class CalendarViewModel(
                     return@launch
                 }
 
-                val activeId = user.activeWorkOutId
-                if (activeId == null) {
-                    postError("No tienes ninguna rutina seleccionada.")
-                    return@launch
-                }
+                val activeId = user.activeWorkOutId ?: return@launch
 
                 val workout = workOutDao.findById(activeId)
                 if (workout == null) {

@@ -51,7 +51,6 @@ class CalendarFragment : Fragment() {
         rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
         rvDayExercises.adapter = exerciseAdapter
 
-        tvHeader.isClickable = true
         tvHeader.setOnClickListener { onHeaderClick() }
 
         val app = requireActivity().application as MachApp
@@ -59,7 +58,6 @@ class CalendarFragment : Fragment() {
 
         if (userId <= 0L) {
             tvHeader.text = getString(R.string.calendar_login_prompt)
-            // Permite navegar a rutinas para que el usuario pueda autenticarse y verlas
             return
         }
 
@@ -93,13 +91,11 @@ class CalendarFragment : Fragment() {
         val navController = findNavController()
         val routine = activeRoutine
         if (routine != null) {
-            // Navega a detalles de la rutina activa
             val bundle = Bundle().apply {
                 putParcelable("arg_workout", routine as Parcelable)
             }
             navController.navigate(R.id.workOutDetailsFragment, bundle)
         } else {
-            // No hay rutina activa: navega a la lista de rutinas
             navController.navigate(R.id.workOutFragment)
         }
     }
@@ -110,15 +106,11 @@ class CalendarFragment : Fragment() {
             updateHeader()
             return
         }
-
         val cal = Calendar.getInstance().apply { timeInMillis = millis }
-        val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
-        val dayName = dayNameFromCalendar(dayOfWeek)
-
+        val dayName = dayNameFromCalendar(cal.get(Calendar.DAY_OF_WEEK))
         val exercisesForDay = allExercises.filter {
             it.day.trim().equals(dayName, ignoreCase = true)
         }
-
         updateHeader()
         exerciseAdapter.submit(exercisesForDay)
     }

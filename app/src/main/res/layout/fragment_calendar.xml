@@ -16,17 +16,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Opcional: cabecera con la rutina activa o mensajes -->
         <TextView
             android:id="@+id/tvHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
+            android:padding="12dp"
             android:textSize="16sp"
-            android:text=""
-            android:paddingVertical="4dp" />
+            android:textStyle="bold"
+            android:drawableEnd="@drawable/ic_chevron_right"
+            android:drawablePadding="8dp"
+            android:drawableTint="?android:attr/textColorPrimary"
+            android:background="?attr/selectableItemBackground"
+            android:focusable="true"
+            android:clickable="true" />
 
-        <!-- Aquí se muestran los item_exercise -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvDayExercises"
             android:layout_width="match_parent"
@@ -34,6 +38,5 @@
             android:layout_weight="1"
             android:layout_marginTop="8dp"
             tools:listitem="@layout/item_exercise" />
-
     </LinearLayout>
 </FrameLayout>
