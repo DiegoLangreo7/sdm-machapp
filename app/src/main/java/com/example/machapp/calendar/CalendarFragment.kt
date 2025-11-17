@@ -1,60 +1,135 @@
 package com.example.machapp.calendar
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CalendarView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.machapp.MachApp
 import com.example.machapp.R
+import com.example.machapp.workout.Exercise
+import com.example.machapp.workout.ExerciseAdapter
+import com.example.machapp.workout.WorkOut
+import java.util.Calendar
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [CalendarFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class CalendarFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
+    private lateinit var calendarView: CalendarView
+    private lateinit var tvHeader: TextView
+    private lateinit var rvDayExercises: RecyclerView
+    private lateinit var exerciseAdapter: ExerciseAdapter
+
+    private var allExercises: List<Exercise> = emptyList()
+    private var activeRoutine: WorkOut? = null
+
+    private val viewModel: CalendarViewModel by viewModels {
+        val app = requireActivity().application as MachApp
+        CalendarViewModelFactory(app.database)
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_calendar, container, false)
+    ): View? = inflater.inflate(R.layout.fragment_calendar, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        calendarView = view.findViewById(R.id.calendarView)
+        tvHeader = view.findViewById(R.id.tvHeader)
+        rvDayExercises = view.findViewById(R.id.rvDayExercises)
+
+        exerciseAdapter = ExerciseAdapter()
+        rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
+        rvDayExercises.adapter = exerciseAdapter
+
+        tvHeader.setOnClickListener { onHeaderClick() }
+
+        val app = requireActivity().application as MachApp
+        val userId = app.sessionManager.getUserId()
+
+        if (userId <= 0L) {
+            tvHeader.text = getString(R.string.calendar_login_prompt)
+            return
+        }
+
+        viewModel.exercises.observe(viewLifecycleOwner) { list ->
+            allExercises = list
+            showExercisesForMillis(calendarView.date)
+        }
+
+        viewModel.activeRoutine.observe(viewLifecycleOwner) { routine ->
+            activeRoutine = routine
+            updateHeader()
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
+            if (msg != null) {
+                tvHeader.text = msg
+                exerciseAdapter.submit(emptyList())
+            }
+        }
+
+        viewModel.loadForUser(userId)
+
+        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
+            val cal = Calendar.getInstance()
+            cal.set(year, month, dayOfMonth)
+            showExercisesForMillis(cal.timeInMillis)
+        }
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment CalendarFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            CalendarFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+    private fun onHeaderClick() {
+        val navController = findNavController()
+        val routine = activeRoutine
+        if (routine != null) {
+            val bundle = Bundle().apply {
+                putParcelable("arg_workout", routine as Parcelable)
             }
+            navController.navigate(R.id.workOutDetailsFragment, bundle)
+        } else {
+            navController.navigate(R.id.workOutFragment)
+        }
     }
+
+    private fun showExercisesForMillis(millis: Long) {
+        if (allExercises.isEmpty()) {
+            exerciseAdapter.submit(emptyList())
+            updateHeader()
+            return
+        }
+        val cal = Calendar.getInstance().apply { timeInMillis = millis }
+        val dayName = dayNameFromCalendar(cal.get(Calendar.DAY_OF_WEEK))
+        val exercisesForDay = allExercises.filter {
+            it.day.trim().equals(dayName, ignoreCase = true)
+        }
+        updateHeader()
+        exerciseAdapter.submit(exercisesForDay)
+    }
+
+    private fun updateHeader() {
+        tvHeader.text = activeRoutine?.let {
+            getString(R.string.calendar_header_active, it.workOutName)
+        } ?: getString(R.string.calendar_header_inactive)
+    }
+
+    private fun dayNameFromCalendar(dayOfWeek: Int): String =
+        when (dayOfWeek) {
+            Calendar.MONDAY -> "Lunes"
+            Calendar.TUESDAY -> "Martes"
+            Calendar.WEDNESDAY -> "Miercoles"
+            Calendar.THURSDAY -> "Jueves"
+            Calendar.FRIDAY -> "Viernes"
+            Calendar.SATURDAY -> "Sabado"
+            Calendar.SUNDAY -> "Domingo"
+            else -> ""
+        }
 }

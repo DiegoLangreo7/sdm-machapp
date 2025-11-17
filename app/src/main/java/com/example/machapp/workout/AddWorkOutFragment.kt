@@ -78,13 +78,15 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             AddExerciseDialogFragment().show(childFragmentManager, "add_exercise_dialog")
         }
 
+        // Recoge los datos del diálogo, ahora también con "day"
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
             tempExercises.add(
                 TempExerciseItem(
                     name = bundle.getString("name").orEmpty(),
                     reps = bundle.getString("reps").orEmpty(),
                     restSeconds = bundle.getInt("rest"),
-                    photoUri = bundle.getString("photoUri")
+                    photoUri = bundle.getString("photoUri"),
+                    day = bundle.getString("day").orEmpty()
                 )
             )
             adapter.notifyItemInserted(tempExercises.lastIndex)
@@ -164,7 +166,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                         name = e.title,
                         reps = reps,
                         restSeconds = rest,
-                        photoUri = e.imagenUrl
+                        photoUri = e.imagenUrl,
+                        day = e.day // <-- usa el campo day del Exercise
                     )
                 )
             }
@@ -210,6 +213,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                         Exercise(
                             title = tmp.name,
                             description = desc,
+                            day = tmp.day,
                             imagenUrl = tmp.photoUri.orEmpty(),
                             workoutId = wId
                         )
@@ -248,6 +252,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                         Exercise(
                             title = tmp.name,
                             description = desc,
+                            day = tmp.day,
                             imagenUrl = tmp.photoUri.orEmpty(),
                             workoutId = id
                         )

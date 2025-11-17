@@ -26,5 +26,6 @@ data class Exercise(
     val title: String,
     val description: String,
     val imagenUrl: String,
-    val workoutId: Long = 0L
+    val workoutId: Long = 0L,
+    val day : String
 ) : Parcelable

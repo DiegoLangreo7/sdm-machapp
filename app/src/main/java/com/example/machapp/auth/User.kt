@@ -15,5 +15,6 @@ data class User(
     val username: String,
     val email: String,
     val password: String,
-    val heightCm: Double? = null
+    val heightCm: Double? = null,
+    val activeWorkOutId : Long? = null
 )

@@ -123,6 +123,12 @@
     <!-- menu workout actions -->
     <string name="menu_action_edit_routine">Modificar rutina</string>
     <string name="menu_action_delete_routine">Eliminar rutina</string>
+    <string name="menu_action_activate_routine">Activar rutina</string>
+
+    <!-- calendar -->
+    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
+    <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>
+    <string name="calendar_header_inactive">Sin rutina activa (toca para elegir una)</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Rutinas</string>
