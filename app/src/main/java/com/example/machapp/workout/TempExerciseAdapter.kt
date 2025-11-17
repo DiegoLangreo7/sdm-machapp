@@ -14,7 +14,8 @@ data class TempExerciseItem(
     val name: String,
     val reps: String,       // "AxB"
     val restSeconds: Int,
-    val photoUri: String?   // Uri.toString() o null
+    val photoUri: String?,   // Uri.toString() o null
+    val day: String
 )
 
 class TempExerciseAdapter(
