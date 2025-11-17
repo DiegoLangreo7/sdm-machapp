@@ -28,4 +28,54 @@
     <string name="main_menu_card_account">Cuenta</string>
     <string name="main_menu_greeting">Bienvenido, %1$s</string>
 
+    <!-- profile -->
+    <string name="profile_title">Cuenta</string>
+    <string name="profile_preview_name">Usuario</string>
+    <string name="profile_preview_nickname">\@usuario</string>
+    <string name="profile_option_edit">Editar perfil</string>
+    <string name="profile_option_password">Cambiar contraseña</string>
+    <string name="profile_option_email">Cambiar correo electrónico</string>
+    <string name="profile_button_logout">Cerrar sesión</string>
+
+    <!-- edit profile -->
+    <string name="edit_profile_title">Editar perfil</string>
+    <string name="edit_profile_name_label">Nombre</string>
+    <string name="edit_profile_name_hint">Nombre</string>
+    <string name="edit_profile_nickname_label">Nickname</string>
+    <string name="edit_profile_nickname_hint">Nickname</string>
+    <string name="edit_profile_button_save">Guardar cambios</string>
+
+    <!-- change email -->
+    <string name="change_email_title">Cambiar correo electrónico</string>
+    <string name="change_email_new_email_label">Nuevo correo electrónico</string>
+    <string name="change_email_new_email_hint">ejemplo@ejemplo.com</string>
+    <string name="change_email_password_label">Introduzca su contraseña actual</string>
+    <string name="change_email_password_hint">Contraseña actual</string>
+    <string name="change_email_button_save">Guardar nuevo correo</string>
+
+    <!-- change password -->
+    <string name="change_password_title">Cambiar contraseña</string>
+    <string name="change_password_current_label">Contraseña actual</string>
+    <string name="change_password_current_hint">Contraseña actual</string>
+    <string name="change_password_new_label">Nueva contraseña</string>
+    <string name="change_password_new_hint">Contraseña nueva</string>
+    <string name="change_password_confirm_label">Confirmar nueva contraseña</string>
+    <string name="change_password_confirm_hint">Repetir contraseña nueva</string>
+    <string name="change_password_button_save">Guardar nueva contraseña</string>
+
+    <!-- add rutina -->
+    <string name="routine_form_hint_name">Nombre de la rutina</string>
+    <string name="routine_form_hint_time">Tiempo aproximado (min)</string>
+    <string name="routine_form_hint_image_url">URL de la imagen de la rutina</string>
+    <string name="routine_form_helper_image_url">Pega una URL https válida</string>
+    <string name="routine_form_cd_preview">Previsualización de imagen de la rutina</string>
+    <string name="routine_form_label_level">Nivel</string>
+    <string name="routine_form_label_type">Tipo de rutina</string>
+    <string name="routine_form_label_exercises">Ejercicios</string>
+    <string name="routine_form_button_add_exercise">Añadir ejercicio</string>
+    <string name="routine_form_button_save">Guardar rutina</string>
+
+    <!-- item add rutina -->
+    <string name="workout_create_custom">Crear rutina personalizada</string>
+
 </resources>

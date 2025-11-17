@@ -16,7 +16,7 @@
             android:id="@+id/tilName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nombre de la rutina">
+            android:hint="@string/routine_form_hint_name">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
@@ -27,7 +27,7 @@
             android:id="@+id/tilTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Tiempo aproximado (min)">
+            android:hint="@string/routine_form_hint_time">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etTime"
                 android:inputType="numberDecimal"
@@ -39,8 +39,8 @@
             android:id="@+id/tilImageUrl"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="URL de la imagen de la rutina"
-            app:helperText="Pega una URL https válida">
+            android:hint="@string/routine_form_hint_image_url"
+            app:helperText="@string/routine_form_helper_image_url">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etImageUrl"
                 android:inputType="textUri"
@@ -55,12 +55,12 @@
             android:layout_height="180dp"
             android:adjustViewBounds="true"
             android:scaleType="centerCrop"
-            android:contentDescription="Previsualización de imagen de la rutina"
+            android:contentDescription="@string/routine_form_cd_preview"
             android:background="?attr/colorSurfaceVariant" />
 
         <TextView
             android:layout_marginTop="12dp"
-            android:text="Nivel"
+            android:text="@string/routine_form_label_level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
@@ -71,7 +71,7 @@
 
         <TextView
             android:layout_marginTop="12dp"
-            android:text="Tipo de rutina"
+            android:text="@string/routine_form_label_type"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
@@ -82,7 +82,7 @@
 
         <TextView
             android:layout_marginTop="16dp"
-            android:text="Ejercicios"
+            android:text="@string/routine_form_label_exercises"
             android:textStyle="bold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
@@ -96,7 +96,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddExercise"
             android:layout_marginTop="8dp"
-            android:text="Añadir ejercicio"
+            android:text="@string/routine_form_button_add_exercise"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
@@ -104,7 +104,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
             android:layout_marginTop="16dp"
-            android:text="Guardar rutina"
+            android:text="@string/routine_form_button_save"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
