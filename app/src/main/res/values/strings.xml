@@ -113,6 +113,11 @@
     <string name="progress_bmi_label_overweight">Overweight</string>
     <string name="progress_bmi_label_obese">Obese</string>
 
+    <!-- calendar -->
+    <string name="calendar_login_prompt">Log in to see your routine on the calendar.</string>
+    <string name="calendar_header_active">Active routine: %1$s</string>
+    <string name="calendar_header_inactive">No active routine</string>
+
     <!-- headers -->
     <string name="activity_title_workouts">Workouts</string>
     <string name="activity_title_profile">My Profile</string>
@@ -123,6 +128,7 @@
     <!-- menu workout actions -->
     <string name="menu_action_edit_routine">Modify workout</string>
     <string name="menu_action_delete_routine">Delete workout</string>
+    <string name="menu_action_activate_routine">Activate workout</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Workouts</string>

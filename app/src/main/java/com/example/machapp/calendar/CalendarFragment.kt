@@ -23,7 +23,6 @@ class CalendarFragment : Fragment() {
     private lateinit var rvDayExercises: RecyclerView
     private lateinit var exerciseAdapter: ExerciseAdapter
 
-    // Lista completa de ejercicios de la rutina activa
     private var allExercises: List<Exercise> = emptyList()
     private var activeRoutineName: String? = null
 
@@ -36,9 +35,7 @@ class CalendarFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_calendar, container, false)
-    }
+    ): View? = inflater.inflate(R.layout.fragment_calendar, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -47,7 +44,6 @@ class CalendarFragment : Fragment() {
         tvHeader = view.findViewById(R.id.tvHeader)
         rvDayExercises = view.findViewById(R.id.rvDayExercises)
 
-        // RecyclerView con los mismos item_exercise que usas en detalles de rutina
         exerciseAdapter = ExerciseAdapter()
         rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
         rvDayExercises.adapter = exerciseAdapter
@@ -56,34 +52,29 @@ class CalendarFragment : Fragment() {
         val userId = app.sessionManager.getUserId()
 
         if (userId <= 0L) {
-            tvHeader.text = "Inicia sesión para ver tu rutina en el calendario."
+            tvHeader.text = getString(R.string.calendar_login_prompt)
             return
         }
 
-        // Observar estado del ViewModel
         viewModel.exercises.observe(viewLifecycleOwner) { list ->
             allExercises = list
-            // Al cambiar la lista, recalculamos el día seleccionado
             showExercisesForMillis(calendarView.date)
         }
 
         viewModel.activeRoutineName.observe(viewLifecycleOwner) { name ->
             activeRoutineName = name
-            updateHeader(null) // se recalcula sólo la cabecera
+            updateHeader()
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
             if (msg != null) {
                 tvHeader.text = msg
-                // Si hay error, vaciamos la lista
                 exerciseAdapter.submit(emptyList())
             }
         }
 
-        // Carga rutina activa del usuario
         viewModel.loadForUser(userId)
 
-        // Cuando el usuario cambia de día en el calendario
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
             val cal = Calendar.getInstance()
             cal.set(year, month, dayOfMonth)
@@ -93,9 +84,8 @@ class CalendarFragment : Fragment() {
 
     private fun showExercisesForMillis(millis: Long) {
         if (allExercises.isEmpty()) {
-            // No hay ejercicios cargados (o hay error)
             exerciseAdapter.submit(emptyList())
-            updateHeader(null)
+            updateHeader()
             return
         }
 
@@ -107,19 +97,16 @@ class CalendarFragment : Fragment() {
             it.day.trim().equals(dayName, ignoreCase = true)
         }
 
-        // Actualiza cabecera con nombre de rutina y día
-        updateHeader(dayName)
-
-        // Pasa SOLO los ejercicios del día al adapter (se verán como item_exercise)
+        updateHeader()
         exerciseAdapter.submit(exercisesForDay)
     }
 
-    private fun updateHeader(dayName: String?) {
-        val routinePart = activeRoutineName?.let { "Rutina activa: $it" } ?: "Sin rutina activa"
+    private fun updateHeader() {
+        val routinePart = activeRoutineName?.let {
+            getString(R.string.calendar_header_active, it)
+        } ?: getString(R.string.calendar_header_inactive)
 
-        val dayPart = dayName?.let { " • $it" } ?: ""
-
-        tvHeader.text = routinePart + dayPart
+        tvHeader.text = routinePart
     }
 
     private fun dayNameFromCalendar(dayOfWeek: Int): String =
