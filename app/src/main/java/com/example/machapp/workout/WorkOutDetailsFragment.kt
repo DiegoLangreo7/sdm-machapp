@@ -27,7 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
+class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private lateinit var workOut: WorkOut
     private var isOwner: Boolean = false
@@ -123,6 +123,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             when (item.itemId) {
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
+                R.id.action_select_routine -> { selectRoutine();true }
                 else -> false
             }
         }
@@ -159,6 +160,29 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             }
             Toast.makeText(requireContext(), "Rutina eliminada", Toast.LENGTH_SHORT).show()
             findNavController().popBackStack()
+        }
+    }
+    private fun selectRoutine(){
+        val app = requireActivity().application as MachApp
+        val userId = app.sessionManager.getUserId()
+
+        if (userId <= 0L) {
+            Toast.makeText(requireContext(), "Debes iniciar sesión para seleccionar una rutina.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                val userDao = app.database.userDao()
+                val user = userDao.findById(userId) ?: return@withContext false
+                val updated = user.copy(activeWorkOutId = workOut.id)
+                userDao.update(updated) > 0
+            }
+            if (ok) {
+                Toast.makeText(requireContext(), "Rutina seleccionada", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "No se pudo seleccionar la rutina", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
