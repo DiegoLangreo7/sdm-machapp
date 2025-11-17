@@ -22,7 +22,7 @@
     <!-- main menu -->
     <string name="main_menu_welcome">Welcome...</string>
     <string name="main_menu_welcome_preview">Welcome, User</string>
-    <string name="main_menu_card_routines">Routines</string>
+    <string name="main_menu_card_routines">Workouts</string>
     <string name="main_menu_card_calendar">Calendar</string>
     <string name="main_menu_card_progress">Progress</string>
     <string name="main_menu_card_account">Account</string>
@@ -64,31 +64,31 @@
     <string name="change_password_button_save">Save new password</string>
 
     <!-- form add/edit workout -->
-    <string name="routine_form_hint_name">Routine name</string>
+    <string name="routine_form_hint_name">Workout name</string>
     <string name="routine_form_hint_time">Approximate time (min)</string>
-    <string name="routine_form_hint_image_url">Routine image URL</string>
+    <string name="routine_form_hint_image_url">Workout image URL</string>
     <string name="routine_form_helper_image_url">Paste a valid https URL</string>
-    <string name="routine_form_cd_preview">Routine image preview</string>
+    <string name="routine_form_cd_preview">Workout image preview</string>
     <string name="routine_form_label_level">Level</string>
-    <string name="routine_form_label_type">Routine type</string>
+    <string name="routine_form_label_type">Workout type</string>
     <string name="routine_form_label_exercises">Exercises</string>
     <string name="routine_form_button_add_exercise">Add exercise</string>
-    <string name="routine_form_button_save">Save routine</string>
+    <string name="routine_form_button_save">Save workout</string>
 
     <!-- add/edit workout -->
-    <string name="add_workout_title_edit">Edit routine</string>
-    <string name="add_workout_title_add">Add routine</string>
+    <string name="add_workout_title_edit">Edit workout</string>
+    <string name="add_workout_title_add">Add workout</string>
     <string name="add_workout_button_save_changes">Save changes</string>
     <string name="add_workout_button_save_new">Save</string>
     <string name="add_workout_error_no_permission">You do not have permission to edit</string>
     <string name="add_workout_error_required">Required</string>
     <string name="add_workout_error_numbers_only">Numbers only</string>
-    <string name="add_workout_toast_saved">Routine saved</string>
+    <string name="add_workout_toast_saved">Workout saved</string>
     <string name="add_workout_toast_changes_saved">Changes saved</string>
     <string name="exercise_keyword_rest">rest</string>
 
     <!-- item add rutina -->
-    <string name="workout_create_custom">Create custom routine</string>
+    <string name="workout_create_custom">Create custom workout</string>
 
     <!-- progress -->
     <string name="progress_title_weight">Weight</string>
@@ -114,18 +114,18 @@
     <string name="progress_bmi_label_obese">Obese</string>
 
     <!-- headers -->
-    <string name="activity_title_workouts">Routines</string>
+    <string name="activity_title_workouts">Workouts</string>
     <string name="activity_title_profile">My Profile</string>
     <string name="activity_title_progress">My Progress</string>
     <string name="activity_title_calendar">Calendar</string>
-    <string name="activity_title_workout_details">Routine Details</string>
+    <string name="activity_title_workout_details">Workout Details</string>
 
     <!-- menu workout actions -->
-    <string name="menu_action_edit_routine">Modify routine</string>
-    <string name="menu_action_delete_routine">Delete routine</string>
+    <string name="menu_action_edit_routine">Modify workout</string>
+    <string name="menu_action_delete_routine">Delete workout</string>
 
     <!-- nav drawer -->
-    <string name="bottom_nav_routines">Routines</string>
+    <string name="bottom_nav_routines">Workouts</string>
     <string name="bottom_nav_calendar">Calendar</string>
     <string name="bottom_nav_menu">Menu</string>
     <string name="bottom_nav_progress">Progress</string>
