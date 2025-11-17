@@ -1,5 +1,7 @@
 package com.example.machapp.workout
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.Menu
@@ -23,18 +25,19 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
+class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private lateinit var workOut: WorkOut
     private var isOwner: Boolean = false
 
     private lateinit var groupedAdapter: DayGroupedExerciseAdapter
+    private lateinit var efabSelectRoutine: ExtendedFloatingActionButton
 
-    // Vista ancla para el popup
     private var overflowAnchor: View? = null
 
     private val viewModel: WorkOutDetailsViewModel by viewModels {
@@ -49,17 +52,33 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             ?: run { findNavController().popBackStack(); return }
 
         val app = requireActivity().application as MachApp
-        isOwner = workOut.userId == app.sessionManager.getUserId()
+        val currentUserId = app.sessionManager.getUserId()
+        isOwner = workOut.userId == currentUserId
 
         activity?.title = workOut.workOutName
 
         val rv = view.findViewById<RecyclerView>(R.id.rvExercises)
+        efabSelectRoutine = view.findViewById(R.id.efabSelectRoutine)
+
         groupedAdapter = DayGroupedExerciseAdapter()
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = groupedAdapter
 
         viewModel.grouped.observe(viewLifecycleOwner) { groupedAdapter.submit(it) }
         viewModel.loadForWorkout(workOut.id)
+
+        // Comprobar si esta rutina es la activa
+        lifecycleScope.launch {
+            val isActive = withContext(Dispatchers.IO) {
+                val user = app.database.userDao().findById(currentUserId)
+                user?.activeWorkOutId == workOut.id
+            }
+            updateFabState(isActive)
+        }
+
+        efabSelectRoutine.setOnClickListener {
+            selectRoutine()
+        }
 
         attachMenu()
     }
@@ -159,10 +178,12 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
     private fun selectRoutine() {
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
+
         if (userId <= 0L) {
             Toast.makeText(requireContext(), "Debes iniciar sesión para activar una rutina.", Toast.LENGTH_SHORT).show()
             return
         }
+
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 val userDao = app.database.userDao()
@@ -170,11 +191,34 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
                 val updated = user.copy(activeWorkOutId = workOut.id)
                 userDao.update(updated) > 0
             }
-            Toast.makeText(
-                requireContext(),
-                if (ok) "Rutina activada" else "No se pudo activar la rutina",
-                Toast.LENGTH_SHORT
-            ).show()
+
+            if (ok) {
+                Toast.makeText(requireContext(), "Rutina activada", Toast.LENGTH_SHORT).show()
+                updateFabState(true)
+                findNavController().navigate(R.id.calendarFragment)
+            } else {
+                Toast.makeText(requireContext(), "No se pudo activar la rutina", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    private fun updateFabState(isActive: Boolean) {
+        if (!this::efabSelectRoutine.isInitialized) return
+
+        if (isActive) {
+            efabSelectRoutine.text = "Rutina activa"
+            efabSelectRoutine.backgroundTintList =
+                ColorStateList.valueOf(Color.parseColor("#4CAF50")) // Verde
+            efabSelectRoutine.setTextColor(Color.WHITE)
+        } else {
+            efabSelectRoutine.text = "Seleccionar rutina"
+            efabSelectRoutine.backgroundTintList =
+                ColorStateList.valueOf(Color.parseColor("#F44336")) // Rojo
+            efabSelectRoutine.setTextColor(Color.WHITE)
         }
     }
 }
+
+
+
+
+
