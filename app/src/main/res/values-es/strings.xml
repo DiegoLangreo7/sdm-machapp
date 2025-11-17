@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cosas del sistema -->
+    <string name="app_name">Machapp</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Log in -->
+    <string name="login_title">Conectar</string>
+    <string name="login_subtitle">Inicia sesión en tu cuenta</string>
+    <string name="login_hint_email">Correo electrónico</string>
+    <string name="login_hint_password">Contraseña</string>
+    <string name="login_button_login">Iniciar Sesión</string>
+    <string name="login_prompt_signup">¿No tienes cuenta aún? Regístrate</string>
+
+    <!--  sign up-->
+    <string name="signup_title">Crear Cuenta</string>
+    <string name="signup_subtitle">¡Vamos a empezar!</string>
+    <string name="signup_hint_username">Nombre de usuario</string>
+    <string name="signup_button_signup">Registrarse</string>
+    <string name="signup_prompt_signin">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- main menu -->
+    <string name="main_menu_welcome">Bienvenido...</string>
+    <string name="main_menu_welcome_preview">Bienvenido, Usuario</string>
+    <string name="main_menu_card_routines">Rutinas</string>
+    <string name="main_menu_card_calendar">Calendario</string>
+    <string name="main_menu_card_progress">Progreso</string>
+    <string name="main_menu_card_account">Cuenta</string>
+    <string name="main_menu_greeting">Bienvenido, %1$s</string>
+
+</resources>

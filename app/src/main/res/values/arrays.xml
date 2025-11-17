@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="levels_array">
-        <item>Principiante</item>
-        <item>Avanzado</item>
-        <item>Experto</item>
+        <item>Beginner</item>
+        <item>Advanced</item>
+        <item>Expert</item>
     </string-array>
 
     <string-array name="types_array">
-        <item>Perder peso</item>
-        <item>Ganar músculo</item>
-        <item>Resistencia</item>
-        <item>Fuerza</item>
+        <item>Lose weight</item>
+        <item>Gain muscle</item>
+        <item>Endurance</item>
+        <item>Strength</item>
         <item>HIIT</item>
     </string-array>
 </resources>

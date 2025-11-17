@@ -1,5 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Cosas del sistema -->
     <string name="app_name">Machapp</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Log in -->
+    <string name="login_title">Connect</string>
+    <string name="login_subtitle">Sign in to your account</string>
+    <string name="login_hint_email">Email</string>
+    <string name="login_hint_password">Password</string>
+    <string name="login_button_login">Log In</string>
+    <string name="login_prompt_signup">Don\'t have an account? Sign up</string>
+
+    <!--  sign up-->
+    <string name="signup_title">Create Account</string>
+    <string name="signup_subtitle">Let\'s get you started!</string>
+    <string name="signup_hint_username">Username</string>
+    <string name="signup_button_signup">Sign Up</string>
+    <string name="signup_prompt_signin">Already have an account? Sign In</string>
+
+    <!-- main menu -->
+    <string name="main_menu_welcome">Welcome...</string>
+    <string name="main_menu_welcome_preview">Welcome, User</string>
+    <string name="main_menu_card_routines">Routines</string>
+    <string name="main_menu_card_calendar">Calendar</string>
+    <string name="main_menu_card_progress">Progress</string>
+    <string name="main_menu_card_account">Account</string>
+    <string name="main_menu_greeting">Welcome, %1$s</string>
+
 </resources>
