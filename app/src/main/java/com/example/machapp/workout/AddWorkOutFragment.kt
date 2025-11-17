@@ -104,13 +104,13 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
     private fun applyTitle() {
         val act = activity as? AppCompatActivity
-        val title = if (editingWorkOutId != null) "Editar rutina" else "Añadir rutina"
+        val title = if (editingWorkOutId != null) getString(R.string.add_workout_title_edit) else getString(R.string.add_workout_title_add)
         act?.supportActionBar?.title = title
     }
 
     private fun detectEditMode() {
         editingWorkOutId = arguments?.getLong("workoutId")?.takeIf { it > 0L }
-        btnSave.text = if (editingWorkOutId != null) "Guardar cambios" else "Guardar"
+        btnSave.text = if (editingWorkOutId != null) getString(R.string.add_workout_button_save_changes) else getString(R.string.add_workout_button_save_new)
         applyTitle()
         if (editingWorkOutId != null) loadForEdit(editingWorkOutId!!)
     }
@@ -140,7 +140,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             ownerId = w.userId
             val me = app.sessionManager.getUserId()
             if (ownerId != me) {
-                Toast.makeText(requireContext(), "No tienes permisos para editar", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.add_workout_error_no_permission), Toast.LENGTH_SHORT).show()
                 findNavController().popBackStack()
                 return@launch
             }
@@ -153,7 +153,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             spType.setSelectionByText(w.workOutType)
 
             tempExercises.clear()
-            val rgx = Regex("^\\s*(.+)\\s*•\\s*descanso\\s*(\\d+)s\\s*$", RegexOption.IGNORE_CASE)
+            val restKeyword = getString(R.string.exercise_keyword_rest)
+            val rgx = Regex("^\\s*(.+)\\s*•\\s*$restKeyword\\s*(\\d+)s\\s*$", RegexOption.IGNORE_CASE)
             ex.forEach { e ->
                 val m = rgx.matchEntire(e.description)
                 val reps = m?.groupValues?.getOrNull(1)?.trim().orEmpty().ifEmpty { e.description }
@@ -175,8 +176,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private fun validateForm(): Boolean {
         val name = etName.text.toString().trim()
         val minutes = etTime.text.toString().trim().toDoubleOrNull()
-        tilName.error = if (name.isEmpty()) "Obligatorio" else null
-        tilTime.error = if (minutes == null) "Solo números" else null
+        tilName.error = if (name.isEmpty()) getString(R.string.add_workout_error_required) else null
+        tilTime.error = if (minutes == null) getString(R.string.add_workout_error_numbers_only) else null
         return name.isNotEmpty() && minutes != null
     }
 
@@ -202,8 +203,9 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             withContext(Dispatchers.IO) {
                 val wId = app.database.workOutDao().insert(workOut)
                 val exDao = app.database.exerciseDao()
+                val restKeyword = getString(R.string.exercise_keyword_rest)
                 tempExercises.forEach { tmp ->
-                    val desc = "${tmp.reps.lowercase()} • descanso ${tmp.restSeconds}s"
+                    val desc = "${tmp.reps.lowercase()} • $restKeyword ${tmp.restSeconds}s"
                     exDao.insert(
                         Exercise(
                             title = tmp.name,
@@ -214,7 +216,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                     )
                 }
             }
-            Toast.makeText(requireContext(), "Rutina guardada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.add_workout_toast_saved), Toast.LENGTH_SHORT).show()
             findNavController().popBackStack()
         }
     }
@@ -239,8 +241,9 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 daoW.update(updated)
                 val exDao = app.database.exerciseDao()
                 exDao.deleteByWorkoutId(id)
+                val restKeyword = getString(R.string.exercise_keyword_rest)
                 tempExercises.forEach { tmp ->
-                    val desc = "${tmp.reps.lowercase()} • descanso ${tmp.restSeconds}s"
+                    val desc = "${tmp.reps.lowercase()} • $restKeyword ${tmp.restSeconds}s"
                     exDao.insert(
                         Exercise(
                             title = tmp.name,
@@ -251,7 +254,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                     )
                 }
             }
-            Toast.makeText(requireContext(), "Cambios guardados", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.add_workout_toast_changes_saved), Toast.LENGTH_SHORT).show()
             findNavController().popBackStack()
         }
     }

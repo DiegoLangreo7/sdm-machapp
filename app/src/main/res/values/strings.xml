@@ -49,7 +49,7 @@
     <string name="change_email_title">Change email</string>
     <string name="change_email_new_email_label">New email</string>
     <string name="change_email_new_email_hint">example@example.com</string>
-    <string name="change_email_password_label">Introduce your password</string>
+    <string name="change_email_password_label">Current password (to confirm)</string>
     <string name="change_email_password_hint">Current password</string>
     <string name="change_email_button_save">Save new email</string>
 
@@ -63,7 +63,7 @@
     <string name="change_password_confirm_hint">Repeat new password</string>
     <string name="change_password_button_save">Save new password</string>
 
-    <!-- add rutina -->
+    <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Routine name</string>
     <string name="routine_form_hint_time">Approximate time (min)</string>
     <string name="routine_form_hint_image_url">Routine image URL</string>
@@ -75,7 +75,26 @@
     <string name="routine_form_button_add_exercise">Add exercise</string>
     <string name="routine_form_button_save">Save routine</string>
 
+    <!-- add/edit workout -->
+    <string name="add_workout_title_edit">Edit routine</string>
+    <string name="add_workout_title_add">Add routine</string>
+    <string name="add_workout_button_save_changes">Save changes</string>
+    <string name="add_workout_button_save_new">Save</string>
+    <string name="add_workout_error_no_permission">You do not have permission to edit</string>
+    <string name="add_workout_error_required">Required</string>
+    <string name="add_workout_error_numbers_only">Numbers only</string>
+    <string name="add_workout_toast_saved">Routine saved</string>
+    <string name="add_workout_toast_changes_saved">Changes saved</string>
+    <string name="exercise_keyword_rest">rest</string>
+
     <!-- item add rutina -->
     <string name="workout_create_custom">Create custom routine</string>
+
+    <!-- headers -->
+    <string name="activity_title_workouts">Routines</string>
+    <string name="activity_title_profile">My Profile</string>
+    <string name="activity_title_progress">My Progress</string>
+    <string name="activity_title_calendar">Calendar</string>
+    <string name="activity_title_workout_details">Workout Details</string>
 
 </resources>
