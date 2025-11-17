@@ -20,16 +20,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
 
     // Títulos personalizados por destino
-    private val customTitles: Map<Int, String> = mapOf(
-        R.id.workOutFragment to "Entrenamientos",
-        R.id.profileFragment to "Mi perfil",
-        R.id.progressFragment to "Progreso",
-        R.id.calendarFragment to "Calendario",
-        R.id.workOutDetailsFragment to "Detalles del entrenamiento",
-        R.id.editProfileFragment to "Editar perfil",
-        R.id.changePasswordFragment to "Cambiar contraseña",
-        R.id.changeEmailFragment to "Cambiar email",
-        R.id.addWorkOutFragment to "Añadir rutina"
+    private val customTitles: Map<Int, Int> = mapOf(
+        R.id.workOutFragment to R.string.activity_title_workouts,
+        R.id.profileFragment to R.string.activity_title_profile,
+        R.id.progressFragment to R.string.activity_title_progress,
+        R.id.calendarFragment to R.string.activity_title_calendar,
+        R.id.workOutDetailsFragment to R.string.activity_title_workout_details,
+        R.id.editProfileFragment to R.string.edit_profile_title, // Reusado
+        R.id.changePasswordFragment to R.string.change_password_title, // Reusado
+        R.id.changeEmailFragment to R.string.change_email_title, // Reusado
+        R.id.addWorkOutFragment to R.string.add_workout_title_add // Reusado
     )
 
     // Destinos donde no debe verse la barra superior
@@ -109,9 +109,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyActionBarVisibility(destinationId: Int?) {
         if (destinationId == null) return
-        val custom = customTitles[destinationId]
 
-        val shouldHide = hideActionBarDestinations.contains(destinationId) || custom.isNullOrEmpty()
+        // Obtenemos el ID del *recurso* de string
+        val customResId = customTitles[destinationId]
+
+        val shouldHide = hideActionBarDestinations.contains(destinationId) || customResId == null
         if (shouldHide) {
             supportActionBar?.hide()
             // Evitar sombras si la barra se oculta
@@ -119,7 +121,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             supportActionBar?.show()
             supportActionBar?.setDisplayShowTitleEnabled(true)
-            supportActionBar?.title = custom
+            // Usamos getString() para obtener el texto traducido
+            supportActionBar?.title = customResId?.let { getString(it) }
         }
     }
 

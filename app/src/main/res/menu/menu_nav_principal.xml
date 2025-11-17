@@ -5,21 +5,21 @@
     <item
         android:id="@+id/workOutFragment"
         android:icon="@drawable/baseline_auto_awesome_motion_24"
-        android:title="Rutinas" />
+        android:title="@string/bottom_nav_routines" />
     <item
         android:id="@+id/calendarFragment"
         android:icon="@drawable/baseline_calendar_month_24"
-        android:title="Calendario" />
+        android:title="@string/bottom_nav_calendar" />
     <item
         android:id="@+id/mainMenuFragment"
         android:icon="@drawable/baseline_home_24"
-        android:title="Menú" />
+        android:title="@string/bottom_nav_menu" />
     <item
         android:id="@+id/progressFragment"
         android:icon="@drawable/baseline_auto_graph_24"
-        android:title="Progreso" />
+        android:title="@string/bottom_nav_progress" />
     <item
         android:id="@+id/profileFragment"
         android:icon="@drawable/baseline_account_circle_24"
-        android:title="Perfil" />
+        android:title="@string/bottom_nav_profile" />
 </menu>

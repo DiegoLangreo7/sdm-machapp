@@ -29,7 +29,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Peso"
+                    android:text="@string/progress_title_weight"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
@@ -47,7 +47,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    tools:text="Últimos 30 días -0.0%"
+                    tools:text="@string/progress_preview_weight_change"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.github.mikephil.charting.charts.LineChart
@@ -75,7 +75,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Medidas"
+                    android:text="@string/progress_title_measurements"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface"
                     android:layout_marginBottom="12dp"/>
@@ -93,7 +93,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginEnd="8dp"
-                        android:hint="Peso actual">
+                        android:hint="@string/progress_hint_current_weight">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPeso"
@@ -111,7 +111,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
-                        android:hint="Altura">
+                        android:hint="@string/progress_hint_height">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etAltura"
@@ -142,7 +142,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Estado"
+                    android:text="@string/progress_title_status"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
@@ -150,7 +150,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="IMC"
+                    android:text="@string/progress_label_bmi"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                 <TextView
@@ -176,7 +176,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    tools:text="Normal" />
+                    tools:text="@string/progress_preview_bmi_label" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

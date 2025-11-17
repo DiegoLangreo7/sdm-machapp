@@ -111,9 +111,9 @@ class ProgressFragment : Fragment() {
         // Observar último peso
         viewModel.latestWeight.observe(viewLifecycleOwner) { latest ->
             binding.tvPesoActual.text = if (latest != null) {
-                "${df.format(latest.weightKg)} kg"
+                getString(R.string.progress_weight_format_kg, df.format(latest.weightKg))
             } else {
-                "- kg"
+                getString(R.string.progress_weight_empty)
             }
             // No actualizamos etPeso, ya que es un campo de *entrada*
         }
@@ -121,13 +121,16 @@ class ProgressFragment : Fragment() {
         // Observar cambio de peso
         viewModel.weightChangePercent.observe(viewLifecycleOwner) { percent ->
             if (percent == null || percent == 0.0) {
-                binding.tvPesoCambio.text = "Últimos 30 días"
+                binding.tvPesoCambio.text = getString(R.string.progress_weight_change_label)
                 binding.tvPesoCambio.setTextColor(
                     MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnSurfaceVariant, Color.DKGRAY)
                 )
             } else {
                 val prefix = if (percent > 0) "+" else ""
-                binding.tvPesoCambio.text = "Últimos 30 días: ${prefix}${dfPercent.format(percent)}"
+
+                val formattedValue = "${prefix}${dfPercent.format(percent)}"
+
+                binding.tvPesoCambio.text = getString(R.string.progress_weight_change_with_value, formattedValue)
             }
         }
 
@@ -137,9 +140,11 @@ class ProgressFragment : Fragment() {
         }
 
         // Observar estado del IMC
+        // Observar estado del IMC (CÓDIGO CORREGIDO)
         viewModel.bmiStatus.observe(viewLifecycleOwner) { status ->
-            binding.tvIcm.text = if (status.bmi != null) df.format(status.bmi) else "-"
-            binding.tvIcmLabel.text = status.label
+            binding.tvIcm.text = if (status.bmi != null) df.format(status.bmi) else getString(R.string.progress_bmi_empty)
+            // Usamos getString() para convertir el ID (status.labelResId) en texto
+            binding.tvIcmLabel.text = getString(status.labelResId)
             binding.pbIcm.progress = status.progress
         }
     }
@@ -202,7 +207,7 @@ class ProgressFragment : Fragment() {
             Entry(it.timestamp.toFloat(), it.weightKg.toFloat())
         }
 
-        val dataSet = LineDataSet(entries, "Peso")
+        val dataSet = LineDataSet(entries, getString(R.string.progress_chart_label_weight))
         dataSet.apply {
             color = colorPrimary // Color de tema
             valueTextColor = colorOnPrimary // Color de tema

@@ -63,7 +63,7 @@
     <string name="change_password_confirm_hint">Repetir contraseña nueva</string>
     <string name="change_password_button_save">Guardar nueva contraseña</string>
 
-    <!-- add rutina -->
+    <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>
     <string name="routine_form_hint_time">Tiempo aproximado (min)</string>
     <string name="routine_form_hint_image_url">URL de la imagen de la rutina</string>
@@ -75,7 +75,60 @@
     <string name="routine_form_button_add_exercise">Añadir ejercicio</string>
     <string name="routine_form_button_save">Guardar rutina</string>
 
-    <!-- item add rutina -->
+    <!-- add/edit workout -->
+    <string name="add_workout_title_edit">Editar rutina</string>
+    <string name="add_workout_title_add">Añadir rutina</string>
+    <string name="add_workout_button_save_changes">Guardar cambios</string>
+    <string name="add_workout_button_save_new">Guardar</string>
+    <string name="add_workout_error_no_permission">No tienes permisos para editar</string>
+    <string name="add_workout_error_required">Obligatorio</string>
+    <string name="add_workout_error_numbers_only">Solo números</string>
+    <string name="add_workout_toast_saved">Rutina guardada</string>
+    <string name="add_workout_toast_changes_saved">Cambios guardados</string>
+    <string name="exercise_keyword_rest">descanso</string>
+
+    <!-- item add workout -->
     <string name="workout_create_custom">Crear rutina personalizada</string>
+
+    <!-- progress -->
+    <string name="progress_title_weight">Peso</string>
+    <string name="progress_preview_weight_change">Últimos 30 días -0.0%</string>
+    <string name="progress_title_measurements">Medidas</string>
+    <string name="progress_hint_current_weight">Peso actual</string>
+    <string name="progress_hint_height">Altura</string>
+    <string name="progress_title_status">Estado</string>
+    <string name="progress_label_bmi">IMC</string>
+
+    <string name="progress_preview_bmi_label">Normal</string>
+    <string name="progress_weight_format_kg">%1$s kg</string>
+    <string name="progress_weight_empty">- kg</string>
+    <string name="progress_weight_change_label">Últimos 30 días</string>
+    <string name="progress_weight_change_with_value">Últimos 30 días: %1$s</string>
+    <string name="progress_bmi_empty">-</string>
+    <string name="progress_chart_label_weight">Peso</string>
+
+    <string name="progress_bmi_label_add_data">Añade peso y altura</string>
+    <string name="progress_bmi_label_underweight">Bajo peso</string>
+    <string name="progress_bmi_label_normal">Normal</string>
+    <string name="progress_bmi_label_overweight">Sobrepeso</string>
+    <string name="progress_bmi_label_obese">Obesidad</string>
+
+    <!-- headers -->
+    <string name="activity_title_workouts">Entrenamientos</string>
+    <string name="activity_title_profile">Mi perfil</string>
+    <string name="activity_title_progress">Mi Progreso</string>
+    <string name="activity_title_calendar">Calendario</string>
+    <string name="activity_title_workout_details">Detalles</string>
+
+    <!-- menu workout actions -->
+    <string name="menu_action_edit_routine">Modificar rutina</string>
+    <string name="menu_action_delete_routine">Eliminar rutina</string>
+
+    <!-- nav drawer -->
+    <string name="bottom_nav_routines">Rutinas</string>
+    <string name="bottom_nav_calendar">Calendario</string>
+    <string name="bottom_nav_menu">Menú</string>
+    <string name="bottom_nav_progress">Progreso</string>
+    <string name="bottom_nav_profile">Perfil</string>
 
 </resources>
