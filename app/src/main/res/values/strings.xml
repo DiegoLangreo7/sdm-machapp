@@ -90,11 +90,45 @@
     <!-- item add rutina -->
     <string name="workout_create_custom">Create custom routine</string>
 
+    <!-- progress -->
+    <string name="progress_title_weight">Weight</string>
+    <string name="progress_preview_weight_change">Last 30 days -0.0%</string>
+    <string name="progress_title_measurements">Measurements</string>
+    <string name="progress_hint_current_weight">Current weight</string>
+    <string name="progress_hint_height">Height</string>
+    <string name="progress_title_status">Status</string>
+    <string name="progress_label_bmi">BMI</string>
+
+    <string name="progress_preview_bmi_label">Normal</string>
+    <string name="progress_weight_format_kg">%1$s kg</string>
+    <string name="progress_weight_empty">- kg</string>
+    <string name="progress_weight_change_label">Last 30 days</string>
+    <string name="progress_weight_change_with_value">Last 30 days: %1$s</string>
+    <string name="progress_bmi_empty">-</string>
+    <string name="progress_chart_label_weight">Weight</string>
+
+    <string name="progress_bmi_label_add_data">Add weight and height</string>
+    <string name="progress_bmi_label_underweight">Underweight</string>
+    <string name="progress_bmi_label_normal">Normal</string>
+    <string name="progress_bmi_label_overweight">Overweight</string>
+    <string name="progress_bmi_label_obese">Obese</string>
+
     <!-- headers -->
     <string name="activity_title_workouts">Routines</string>
     <string name="activity_title_profile">My Profile</string>
     <string name="activity_title_progress">My Progress</string>
     <string name="activity_title_calendar">Calendar</string>
-    <string name="activity_title_workout_details">Workout Details</string>
+    <string name="activity_title_workout_details">Routine Details</string>
+
+    <!-- menu workout actions -->
+    <string name="menu_action_edit_routine">Modify routine</string>
+    <string name="menu_action_delete_routine">Delete routine</string>
+
+    <!-- nav drawer -->
+    <string name="bottom_nav_routines">Routines</string>
+    <string name="bottom_nav_calendar">Calendar</string>
+    <string name="bottom_nav_menu">Menu</string>
+    <string name="bottom_nav_progress">Progress</string>
+    <string name="bottom_nav_profile">Profile</string>
 
 </resources>

@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+// ¡IMPORTANTE! Importar R para acceder a los IDs
+import com.example.machapp.R
 import com.example.machapp.auth.UserDao
 import com.example.machapp.data.SessionManager
 import kotlinx.coroutines.Dispatchers
@@ -14,10 +16,11 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.pow
 import kotlin.math.round
 
-// Clase de ayuda para el estado del IMC
+// --- CLASE CORREGIDA ---
+// Ahora pasamos un ID de recurso de String, no un String fijo
 data class BmiStatus(
     val bmi: Double?,
-    val label: String,
+    val labelResId: Int, // <-- CAMBIADO DE 'label: String'
     val progress: Int // 0-100
 )
 
@@ -124,20 +127,22 @@ class ProgressViewModel(
 
     private fun calculateBmi(heightCm: Double?, weightKg: Double?) {
         if (heightCm == null || weightKg == null || heightCm <= 0 || weightKg <= 0) {
-            _bmiStatus.postValue(BmiStatus(null, "Añade peso y altura", 0))
+            // Ahora pasamos el R.string ID
+            _bmiStatus.postValue(BmiStatus(null, R.string.progress_bmi_label_add_data, 0))
             return
         }
 
         val heightM = heightCm / 100.0
         val bmi = weightKg / (heightM * heightM)
 
-        val (label, progress) = when {
-            bmi < 18.5 -> "Bajo peso" to 20
-            bmi < 25.0 -> "Normal" to 50
-            bmi < 30.0 -> "Sobrepeso" to 75
-            else -> "Obesidad" to 95
+        // Ahora asignamos IDs de R.string, no texto fijo
+        val (labelResId, progress) = when {
+            bmi < 18.5 -> R.string.progress_bmi_label_underweight to 20
+            bmi < 25.0 -> R.string.progress_bmi_label_normal to 50
+            bmi < 30.0 -> R.string.progress_bmi_label_overweight to 75
+            else -> R.string.progress_bmi_label_obese to 95
         }
-        _bmiStatus.postValue(BmiStatus(bmi, label, progress))
+        _bmiStatus.postValue(BmiStatus(bmi, labelResId, progress))
     }
 }
 
@@ -154,6 +159,8 @@ class ProgressViewModelFactory(
         if (modelClass.isAssignableFrom(ProgressViewModel::class.java)) {
             return ProgressViewModel(userDao, weightEntryDao, sessionManager) as T
         }
+        // Este texto está bien en inglés, es una excepción para desarrolladores,
+        // no para usuarios.
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
