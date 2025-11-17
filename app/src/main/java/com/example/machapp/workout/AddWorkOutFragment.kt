@@ -14,6 +14,7 @@ import com.example.machapp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.appcompat.app.AppCompatActivity
 
 class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
@@ -89,19 +90,29 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             adapter.notifyItemInserted(tempExercises.lastIndex)
         }
 
-        // Detecta modo edición
-        editingWorkOutId = arguments?.getLong("workoutId")?.takeIf { it > 0L }
-        if (editingWorkOutId != null) {
-            activity?.title = "Editar rutina"
-            btnSave.text = "Guardar cambios"
-            loadForEdit(editingWorkOutId!!)
-        } else {
-            activity?.title = "Añadir rutina"
-        }
+        detectEditMode()
 
         btnSave.setOnClickListener {
             if (validateForm()) save()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyTitle()
+    }
+
+    private fun applyTitle() {
+        val act = activity as? AppCompatActivity
+        val title = if (editingWorkOutId != null) "Editar rutina" else "Añadir rutina"
+        act?.supportActionBar?.title = title
+    }
+
+    private fun detectEditMode() {
+        editingWorkOutId = arguments?.getLong("workoutId")?.takeIf { it > 0L }
+        btnSave.text = if (editingWorkOutId != null) "Guardar cambios" else "Guardar"
+        applyTitle()
+        if (editingWorkOutId != null) loadForEdit(editingWorkOutId!!)
     }
 
     private fun Spinner.setSelectionByText(text: String) {
@@ -117,13 +128,11 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private fun loadForEdit(id: Long) {
         val app = requireActivity().application as MachApp
         lifecycleScope.launch {
-            val dto = withContext(Dispatchers.IO) {
-                val w = app.database.workOutDao().findById(id)
-                val ex = if (w != null) app.database.exerciseDao().findExercisesByWorkOutId(id) else emptyList()
-                w to ex
+            val (w, ex) = withContext(Dispatchers.IO) {
+                val wLocal = app.database.workOutDao().findById(id)
+                val exLocal = if (wLocal != null) app.database.exerciseDao().findExercisesByWorkOutId(id) else emptyList()
+                wLocal to exLocal
             }
-            val w = dto.first
-            val ex = dto.second
             if (w == null) {
                 findNavController().popBackStack()
                 return@launch
@@ -136,7 +145,6 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 return@launch
             }
 
-            // Rellena UI
             etName.setText(w.workOutName)
             etTime.setText(w.timeInMinutes.toString())
             etImageUrl.setText(w.imagenUrl)
@@ -144,7 +152,6 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             spLevel.setSelectionByText(w.hardnessLevel)
             spType.setSelectionByText(w.workOutType)
 
-            // Carga ejercicios temp
             tempExercises.clear()
             val rgx = Regex("^\\s*(.+)\\s*•\\s*descanso\\s*(\\d+)s\\s*$", RegexOption.IGNORE_CASE)
             ex.forEach { e ->
@@ -161,6 +168,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 )
             }
             adapter.notifyDataSetChanged()
+            applyTitle()
         }
     }
 
