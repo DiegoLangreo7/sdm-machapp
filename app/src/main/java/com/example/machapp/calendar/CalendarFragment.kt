@@ -7,23 +7,30 @@ import android.view.ViewGroup
 import android.widget.CalendarView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.workout.Exercise
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.example.machapp.workout.ExerciseAdapter
 import java.util.Calendar
 
 class CalendarFragment : Fragment() {
 
     private lateinit var calendarView: CalendarView
-    private lateinit var tvDayExercises: TextView
+    private lateinit var tvHeader: TextView
+    private lateinit var rvDayExercises: RecyclerView
+    private lateinit var exerciseAdapter: ExerciseAdapter
 
-    // Ejercicios de la rutina activa
-    private var exercises: List<Exercise> = emptyList()
+    // Lista completa de ejercicios de la rutina activa
+    private var allExercises: List<Exercise> = emptyList()
     private var activeRoutineName: String? = null
+
+    private val viewModel: CalendarViewModel by viewModels {
+        val app = requireActivity().application as MachApp
+        CalendarViewModelFactory(app.database)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,49 +44,46 @@ class CalendarFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         calendarView = view.findViewById(R.id.calendarView)
-        tvDayExercises = view.findViewById(R.id.tvDayExercises)
+        tvHeader = view.findViewById(R.id.tvHeader)
+        rvDayExercises = view.findViewById(R.id.rvDayExercises)
+
+        // RecyclerView con los mismos item_exercise que usas en detalles de rutina
+        exerciseAdapter = ExerciseAdapter()
+        rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
+        rvDayExercises.adapter = exerciseAdapter
 
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
 
         if (userId <= 0L) {
-            tvDayExercises.text = "Inicia sesión para ver tu rutina en el calendario."
-        } else {
-            // Cargar rutina activa y ejercicios desde Room
-            lifecycleScope.launch {
-                val (exList, routineName, errorMsg) = withContext(Dispatchers.IO) {
-                    val db = app.database
-                    val userDao = db.userDao()
-                    val workOutDao = db.workOutDao()
-                    val exerciseDao = db.exerciseDao()
+            tvHeader.text = "Inicia sesión para ver tu rutina en el calendario."
+            return
+        }
 
-                    val user = userDao.findById(userId)
-                        ?: return@withContext Triple(emptyList<Exercise>(), null, "Usuario no encontrado.")
+        // Observar estado del ViewModel
+        viewModel.exercises.observe(viewLifecycleOwner) { list ->
+            allExercises = list
+            // Al cambiar la lista, recalculamos el día seleccionado
+            showExercisesForMillis(calendarView.date)
+        }
 
-                    val activeId = user.activeWorkOutId
-                        ?: return@withContext Triple(emptyList<Exercise>(), null, "No tienes ninguna rutina seleccionada.")
+        viewModel.activeRoutineName.observe(viewLifecycleOwner) { name ->
+            activeRoutineName = name
+            updateHeader(null) // se recalcula sólo la cabecera
+        }
 
-                    val workout = workOutDao.findById(activeId)
-                        ?: return@withContext Triple(emptyList<Exercise>(), null, "La rutina seleccionada ya no existe.")
-
-                    val exs = exerciseDao.findExercisesByWorkOutId(activeId)
-                    Triple(exs, workout.workOutName, null)
-                }
-
-                if (errorMsg != null) {
-                    exercises = emptyList()
-                    activeRoutineName = null
-                    tvDayExercises.text = errorMsg
-                } else {
-                    exercises = exList
-                    activeRoutineName = routineName
-                    // Mostrar ejercicios para el día actualmente seleccionado (hoy)
-                    showExercisesForMillis(calendarView.date)
-                }
+        viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
+            if (msg != null) {
+                tvHeader.text = msg
+                // Si hay error, vaciamos la lista
+                exerciseAdapter.submit(emptyList())
             }
         }
 
-        // Cuando el usuario selecciona un día en el calendario
+        // Carga rutina activa del usuario
+        viewModel.loadForUser(userId)
+
+        // Cuando el usuario cambia de día en el calendario
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
             val cal = Calendar.getInstance()
             cal.set(year, month, dayOfMonth)
@@ -88,12 +92,10 @@ class CalendarFragment : Fragment() {
     }
 
     private fun showExercisesForMillis(millis: Long) {
-        if (!this::tvDayExercises.isInitialized) return
-
-        if (exercises.isEmpty()) {
-            tvDayExercises.text = activeRoutineName?.let {
-                "Rutina activa: $it\n\nNo hay ejercicios programados."
-            } ?: "No hay rutina activa."
+        if (allExercises.isEmpty()) {
+            // No hay ejercicios cargados (o hay error)
+            exerciseAdapter.submit(emptyList())
+            updateHeader(null)
             return
         }
 
@@ -101,21 +103,23 @@ class CalendarFragment : Fragment() {
         val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
         val dayName = dayNameFromCalendar(dayOfWeek)
 
-        val exercisesForDay = exercises.filter { it.day.equals(dayName, ignoreCase = true) }
-
-        val header = activeRoutineName?.let { "Rutina activa: $it\n\n" } ?: ""
-
-        tvDayExercises.text = if (exercisesForDay.isEmpty()) {
-            header + "No hay ejercicios para $dayName."
-        } else {
-            buildString {
-                append(header)
-                append("Ejercicios para $dayName:\n\n")
-                exercisesForDay.forEach { ex ->
-                    append("• ${ex.title}\n")
-                }
-            }
+        val exercisesForDay = allExercises.filter {
+            it.day.trim().equals(dayName, ignoreCase = true)
         }
+
+        // Actualiza cabecera con nombre de rutina y día
+        updateHeader(dayName)
+
+        // Pasa SOLO los ejercicios del día al adapter (se verán como item_exercise)
+        exerciseAdapter.submit(exercisesForDay)
+    }
+
+    private fun updateHeader(dayName: String?) {
+        val routinePart = activeRoutineName?.let { "Rutina activa: $it" } ?: "Sin rutina activa"
+
+        val dayPart = dayName?.let { " • $it" } ?: ""
+
+        tvHeader.text = routinePart + dayPart
     }
 
     private fun dayNameFromCalendar(dayOfWeek: Int): String =

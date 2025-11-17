@@ -70,10 +70,10 @@ class AddExerciseDialogFragment : DialogFragment() {
         val daysOfWeek = listOf(
             "Lunes",
             "Martes",
-            "Miércoles",
+            "Miercoles",
             "Jueves",
             "Viernes",
-            "Sábado",
+            "Sabado",
             "Domingo"
         )
         val dayAdapter = ArrayAdapter(
