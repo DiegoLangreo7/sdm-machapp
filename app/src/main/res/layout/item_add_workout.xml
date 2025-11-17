@@ -13,7 +13,7 @@
         android:id="@+id/tvCreateCustom"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Crear rutina personalizada"
+        android:text="@string/workout_create_custom"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textAlignment="center"
         android:paddingStart="8dp"

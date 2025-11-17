@@ -11,13 +11,13 @@
         android:id="@+id/textViewWelcome"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Bienvenido..."
+        android:text="@string/main_menu_welcome"
         android:textColor="?attr/colorOnSurface"
         android:textAppearance="?attr/textAppearanceHeadlineSmall"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/guideline"
-        tools:text="Bienvenido, Usuario" />
+        tools:text="@string/main_menu_welcome_preview" />
 
     <GridLayout
         android:id="@+id/gridLayout"
@@ -57,7 +57,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Rutinas"
+                    android:text="@string/main_menu_card_routines"
                     android:textColor="?attr/colorOnSurface"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
@@ -88,7 +88,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Calendario"
+                    android:text="@string/main_menu_card_calendar"
                     android:textColor="?attr/colorOnSurface"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
@@ -119,7 +119,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Progreso"
+                    android:text="@string/main_menu_card_progress"
                     android:textColor="?attr/colorOnSurface"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
@@ -150,7 +150,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Cuenta"
+                    android:text="@string/main_menu_card_account"
                     android:textColor="?attr/colorOnSurface"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>

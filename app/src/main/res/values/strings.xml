@@ -1,5 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Cosas del sistema -->
     <string name="app_name">Machapp</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Log in -->
+    <string name="login_title">Connect</string>
+    <string name="login_subtitle">Sign in to your account</string>
+    <string name="login_hint_email">Email</string>
+    <string name="login_hint_password">Password</string>
+    <string name="login_button_login">Log In</string>
+    <string name="login_prompt_signup">Don\'t have an account? Sign up</string>
+
+    <!--  sign up-->
+    <string name="signup_title">Create Account</string>
+    <string name="signup_subtitle">Let\'s get you started!</string>
+    <string name="signup_hint_username">Username</string>
+    <string name="signup_button_signup">Sign Up</string>
+    <string name="signup_prompt_signin">Already have an account? Sign In</string>
+
+    <!-- main menu -->
+    <string name="main_menu_welcome">Welcome...</string>
+    <string name="main_menu_welcome_preview">Welcome, User</string>
+    <string name="main_menu_card_routines">Routines</string>
+    <string name="main_menu_card_calendar">Calendar</string>
+    <string name="main_menu_card_progress">Progress</string>
+    <string name="main_menu_card_account">Account</string>
+    <string name="main_menu_greeting">Welcome, %1$s</string>
+
+    <!-- profile -->
+    <string name="profile_title">Account</string>
+    <string name="profile_preview_name">User</string>
+    <string name="profile_preview_nickname">\@user</string>
+    <string name="profile_option_edit">Edit profile</string>
+    <string name="profile_option_password">Change password</string>
+    <string name="profile_option_email">Change email</string>
+    <string name="profile_button_logout">Log Out</string>
+
+    <!-- edit profile -->
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="edit_profile_name_label">Name</string>
+    <string name="edit_profile_name_hint">Name</string>
+    <string name="edit_profile_nickname_label">Nickname</string>
+    <string name="edit_profile_nickname_hint">Nickname</string>
+    <string name="edit_profile_button_save">Save changes</string>
+
+    <!-- change email -->
+    <string name="change_email_title">Change email</string>
+    <string name="change_email_new_email_label">New email</string>
+    <string name="change_email_new_email_hint">example@example.com</string>
+    <string name="change_email_password_label">Introduce your password</string>
+    <string name="change_email_password_hint">Current password</string>
+    <string name="change_email_button_save">Save new email</string>
+
+    <!-- change password -->
+    <string name="change_password_title">Change password</string>
+    <string name="change_password_current_label">Current password</string>
+    <string name="change_password_current_hint">Current password</string>
+    <string name="change_password_new_label">New password</string>
+    <string name="change_password_new_hint">New password</string>
+    <string name="change_password_confirm_label">Confirm new password</string>
+    <string name="change_password_confirm_hint">Repeat new password</string>
+    <string name="change_password_button_save">Save new password</string>
+
+    <!-- add rutina -->
+    <string name="routine_form_hint_name">Routine name</string>
+    <string name="routine_form_hint_time">Approximate time (min)</string>
+    <string name="routine_form_hint_image_url">Routine image URL</string>
+    <string name="routine_form_helper_image_url">Paste a valid https URL</string>
+    <string name="routine_form_cd_preview">Routine image preview</string>
+    <string name="routine_form_label_level">Level</string>
+    <string name="routine_form_label_type">Routine type</string>
+    <string name="routine_form_label_exercises">Exercises</string>
+    <string name="routine_form_button_add_exercise">Add exercise</string>
+    <string name="routine_form_button_save">Save routine</string>
+
+    <!-- item add rutina -->
+    <string name="workout_create_custom">Create custom routine</string>
+
 </resources>
