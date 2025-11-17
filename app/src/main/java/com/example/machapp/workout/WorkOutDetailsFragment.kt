@@ -31,7 +31,8 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private lateinit var workOut: WorkOut
     private var isOwner: Boolean = false
-    private lateinit var exerciseAdapter: ExerciseAdapter
+
+    private lateinit var groupedAdapter: DayGroupedExerciseAdapter
 
     // Vista ancla para el popup
     private var overflowAnchor: View? = null
@@ -53,11 +54,11 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         activity?.title = workOut.workOutName
 
         val rv = view.findViewById<RecyclerView>(R.id.rvExercises)
-        exerciseAdapter = ExerciseAdapter()
+        groupedAdapter = DayGroupedExerciseAdapter()
         rv.layoutManager = LinearLayoutManager(requireContext())
-        rv.adapter = exerciseAdapter
+        rv.adapter = groupedAdapter
 
-        viewModel.exercises.observe(viewLifecycleOwner) { exerciseAdapter.submit(it) }
+        viewModel.grouped.observe(viewLifecycleOwner) { groupedAdapter.submit(it) }
         viewModel.loadForWorkout(workOut.id)
 
         attachMenu()
@@ -70,7 +71,6 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
                 menu.clear()
                 if (isOwner) {
                     menuInflater.inflate(R.menu.menu_workout_detail, menu)
-                    // Intenta capturar el botón como ancla cuando el menú ya está inflado
                     view?.post {
                         overflowAnchor = requireActivity().findViewById(R.id.action_more)
                     }
@@ -89,30 +89,23 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-    // Resuelve un ancla fiable: 1) botón del menú, 2) ancla invisible en la esquina superior derecha
     private fun resolveOverflowAnchor(): View {
         overflowAnchor?.let { return it }
-
-        // 1) Intentar el propio item de acción
         requireActivity().findViewById<View>(R.id.action_more)?.let {
             overflowAnchor = it
             return it
         }
-
-        // 2) Crear ancla invisible en la raíz de contenido (FrameLayout)
         val contentRoot = requireActivity().findViewById<View>(android.R.id.content) as? ViewGroup
         if (contentRoot != null) {
             val fake = View(requireContext())
             val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.END)
             val dp = resources.displayMetrics.density
-            lp.topMargin = (8 * dp).toInt()      // separa del borde superior
-            lp.marginEnd = (8 * dp).toInt()      // separa del borde derecho
+            lp.topMargin = (8 * dp).toInt()
+            lp.marginEnd = (8 * dp).toInt()
             contentRoot.addView(fake, lp)
             overflowAnchor = fake
             return fake
         }
-
-        // Último recurso (evita que salga abajo en la mayoría de casos)
         return requireView()
     }
 
@@ -123,7 +116,7 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             when (item.itemId) {
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
-                R.id.action_select_routine -> { selectRoutine();true }
+                R.id.action_select_routine -> { selectRoutine(); true }
                 else -> false
             }
         }
@@ -162,15 +155,14 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             findNavController().popBackStack()
         }
     }
-    private fun selectRoutine(){
+
+    private fun selectRoutine() {
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
-
         if (userId <= 0L) {
-            Toast.makeText(requireContext(), "Debes iniciar sesión para seleccionar una rutina.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Debes iniciar sesión para activar una rutina.", Toast.LENGTH_SHORT).show()
             return
         }
-
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 val userDao = app.database.userDao()
@@ -178,11 +170,11 @@ class  WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
                 val updated = user.copy(activeWorkOutId = workOut.id)
                 userDao.update(updated) > 0
             }
-            if (ok) {
-                Toast.makeText(requireContext(), "Rutina seleccionada", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(requireContext(), "No se pudo seleccionar la rutina", Toast.LENGTH_SHORT).show()
-            }
+            Toast.makeText(
+                requireContext(),
+                if (ok) "Rutina activada" else "No se pudo activar la rutina",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 }

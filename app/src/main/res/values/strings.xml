@@ -115,8 +115,8 @@
 
     <!-- calendar -->
     <string name="calendar_login_prompt">Log in to see your routine on the calendar.</string>
-    <string name="calendar_header_active">Active routine: %1$s (tap to view details)</string>
-    <string name="calendar_header_inactive">No active routine (tap to choose one)</string>
+    <string name="calendar_header_active">Active workout: %1$s (tap to view details)</string>
+    <string name="calendar_header_inactive">No active workout (tap to choose one)</string>
 
     <!-- headers -->
     <string name="activity_title_workouts">Workouts</string>
