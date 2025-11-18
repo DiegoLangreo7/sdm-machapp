@@ -60,22 +60,12 @@ class AddExerciseDialogFragment : DialogFragment() {
         btnCancel = view.findViewById(R.id.btnCancel)
         btnSave = view.findViewById(R.id.btnSave)
 
-        // Previsualización de la imagen
         etImageUrl.addTextChangedListener { text ->
             val url = text?.toString()?.trim().orEmpty()
             if (url.isNotEmpty()) ivPreview.load(url) else ivPreview.setImageDrawable(null)
         }
 
-        // Desplegable de días de la semana
-        val daysOfWeek = listOf(
-            "Lunes",
-            "Martes",
-            "Miercoles",
-            "Jueves",
-            "Viernes",
-            "Sabado",
-            "Domingo"
-        )
+        val daysOfWeek = resources.getStringArray(R.array.days_of_week)
         val dayAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_list_item_1,
@@ -92,7 +82,7 @@ class AddExerciseDialogFragment : DialogFragment() {
                         "name" to etName.text.toString().trim(),
                         "reps" to etReps.text.toString().trim(),
                         "rest" to etRest.text.toString().trim().toInt(),
-                        "photoUri" to etImageUrl.text.toString().trim(), // URL
+                        "photoUri" to etImageUrl.text.toString().trim(),
                         "day" to actvDay.text.toString().trim()
                     )
                 )
@@ -107,14 +97,15 @@ class AddExerciseDialogFragment : DialogFragment() {
         val rest = etRest.text.toString().trim().toIntOrNull()
         val day = actvDay.text.toString().trim()
 
-        tilName.error = if (name.isEmpty()) "Obligatorio" else null
+        // --- CORREGIDO: Mensajes de error traducidos ---
+        tilName.error = if (name.isEmpty()) getString(R.string.add_exercise_error_name) else null
 
         val rgx = Regex("^\\s*(\\d+)\\s*[xX]\\s*(\\d+)\\s*$")
-        tilReps.error = if (!rgx.matches(reps)) "Formato AxB, p.ej. 4x12" else null
+        tilReps.error = if (!rgx.matches(reps)) getString(R.string.add_exercise_error_format) else null
 
-        tilRest.error = if (rest == null) "Solo números" else null
+        tilRest.error = if (rest == null) getString(R.string.add_exercise_error_rest) else null
 
-        tilDay.error = if (day.isEmpty()) "Selecciona un día" else null
+        tilDay.error = if (day.isEmpty()) getString(R.string.add_exercise_error_day) else null
 
         return name.isNotEmpty() && rgx.matches(reps) && rest != null && day.isNotEmpty()
     }

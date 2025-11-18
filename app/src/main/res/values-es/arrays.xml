@@ -11,6 +11,15 @@
         <item>Ganar músculo</item>
         <item>Resistencia</item>
         <item>Fuerza</item>
-        <item>HIIT</item>
+    </string-array>
+
+    <string-array name="days_of_week">
+        <item>Lunes</item>
+        <item>Martes</item>
+        <item>Miércoles</item>
+        <item>Jueves</item>
+        <item>Viernes</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
     </string-array>
 </resources>

@@ -33,7 +33,9 @@ class TempExerciseAdapter(
         fun bind(item: TempExerciseItem) {
             tvName.text = item.name
             tvReps.text = item.reps
-            tvRest.text = "${item.restSeconds} s"
+
+            tvRest.text = itemView.context.getString(R.string.format_seconds, item.restSeconds)
+
             if (item.photoUri.isNullOrEmpty()) {
                 iv.setImageDrawable(null)
             } else {
