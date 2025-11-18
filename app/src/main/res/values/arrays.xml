@@ -9,6 +9,7 @@
     <string-array name="types_array">
         <item>Lose weight</item>
         <item>Gain muscle</item>
+        <item>Welfare</item>
         <item>Endurance</item>
         <item>Strength</item>
     </string-array>
