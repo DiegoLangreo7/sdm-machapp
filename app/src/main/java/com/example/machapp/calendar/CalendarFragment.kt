@@ -125,10 +125,10 @@ class CalendarFragment : Fragment() {
         when (dayOfWeek) {
             Calendar.MONDAY -> "Lunes"
             Calendar.TUESDAY -> "Martes"
-            Calendar.WEDNESDAY -> "Miercoles"
+            Calendar.WEDNESDAY -> "Miércoles"
             Calendar.THURSDAY -> "Jueves"
             Calendar.FRIDAY -> "Viernes"
-            Calendar.SATURDAY -> "Sabado"
+            Calendar.SATURDAY -> "Sábado"
             Calendar.SUNDAY -> "Domingo"
             else -> ""
         }

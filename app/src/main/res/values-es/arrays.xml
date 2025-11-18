@@ -17,10 +17,10 @@
     <string-array name="days_of_week">
         <item>Lunes</item>
         <item>Martes</item>
-        <item>Miercoles</item>
+        <item>Miércoles</item>
         <item>Jueves</item>
         <item>Viernes</item>
-        <item>Sabado</item>
+        <item>Sábado</item>
         <item>Domingo</item>
     </string-array>
 </resources>
