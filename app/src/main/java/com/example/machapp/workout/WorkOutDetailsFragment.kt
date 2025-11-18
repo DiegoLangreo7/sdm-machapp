@@ -136,7 +136,6 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             when (item.itemId) {
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
-                R.id.action_select_routine -> { selectRoutine(); true }
                 else -> false
             }
         }
