@@ -137,4 +137,31 @@
     <string name="bottom_nav_progress">Progreso</string>
     <string name="bottom_nav_profile">Perfil</string>
 
+    <!-- add exercise dialog -->
+    <string name="add_exercise_error_name">Obligatorio</string>
+    <string name="add_exercise_error_format">Formato AxB, p.ej. 4x12</string>
+    <string name="add_exercise_error_rest">Solo números</string>
+    <string name="add_exercise_error_day">Selecciona un día</string>
+
+    <string name="format_minutes">%1$d min</string>
+    <string name="format_seconds">%1$d s</string>
+    <string name="format_workout_details">%1$s – %2$s - %3$s</string>
+
+    <!-- details workout -->
+    <string name="workout_fab_active">Rutina activa</string>
+    <string name="workout_fab_select">Seleccionar rutina</string>
+    <string name="workout_delete_title">Eliminar rutina</string>
+    <string name="workout_delete_msg">¿Seguro que quieres eliminar esta rutina?</string>
+    <string name="workout_delete_confirm">Eliminar</string>
+    <string name="workout_delete_cancel">Cancelar</string>
+
+    <string name="workout_msg_no_permission">No tienes permisos</string>
+    <string name="workout_msg_deleted">Rutina eliminada</string>
+    <string name="workout_msg_login_required">Debes iniciar sesión para activar una rutina.</string>
+    <string name="workout_msg_activated">Rutina activada</string>
+    <string name="workout_msg_activation_error">No se pudo activar la rutina</string>
+
+    <string name="workout_section_my_workouts">Mis rutinas</string>
+    <string name="workout_section_community">Rutinas de la comunidad</string>
+
 </resources>

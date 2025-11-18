@@ -25,4 +25,7 @@
     <color name="custom_onSuccess">#00381C</color>
     <color name="custom_success_container">#00522B</color>
     <color name="custom_onSuccess_container">#C3F5D6</color>
+
+    <color name="welcome_gradient_start">#D0BCFF</color>
+    <color name="welcome_gradient_end">#80D8FF</color>
 </resources>

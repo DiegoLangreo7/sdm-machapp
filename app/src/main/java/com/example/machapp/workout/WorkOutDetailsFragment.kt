@@ -65,9 +65,10 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         rv.adapter = groupedAdapter
 
         viewModel.grouped.observe(viewLifecycleOwner) { groupedAdapter.submit(it) }
-        viewModel.loadForWorkout(workOut.id)
 
-        // Comprobar si esta rutina es la activa
+        val daysOfWeek = resources.getStringArray(R.array.days_of_week)
+        viewModel.loadForWorkout(workOut.id, daysOfWeek)
+
         lifecycleScope.launch {
             val isActive = withContext(Dispatchers.IO) {
                 val user = app.database.userDao().findById(currentUserId)
@@ -144,7 +145,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private fun onEdit() {
         if (!isOwner) {
-            Toast.makeText(requireContext(), "No tienes permisos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.workout_msg_no_permission), Toast.LENGTH_SHORT).show()
             return
         }
         val bundle = bundleOf("workoutId" to workOut.id)
@@ -153,16 +154,16 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private fun confirmDelete() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Eliminar rutina")
-            .setMessage("¿Seguro que deseas eliminar esta rutina?")
-            .setPositiveButton("Eliminar") { _, _ -> deleteRoutine() }
-            .setNegativeButton("Cancelar", null)
+            .setTitle(getString(R.string.workout_delete_title))
+            .setMessage(getString(R.string.workout_delete_msg))
+            .setPositiveButton(getString(R.string.workout_delete_confirm)) { _, _ -> deleteRoutine() }
+            .setNegativeButton(getString(R.string.workout_delete_cancel), null)
             .show()
     }
 
     private fun deleteRoutine() {
         if (!isOwner) {
-            Toast.makeText(requireContext(), "No tienes permisos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.workout_msg_no_permission), Toast.LENGTH_SHORT).show()
             return
         }
         val app = requireActivity().application as MachApp
@@ -170,7 +171,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             withContext(Dispatchers.IO) {
                 app.database.workOutDao().delete(workOut)
             }
-            Toast.makeText(requireContext(), "Rutina eliminada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
             findNavController().popBackStack()
         }
     }
@@ -180,7 +181,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         val userId = app.sessionManager.getUserId()
 
         if (userId <= 0L) {
-            Toast.makeText(requireContext(), "Debes iniciar sesión para activar una rutina.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.workout_msg_login_required), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -193,32 +194,28 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             }
 
             if (ok) {
-                Toast.makeText(requireContext(), "Rutina activada", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_activated), Toast.LENGTH_SHORT).show()
                 updateFabState(true)
                 findNavController().navigate(R.id.calendarFragment)
             } else {
-                Toast.makeText(requireContext(), "No se pudo activar la rutina", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_activation_error), Toast.LENGTH_SHORT).show()
             }
         }
     }
+
     private fun updateFabState(isActive: Boolean) {
         if (!this::efabSelectRoutine.isInitialized) return
 
         if (isActive) {
-            efabSelectRoutine.text = "Rutina activa"
+            efabSelectRoutine.text = getString(R.string.workout_fab_active)
             efabSelectRoutine.backgroundTintList =
                 ColorStateList.valueOf(Color.parseColor("#4CAF50")) // Verde
             efabSelectRoutine.setTextColor(Color.WHITE)
         } else {
-            efabSelectRoutine.text = "Seleccionar rutina"
+            efabSelectRoutine.text = getString(R.string.workout_fab_select)
             efabSelectRoutine.backgroundTintList =
                 ColorStateList.valueOf(Color.parseColor("#F44336")) // Rojo
             efabSelectRoutine.setTextColor(Color.WHITE)
         }
     }
 }
-
-
-
-
-

@@ -11,6 +11,9 @@ import com.example.machapp.MachApp
 import com.example.machapp.profile.ProfileViewModel
 import com.example.machapp.profile.ProfileViewModelFactory
 import com.example.machapp.R
+// Importamos la función de extensión que creamos.
+// Asegúrate de que el paquete sea correcto (donde pusiste ViewExtensions.kt)
+import com.example.machapp.setGradientText
 
 class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
 
@@ -29,14 +32,16 @@ class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
 
         val tvWelcome = view.findViewById<TextView>(R.id.textViewWelcome)
 
+        tvWelcome.setGradientText(R.color.welcome_gradient_start, R.color.welcome_gradient_end)
+
         profileViewModel.currentUser.observe(viewLifecycleOwner) { user ->
             if (user != null) {
-                // Actualiza el texto con el nombre real
                 tvWelcome.text = getString(R.string.main_menu_greeting, user.fullName)
             } else {
-                // Por si acaso, si no hay usuario
                 tvWelcome.text = getString(R.string.main_menu_welcome_preview)
             }
+
+            tvWelcome.setGradientText(R.color.welcome_gradient_start, R.color.welcome_gradient_end)
         }
 
         profileViewModel.loadCurrentUser()

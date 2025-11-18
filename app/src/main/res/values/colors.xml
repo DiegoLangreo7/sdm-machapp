@@ -18,12 +18,17 @@
     <color name="md_theme_onErrorContainer">#410002</color>
     <color name="md_theme_background">#FFFBFF</color>
     <color name="md_theme_onBackground">#1C1B1F</color>
-    <color name="md_theme_surface">#F5F5F5</color> <color name="md_theme_onSurface">#1C1B1F</color>
+    <color name="md_theme_surface">#F5F5F5</color>
+    <color name="md_theme_onSurface">#1C1B1F</color>
     <color name="md_theme_surfaceVariant">#E7E0EC</color>
-    <color name="md_theme_onSurfaceVariant">#49454F</color> <color name="md_theme_outline">#79747E</color>
+    <color name="md_theme_onSurfaceVariant">#49454F</color>
+    <color name="md_theme_outline">#79747E</color>
 
     <color name="custom_success">#198754</color>
     <color name="custom_onSuccess">#FFFFFF</color>
     <color name="custom_success_container">#C3F5D6</color>
     <color name="custom_onSuccess_container">#00210E</color>
+
+    <color name="welcome_gradient_start">#4A00E0</color>
+    <color name="welcome_gradient_end">#8E2DE2</color>
 </resources>
