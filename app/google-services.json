@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "958001715712",
+    "project_id": "machapp-9bfd6",
+    "storage_bucket": "machapp-9bfd6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:958001715712:android:043ef979a70a340b1a16e5",
+        "android_client_info": {
+          "package_name": "com.example.machapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVdw9zRtHOmyrLFk8q3QmMZS4hxvMnuw4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
