@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.example.machapp.data.SessionManager
 
-class MachApp : Application(){
+class MachApp : Application() {
 
     val sessionManager: SessionManager by lazy {
         SessionManager(this)
@@ -16,10 +16,10 @@ class MachApp : Application(){
             MachappDatabase::class.java,
             "machapp.db"
         )
-            // Eliminamos createFromAsset porque el asset puede no coincidir con el nuevo esquema.
-            //.createFromAsset("machapp.db")
-            .fallbackToDestructiveMigration() // Recrea la BBDD si la versión cambia sin migración
+            .createFromAsset("machapp.db")
+            // Esto permite borrar la base de datos del móvil y volver a copiarla
+            // desde el asset si cambias la versión de la BBDD.
+            .fallbackToDestructiveMigration()
             .build()
     }
-
 }
