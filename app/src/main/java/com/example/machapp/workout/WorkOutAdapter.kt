@@ -8,70 +8,52 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.R
+import com.example.machapp.i18n.I18nMaps
 
 class WorkOutAdapter(
     private val onClickEntrenamiento: (WorkOut) -> Unit
 ) : RecyclerView.Adapter<WorkOutAdapter.WorkOutViewHolder>() {
 
-    private val listaEntrenamientos = mutableListOf<WorkOut>()
+    private val lista = mutableListOf<WorkOut>()
 
-    fun submit(nuevosEntrenamientos: List<WorkOut>) {
-        listaEntrenamientos.clear()
-        listaEntrenamientos.addAll(nuevosEntrenamientos)
+    fun submit(nuevos: List<WorkOut>) {
+        lista.clear()
+        lista.addAll(nuevos)
         notifyDataSetChanged()
     }
 
-    inner class WorkOutViewHolder(vistaItem: View) : RecyclerView.ViewHolder(vistaItem) {
-        private val tvNombreEntrenamiento: TextView = vistaItem.findViewById(R.id.tvOptionName)
-        private val tvDetalleEntrenamiento: TextView = vistaItem.findViewById(R.id.tvDetails)
-        private val imgPortadaEntrenamiento: ImageView = vistaItem.findViewById(R.id.imgIcon)
+    inner class WorkOutViewHolder(v: View) : RecyclerView.ViewHolder(v) {
+        private val tvNombre: TextView = v.findViewById(R.id.tvOptionName)
+        private val tvDetalle: TextView = v.findViewById(R.id.tvDetails)
+        private val imgPortada: ImageView = v.findViewById(R.id.imgIcon)
 
         init {
-            vistaItem.setOnClickListener {
-                val posicion = bindingAdapterPosition
-                if (posicion != RecyclerView.NO_POSITION) {
-                    onClickEntrenamiento(listaEntrenamientos[posicion])
-                }
+            v.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) onClickEntrenamiento(lista[pos])
             }
         }
 
-        fun bind(entrenamiento: WorkOut) {
-            tvNombreEntrenamiento.text = entrenamiento.workOutName
-
-            val mins = itemView.context.getString(R.string.format_minutes, entrenamiento.timeInMinutes.toInt())
-
-            // Nota: hardnessLevel y workOutType vienen de la DB. Si se guardaron traducidos,
-            // se mostrarán en ese idioma. Lo ideal es guardar IDs, pero eso requiere cambiar la DB.
-            val details = itemView.context.getString(
+        fun bind(w: WorkOut) {
+            tvNombre.text = w.workOutName
+            val mins = itemView.context.getString(R.string.format_minutes, w.timeInMinutes.toInt())
+            val hardness = I18nMaps.hardnessLabel(itemView.context, w.hardnessLevelCode)
+            val type = I18nMaps.typeLabel(itemView.context, w.workoutTypeCode)
+            tvDetalle.text = itemView.context.getString(
                 R.string.format_workout_details,
                 mins,
-                entrenamiento.hardnessLevel,
-                entrenamiento.workOutType
+                hardness,
+                type
             )
-
-            tvDetalleEntrenamiento.text = details
-
-            imgPortadaEntrenamiento.load(entrenamiento.imagenUrl)
-            val imagenResId = itemView.context.resources.getIdentifier(
-                entrenamiento.imagenUrl,
-                "drawable",
-                itemView.context.packageName
-            )
-            imgPortadaEntrenamiento.setImageResource(
-                if (imagenResId != 0) imagenResId else android.R.drawable.ic_menu_help
-            )
+            imgPortada.load(w.imagenUrl)
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorkOutViewHolder {
-        val vista = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_work_out, parent, false)
-        return WorkOutViewHolder(vista)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorkOutViewHolder =
+        WorkOutViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.item_work_out, parent, false)
+        )
 
-    override fun onBindViewHolder(holder: WorkOutViewHolder, position: Int) {
-        holder.bind(listaEntrenamientos[position])
-    }
-
-    override fun getItemCount(): Int = listaEntrenamientos.size
+    override fun onBindViewHolder(holder: WorkOutViewHolder, position: Int) = holder.bind(lista[position])
+    override fun getItemCount(): Int = lista.size
 }

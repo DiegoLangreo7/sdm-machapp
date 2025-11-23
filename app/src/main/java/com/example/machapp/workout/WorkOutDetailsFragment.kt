@@ -66,8 +66,9 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
         viewModel.grouped.observe(viewLifecycleOwner) { groupedAdapter.submit(it) }
 
-        val daysOfWeek = resources.getStringArray(R.array.days_of_week)
-        viewModel.loadForWorkout(workOut.id, daysOfWeek)
+        // Orden de días por código
+        val orderedDayCodes = resources.getStringArray(R.array.day_codes)
+        viewModel.loadForWorkout(workOut.id, orderedDayCodes)
 
         lifecycleScope.launch {
             val isActive = withContext(Dispatchers.IO) {

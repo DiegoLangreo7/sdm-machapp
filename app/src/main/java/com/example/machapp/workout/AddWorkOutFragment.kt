@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
+import com.example.machapp.i18n.I18nMaps
 
 class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
@@ -51,15 +52,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         btnAddExercise = view.findViewById(R.id.btnAddExercise)
         btnSave = view.findViewById(R.id.btnSave)
 
+        // Usamos los arrays de labels internacionalizados
         spLevel.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            resources.getStringArray(R.array.levels_array)
+            resources.getStringArray(R.array.hardness_level_labels)
         )
         spType.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
-            resources.getStringArray(R.array.types_array)
+            resources.getStringArray(R.array.workout_type_labels)
         )
 
         adapter = TempExerciseAdapter(tempExercises) { pos ->
@@ -78,15 +80,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             AddExerciseDialogFragment().show(childFragmentManager, "add_exercise_dialog")
         }
 
-        // Recoge los datos del diálogo, ahora también con "day"
+        // Recoge datos estructurados del diálogo
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
             tempExercises.add(
                 TempExerciseItem(
                     name = bundle.getString("name").orEmpty(),
-                    reps = bundle.getString("reps").orEmpty(),
-                    restSeconds = bundle.getInt("rest"),
+                    sets = bundle.getInt("sets"),
+                    repsPerSet = bundle.getInt("repsPerSet"),
+                    restSeconds = bundle.getInt("restSeconds"),
                     photoUri = bundle.getString("photoUri"),
-                    day = bundle.getString("day").orEmpty()
+                    dayCode = bundle.getString("dayCode").orEmpty()
                 )
             )
             adapter.notifyItemInserted(tempExercises.lastIndex)
@@ -136,38 +139,33 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 wLocal to exLocal
             }
             if (w == null) {
-                findNavController().popBackStack()
-                return@launch
+                findNavController().popBackStack(); return@launch
             }
             ownerId = w.userId
             val me = app.sessionManager.getUserId()
             if (ownerId != me) {
                 Toast.makeText(requireContext(), getString(R.string.add_workout_error_no_permission), Toast.LENGTH_SHORT).show()
-                findNavController().popBackStack()
-                return@launch
+                findNavController().popBackStack(); return@launch
             }
 
             etName.setText(w.workOutName)
             etTime.setText(w.timeInMinutes.toString())
             etImageUrl.setText(w.imagenUrl)
             if (w.imagenUrl.isNotEmpty()) ivRoutinePreview.load(w.imagenUrl) else ivRoutinePreview.setImageDrawable(null)
-            spLevel.setSelectionByText(w.hardnessLevel)
-            spType.setSelectionByText(w.workOutType)
+            // Seleccionamos por LABEL usando los códigos
+            spLevel.setSelectionByText(I18nMaps.hardnessLabel(requireContext(), w.hardnessLevelCode))
+            spType.setSelectionByText(I18nMaps.typeLabel(requireContext(), w.workoutTypeCode))
 
             tempExercises.clear()
-            val restKeyword = getString(R.string.exercise_keyword_rest)
-            val rgx = Regex("^\\s*(.+)\\s*•\\s*$restKeyword\\s*(\\d+)s\\s*$", RegexOption.IGNORE_CASE)
             ex.forEach { e ->
-                val m = rgx.matchEntire(e.description)
-                val reps = m?.groupValues?.getOrNull(1)?.trim().orEmpty().ifEmpty { e.description }
-                val rest = m?.groupValues?.getOrNull(2)?.toIntOrNull() ?: 0
                 tempExercises.add(
                     TempExerciseItem(
                         name = e.title,
-                        reps = reps,
-                        restSeconds = rest,
+                        sets = e.sets,
+                        repsPerSet = e.repsPerSet,
+                        restSeconds = e.restSeconds,
                         photoUri = e.imagenUrl,
-                        day = e.day // <-- usa el campo day del Exercise
+                        dayCode = e.dayCode
                     )
                 )
             }
@@ -184,21 +182,18 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         return name.isNotEmpty() && minutes != null
     }
 
-    private fun save() {
-        if (editingWorkOutId == null) {
-            saveNew()
-        } else {
-            updateExisting(editingWorkOutId!!)
-        }
-    }
+    private fun save() { if (editingWorkOutId == null) saveNew() else updateExisting(editingWorkOutId!!) }
+
+    private fun selectedHardnessCode(): String = I18nMaps.hardnessCodeFromLabel(requireContext(), spLevel.selectedItem?.toString().orEmpty())
+    private fun selectedTypeCode(): String = I18nMaps.typeCodeFromLabel(requireContext(), spType.selectedItem?.toString().orEmpty())
 
     private fun saveNew() {
         val app = requireActivity().application as MachApp
         val workOut = WorkOut(
             workOutName = etName.text.toString().trim(),
             timeInMinutes = etTime.text.toString().trim().toDouble(),
-            hardnessLevel = spLevel.selectedItem?.toString().orEmpty(),
-            workOutType = spType.selectedItem?.toString().orEmpty(),
+            hardnessLevelCode = selectedHardnessCode(),
+            workoutTypeCode = selectedTypeCode(),
             imagenUrl = etImageUrl.text.toString().trim(),
             userId = app.sessionManager.getUserId()
         )
@@ -206,16 +201,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             withContext(Dispatchers.IO) {
                 val wId = app.database.workOutDao().insert(workOut)
                 val exDao = app.database.exerciseDao()
-                val restKeyword = getString(R.string.exercise_keyword_rest)
                 tempExercises.forEach { tmp ->
-                    val desc = "${tmp.reps.lowercase()} • $restKeyword ${tmp.restSeconds}s"
                     exDao.insert(
                         Exercise(
                             title = tmp.name,
-                            description = desc,
-                            day = tmp.day,
+                            sets = tmp.sets,
+                            repsPerSet = tmp.repsPerSet,
+                            restSeconds = tmp.restSeconds,
                             imagenUrl = tmp.photoUri.orEmpty(),
-                            workoutId = wId
+                            workoutId = wId,
+                            dayCode = tmp.dayCode
                         )
                     )
                 }
@@ -232,8 +227,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             id = id,
             workOutName = etName.text.toString().trim(),
             timeInMinutes = etTime.text.toString().trim().toDouble(),
-            hardnessLevel = spLevel.selectedItem?.toString().orEmpty(),
-            workOutType = spType.selectedItem?.toString().orEmpty(),
+            hardnessLevelCode = selectedHardnessCode(),
+            workoutTypeCode = selectedTypeCode(),
             imagenUrl = etImageUrl.text.toString().trim(),
             userId = me
         )
@@ -245,16 +240,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 daoW.update(updated)
                 val exDao = app.database.exerciseDao()
                 exDao.deleteByWorkoutId(id)
-                val restKeyword = getString(R.string.exercise_keyword_rest)
                 tempExercises.forEach { tmp ->
-                    val desc = "${tmp.reps.lowercase()} • $restKeyword ${tmp.restSeconds}s"
                     exDao.insert(
                         Exercise(
                             title = tmp.name,
-                            description = desc,
-                            day = tmp.day,
+                            sets = tmp.sets,
+                            repsPerSet = tmp.repsPerSet,
+                            restSeconds = tmp.restSeconds,
                             imagenUrl = tmp.photoUri.orEmpty(),
-                            workoutId = id
+                            workoutId = id,
+                            dayCode = tmp.dayCode
                         )
                     )
                 }

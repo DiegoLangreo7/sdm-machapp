@@ -142,6 +142,18 @@
     <string name="add_exercise_error_format">Format AxB, e.g. 4x12</string>
     <string name="add_exercise_error_rest">Numbers only</string>
     <string name="add_exercise_error_day">Select a day</string>
+    <string name="add_exercise_hint_name">Exercise name</string>
+    <string name="add_exercise_hint_image_url">Image URL (optional)</string>
+    <string name="add_exercise_helper_image_url">Paste a valid https URL</string>
+    <string name="add_exercise_cd_preview">Exercise preview</string>
+    <string name="add_exercise_hint_sets">Sets</string>
+    <string name="add_exercise_hint_reps">Reps</string>
+    <string name="add_exercise_hint_day">Day of the week</string>
+    <string name="add_exercise_error_sets">Enter a valid number of sets</string>
+    <string name="add_exercise_error_reps">Enter a valid number of reps</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="add_exercise_hint_rest">Rest (seconds)</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

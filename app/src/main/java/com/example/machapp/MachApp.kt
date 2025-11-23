@@ -1,7 +1,6 @@
 package com.example.machapp
 
 import android.app.Application
-import android.util.Log
 import androidx.room.Room
 import com.example.machapp.data.SessionManager
 
@@ -12,28 +11,15 @@ class MachApp : Application(){
     }
 
     val database: MachappDatabase by lazy {
-        //Log.d("MachApp", "Iniciando inicialización de BBDD...")
-        /*val db = */Room.databaseBuilder(
+        Room.databaseBuilder(
             this,
             MachappDatabase::class.java,
             "machapp.db"
         )
-            .createFromAsset("machapp.db")
-            //.fallbackToDestructiveMigration(true)
+            // Eliminamos createFromAsset porque el asset puede no coincidir con el nuevo esquema.
+            //.createFromAsset("machapp.db")
+            .fallbackToDestructiveMigration() // Recrea la BBDD si la versión cambia sin migración
             .build()
-        //Log.d("MachApp", "BBDD inicializada correctamente.")
-        //db
     }
-
-    /*override fun onCreate() {
-        super.onCreate()
-        Log.d("MachApp", "onCreate de Application")
-        // Forzamos que la BBDD se inicialice al arrancar para ver los logs
-        try {
-            database.openHelper.readableDatabase
-        } catch (e: Exception) {
-            Log.e("MachApp", "FALLO AL INICIALIZAR LA BBDD", e)
-        }
-    }*/
 
 }
