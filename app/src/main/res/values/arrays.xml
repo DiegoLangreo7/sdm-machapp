@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Códigos y etiquetas de niveles de dificultad -->
+    <!-- Difficulty codes (neutral) and English labels (default locale) -->
     <string-array name="hardness_level_codes">
         <item>BEGINNER</item>
         <item>INTERMEDIATE</item>
         <item>ADVANCED</item>
     </string-array>
     <string-array name="hardness_level_labels">
-        <item>Principiante</item>
-        <item>Intermedio</item>
-        <item>Avanzado</item>
+        <item>Beginner</item>
+        <item>Intermediate</item>
+        <item>Advanced</item>
     </string-array>
 
-    <!-- Códigos y etiquetas de tipos de rutina -->
+    <!-- Workout type codes and English labels -->
     <string-array name="workout_type_codes">
         <item>LOSE_WEIGHT</item>
         <item>GAIN_MUSCLE</item>
@@ -21,14 +21,14 @@
         <item>STRENGTH</item>
     </string-array>
     <string-array name="workout_type_labels">
-        <item>Perder peso</item>
-        <item>Ganar músculo</item>
-        <item>Bienestar</item>
-        <item>Resistencia</item>
-        <item>Fuerza</item>
+        <item>Lose weight</item>
+        <item>Gain muscle</item>
+        <item>Welfare</item>
+        <item>Endurance</item>
+        <item>Strength</item>
     </string-array>
 
-    <!-- Días -->
+    <!-- Day codes and English labels -->
     <string-array name="day_codes">
         <item>MON</item>
         <item>TUE</item>
@@ -39,12 +39,12 @@
         <item>SUN</item>
     </string-array>
     <string-array name="day_labels">
-        <item>Lunes</item>
-        <item>Martes</item>
-        <item>Miércoles</item>
-        <item>Jueves</item>
-        <item>Viernes</item>
-        <item>Sábado</item>
-        <item>Domingo</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
     </string-array>
 </resources>
