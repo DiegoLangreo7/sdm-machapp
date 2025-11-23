@@ -1,26 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="levels_array">
-        <item>Principiante</item>
-        <item>Avanzado</item>
-        <item>Experto</item>
+    <string-array name="hardness_level_codes">
+        <item>BEGINNER</item><item>INTERMEDIATE</item><item>ADVANCED</item>
+    </string-array>
+    <string-array name="hardness_level_labels">
+        <item>Principiante</item><item>Intermedio</item><item>Avanzado</item>
     </string-array>
 
-    <string-array name="types_array">
-        <item>Perder peso</item>
-        <item>Ganar músculo</item>
-        <item>Bienestar</item>
-        <item>Resistencia</item>
-        <item>Fuerza</item>
+    <string-array name="workout_type_codes">
+        <item>LOSE_WEIGHT</item><item>GAIN_MUSCLE</item><item>WELFARE</item><item>ENDURANCE</item><item>STRENGTH</item>
+    </string-array>
+    <string-array name="workout_type_labels">
+        <item>Bajar peso</item><item>Ganar músculo</item><item>Bienestar</item><item>Resistencia</item><item>Fuerza</item>
     </string-array>
 
-    <string-array name="days_of_week">
-        <item>Lunes</item>
-        <item>Martes</item>
-        <item>Miércoles</item>
-        <item>Jueves</item>
-        <item>Viernes</item>
-        <item>Sábado</item>
-        <item>Domingo</item>
+    <string-array name="day_codes">
+        <item>MON</item><item>TUE</item><item>WED</item><item>THU</item><item>FRI</item><item>SAT</item><item>SUN</item>
+    </string-array>
+    <string-array name="day_labels">
+        <item>Lunes</item><item>Martes</item><item>Miércoles</item><item>Jueves</item><item>Viernes</item><item>Sábado</item><item>Domingo</item>
     </string-array>
 </resources>
+

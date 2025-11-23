@@ -12,10 +12,11 @@ import com.example.machapp.R
 
 data class TempExerciseItem(
     val name: String,
-    val reps: String,       // "AxB"
+    val sets: Int,
+    val repsPerSet: Int,
     val restSeconds: Int,
-    val photoUri: String?,   // Uri.toString() o null
-    val day: String
+    val photoUri: String?,
+    val dayCode: String // Código MON..SUN
 )
 
 class TempExerciseAdapter(
@@ -32,8 +33,7 @@ class TempExerciseAdapter(
 
         fun bind(item: TempExerciseItem) {
             tvName.text = item.name
-            tvReps.text = item.reps
-
+            tvReps.text = "${item.sets}x${item.repsPerSet}"
             tvRest.text = itemView.context.getString(R.string.format_seconds, item.restSeconds)
 
             if (item.photoUri.isNullOrEmpty()) {

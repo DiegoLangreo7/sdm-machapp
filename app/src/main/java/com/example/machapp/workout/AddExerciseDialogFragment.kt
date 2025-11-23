@@ -14,6 +14,7 @@ import androidx.fragment.app.setFragmentResult
 import androidx.core.os.bundleOf
 import coil.load
 import com.example.machapp.R
+import com.example.machapp.i18n.I18nMaps
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
 
@@ -24,12 +25,14 @@ class AddExerciseDialogFragment : DialogFragment() {
     }
 
     private lateinit var tilName: TextInputLayout
+    private lateinit var tilSets: TextInputLayout
     private lateinit var tilReps: TextInputLayout
     private lateinit var tilRest: TextInputLayout
     private lateinit var tilImageUrl: TextInputLayout
     private lateinit var tilDay: TextInputLayout
 
     private lateinit var etName: EditText
+    private lateinit var etSets: EditText
     private lateinit var etReps: EditText
     private lateinit var etRest: EditText
     private lateinit var etImageUrl: EditText
@@ -39,18 +42,19 @@ class AddExerciseDialogFragment : DialogFragment() {
     private lateinit var btnCancel: MaterialButton
     private lateinit var btnSave: MaterialButton
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        return inflater.inflate(R.layout.dialog_add_exercise, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.dialog_add_exercise, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         tilName = view.findViewById(R.id.tilName)
+        tilSets = view.findViewById(R.id.tilSets)
         tilReps = view.findViewById(R.id.tilReps)
         tilRest = view.findViewById(R.id.tilRest)
         tilImageUrl = view.findViewById(R.id.tilImageUrl)
         tilDay = view.findViewById(R.id.tilDay)
 
         etName = view.findViewById(R.id.etName)
+        etSets = view.findViewById(R.id.etSets)
         etReps = view.findViewById(R.id.etReps)
         etRest = view.findViewById(R.id.etRest)
         etImageUrl = view.findViewById(R.id.etImageUrl)
@@ -65,25 +69,27 @@ class AddExerciseDialogFragment : DialogFragment() {
             if (url.isNotEmpty()) ivPreview.load(url) else ivPreview.setImageDrawable(null)
         }
 
-        val daysOfWeek = resources.getStringArray(R.array.days_of_week)
-        val dayAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_list_item_1,
-            daysOfWeek
-        )
+        val dayLabels = resources.getStringArray(R.array.day_labels)
+        val dayAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, dayLabels)
         actvDay.setAdapter(dayAdapter)
 
         btnCancel.setOnClickListener { dismiss() }
         btnSave.setOnClickListener {
             if (validate()) {
+                val sets = etSets.text.toString().trim().toInt()
+                val reps = etReps.text.toString().trim().toInt()
+                val rest = etRest.text.toString().trim().toInt()
+                val dayLabel = actvDay.text.toString().trim()
+                val dayCode = I18nMaps.dayCodeFromLabel(requireContext(), dayLabel)
                 setFragmentResult(
                     REQUEST_KEY,
                     bundleOf(
                         "name" to etName.text.toString().trim(),
-                        "reps" to etReps.text.toString().trim(),
-                        "rest" to etRest.text.toString().trim().toInt(),
+                        "sets" to sets,
+                        "repsPerSet" to reps,
+                        "restSeconds" to rest,
                         "photoUri" to etImageUrl.text.toString().trim(),
-                        "day" to actvDay.text.toString().trim()
+                        "dayCode" to dayCode
                     )
                 )
                 dismiss()
@@ -93,20 +99,20 @@ class AddExerciseDialogFragment : DialogFragment() {
 
     private fun validate(): Boolean {
         val name = etName.text.toString().trim()
-        val reps = etReps.text.toString().trim()
+        val sets = etSets.text.toString().trim().toIntOrNull()
+        val reps = etReps.text.toString().trim().toIntOrNull()
         val rest = etRest.text.toString().trim().toIntOrNull()
         val day = actvDay.text.toString().trim()
 
-        // --- CORREGIDO: Mensajes de error traducidos ---
         tilName.error = if (name.isEmpty()) getString(R.string.add_exercise_error_name) else null
-
-        val rgx = Regex("^\\s*(\\d+)\\s*[xX]\\s*(\\d+)\\s*$")
-        tilReps.error = if (!rgx.matches(reps)) getString(R.string.add_exercise_error_format) else null
-
-        tilRest.error = if (rest == null) getString(R.string.add_exercise_error_rest) else null
-
+        tilSets.error = if (sets == null || sets <= 0) getString(R.string.add_exercise_error_sets) else null
+        tilReps.error = if (reps == null || reps <= 0) getString(R.string.add_exercise_error_reps) else null
+        tilRest.error = if (rest == null || rest < 0) getString(R.string.add_exercise_error_rest) else null
         tilDay.error = if (day.isEmpty()) getString(R.string.add_exercise_error_day) else null
 
-        return name.isNotEmpty() && rgx.matches(reps) && rest != null && day.isNotEmpty()
+        return name.isNotEmpty() && sets != null && sets > 0 &&
+                reps != null && reps > 0 &&
+                rest != null && rest >= 0 &&
+                day.isNotEmpty()
     }
 }

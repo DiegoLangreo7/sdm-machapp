@@ -81,55 +81,35 @@ class CalendarFragment : Fragment() {
         viewModel.loadForUser(userId)
 
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
-            val cal = Calendar.getInstance()
-            cal.set(year, month, dayOfMonth)
-            showExercisesForMillis(cal.timeInMillis)
+            Calendar.getInstance().apply { set(year, month, dayOfMonth) }.also { showExercisesForMillis(it.timeInMillis) }
         }
     }
 
     private fun onHeaderClick() {
-        val navController = findNavController()
-        val routine = activeRoutine
-        if (routine != null) {
-            val bundle = Bundle().apply {
-                putParcelable("arg_workout", routine as Parcelable)
-            }
-            navController.navigate(R.id.workOutDetailsFragment, bundle)
-        } else {
-            navController.navigate(R.id.workOutFragment)
-        }
+        val nav = findNavController()
+        activeRoutine?.let {
+            nav.navigate(R.id.workOutDetailsFragment, Bundle().apply { putParcelable("arg_workout", it as Parcelable) })
+        } ?: nav.navigate(R.id.workOutFragment)
     }
 
     private fun showExercisesForMillis(millis: Long) {
-        if (allExercises.isEmpty()) {
-            exerciseAdapter.submit(emptyList())
-            updateHeader()
-            return
-        }
         val cal = Calendar.getInstance().apply { timeInMillis = millis }
-        val dayName = dayNameFromCalendar(cal.get(Calendar.DAY_OF_WEEK))
-        val exercisesForDay = allExercises.filter {
-            it.day.trim().equals(dayName, ignoreCase = true)
+        val dayCode = when (cal.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> "MON"
+            Calendar.TUESDAY -> "TUE"
+            Calendar.WEDNESDAY -> "WED"
+            Calendar.THURSDAY -> "THU"
+            Calendar.FRIDAY -> "FRI"
+            Calendar.SATURDAY -> "SAT"
+            Calendar.SUNDAY -> "SUN"
+            else -> ""
         }
+        val exercisesForDay = allExercises.filter { it.dayCode.equals(dayCode, true) }
         updateHeader()
         exerciseAdapter.submit(exercisesForDay)
     }
 
     private fun updateHeader() {
-        tvHeader.text = activeRoutine?.let {
-            getString(R.string.calendar_header_active, it.workOutName)
-        } ?: getString(R.string.calendar_header_inactive)
+        tvHeader.text = activeRoutine?.let { getString(R.string.calendar_header_active, it.workOutName) } ?: getString(R.string.calendar_header_inactive)
     }
-
-    private fun dayNameFromCalendar(dayOfWeek: Int): String =
-        when (dayOfWeek) {
-            Calendar.MONDAY -> "Lunes"
-            Calendar.TUESDAY -> "Martes"
-            Calendar.WEDNESDAY -> "Miércoles"
-            Calendar.THURSDAY -> "Jueves"
-            Calendar.FRIDAY -> "Viernes"
-            Calendar.SATURDAY -> "Sábado"
-            Calendar.SUNDAY -> "Domingo"
-            else -> ""
-        }
 }

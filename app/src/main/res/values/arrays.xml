@@ -1,12 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="levels_array">
+    <!-- Difficulty codes (neutral) and English labels (default locale) -->
+    <string-array name="hardness_level_codes">
+        <item>BEGINNER</item>
+        <item>INTERMEDIATE</item>
+        <item>ADVANCED</item>
+    </string-array>
+    <string-array name="hardness_level_labels">
         <item>Beginner</item>
+        <item>Intermediate</item>
         <item>Advanced</item>
-        <item>Expert</item>
     </string-array>
 
-    <string-array name="types_array">
+    <!-- Workout type codes and English labels -->
+    <string-array name="workout_type_codes">
+        <item>LOSE_WEIGHT</item>
+        <item>GAIN_MUSCLE</item>
+        <item>WELFARE</item>
+        <item>ENDURANCE</item>
+        <item>STRENGTH</item>
+    </string-array>
+    <string-array name="workout_type_labels">
         <item>Lose weight</item>
         <item>Gain muscle</item>
         <item>Welfare</item>
@@ -14,7 +28,17 @@
         <item>Strength</item>
     </string-array>
 
-    <string-array name="days_of_week">
+    <!-- Day codes and English labels -->
+    <string-array name="day_codes">
+        <item>MON</item>
+        <item>TUE</item>
+        <item>WED</item>
+        <item>THU</item>
+        <item>FRI</item>
+        <item>SAT</item>
+        <item>SUN</item>
+    </string-array>
+    <string-array name="day_labels">
         <item>Monday</item>
         <item>Tuesday</item>
         <item>Wednesday</item>
