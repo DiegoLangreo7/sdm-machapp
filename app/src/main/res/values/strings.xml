@@ -129,6 +129,7 @@
     <string name="menu_action_edit_routine">Modify workout</string>
     <string name="menu_action_delete_routine">Delete workout</string>
     <string name="menu_action_activate_routine">Activate workout</string>
+    <string name="menu_action_save_routine">Save workout</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Workouts</string>
@@ -176,4 +177,5 @@
     <string name="workout_section_my_workouts">My Workouts</string>
     <string name="workout_section_community">Community Workouts</string>
 
+    <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
 </resources>
