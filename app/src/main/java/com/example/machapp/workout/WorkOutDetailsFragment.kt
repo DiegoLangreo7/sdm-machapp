@@ -2,6 +2,7 @@ package com.example.machapp.workout
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.Menu
@@ -12,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.PopupMenu
 import android.widget.Toast
 import android.view.ViewGroup
+import androidx.core.graphics.toColorInt
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -48,8 +50,13 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        workOut = (arguments?.getParcelable("arg_workout") as? WorkOut)
-            ?: run { findNavController().popBackStack(); return }
+        workOut = arguments?.let { bundle ->
+            if (Build.VERSION.SDK_INT >= 33) {
+                bundle.getParcelable("arg_workout", WorkOut::class.java)
+            } else {
+                @Suppress("DEPRECATION") bundle.getParcelable<WorkOut>("arg_workout")
+            }
+        } ?: run { findNavController().popBackStack(); return }
 
         val app = requireActivity().application as MachApp
         val currentUserId = app.sessionManager.getUserId()
@@ -64,7 +71,12 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = groupedAdapter
 
-        viewModel.grouped.observe(viewLifecycleOwner) { groupedAdapter.submit(it) }
+        viewModel.grouped.observe(viewLifecycleOwner) {
+            // Aseguramos que al presentar grupos, las filas internas estén ordenadas
+            // con lo más nuevo a la izquierda. El adaptador gestiona la presentación.
+            groupedAdapter.submit(it)
+            groupedAdapter.ensureNewestToLeft()
+        }
 
         // Orden de días por código
         val orderedDayCodes = resources.getStringArray(R.array.day_codes)
@@ -90,11 +102,10 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         host.addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menu.clear()
-                if (isOwner) {
-                    menuInflater.inflate(R.menu.menu_workout_detail, menu)
-                    view?.post {
-                        overflowAnchor = requireActivity().findViewById(R.id.action_more)
-                    }
+                // Solo mostramos el botón de overflow si somos el propietario o si es otra rutina
+                menuInflater.inflate(R.menu.menu_workout_detail, menu)
+                view?.post {
+                    overflowAnchor = requireActivity().findViewById(R.id.action_more)
                 }
             }
 
@@ -132,11 +143,20 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private fun showActionsPopup(anchor: View) {
         val popup = PopupMenu(requireContext(), anchor, Gravity.END)
-        popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+        popup.menu.clear()
+        if (isOwner) {
+            popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+        } else {
+            // Inflate a small menu with the "save" action
+            popup.menu.add(0, R.id.action_save_routine, 0, getString(R.string.menu_action_save_routine))
+            // Set icon/title appropriately using existing strings resources if needed
+        }
+
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
+                R.id.action_save_routine -> { saveRoutineCopy(); true }
                 else -> false
             }
         }
@@ -176,6 +196,43 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         }
     }
 
+    private fun saveRoutineCopy() {
+        val app = requireActivity().application as MachApp
+        val currentUserId = app.sessionManager.getUserId()
+        if (currentUserId <= 0L) {
+            Toast.makeText(requireContext(), getString(R.string.workout_msg_login_required), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        lifecycleScope.launch {
+            val resultOk = withContext(Dispatchers.IO) {
+                try {
+                    // Clone workout (without copying primary key)
+                    val newWorkout = workOut.copy(id = 0L, userId = currentUserId)
+                    val newId = app.database.workOutDao().insert(newWorkout)
+                    if (newId <= 0L) return@withContext false
+
+                    // Clone exercises that belong to this workout (usamos el nombre real del DAO)
+                    val exercises = app.database.exerciseDao().findExercisesByWorkOutId(workOut.id)
+                    for (ex in exercises) {
+                        val clone = ex.copy(id = 0L, workoutId = newId)
+                        app.database.exerciseDao().insert(clone)
+                    }
+                    true
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    false
+                }
+            }
+
+            if (resultOk) {
+                Toast.makeText(requireContext(), getString(R.string.add_workout_toast_saved), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_activation_error), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun selectRoutine() {
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
@@ -209,12 +266,12 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         if (isActive) {
             efabSelectRoutine.text = getString(R.string.workout_fab_active)
             efabSelectRoutine.backgroundTintList =
-                ColorStateList.valueOf(Color.parseColor("#4CAF50")) // Verde
+                ColorStateList.valueOf("#4CAF50".toColorInt()) // Verde
             efabSelectRoutine.setTextColor(Color.WHITE)
         } else {
             efabSelectRoutine.text = getString(R.string.workout_fab_select)
             efabSelectRoutine.backgroundTintList =
-                ColorStateList.valueOf(Color.parseColor("#F44336")) // Rojo
+                ColorStateList.valueOf("#F44336".toColorInt()) // Rojo
             efabSelectRoutine.setTextColor(Color.WHITE)
         }
     }

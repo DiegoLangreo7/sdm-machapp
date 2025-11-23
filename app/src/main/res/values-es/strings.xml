@@ -124,6 +124,7 @@
     <string name="menu_action_edit_routine">Modificar rutina</string>
     <string name="menu_action_delete_routine">Eliminar rutina</string>
     <string name="menu_action_activate_routine">Activar rutina</string>
+    <string name="menu_action_save_routine">Guardar rutina</string>
 
     <!-- calendar -->
     <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
@@ -175,5 +176,7 @@
 
     <string name="workout_section_my_workouts">Mis rutinas</string>
     <string name="workout_section_community">Rutinas de la comunidad</string>
+
+    <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
 
 </resources>

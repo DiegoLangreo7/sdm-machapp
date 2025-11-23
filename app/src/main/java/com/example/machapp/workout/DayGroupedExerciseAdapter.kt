@@ -18,6 +18,41 @@ class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
         data.clear(); data.addAll(list); notifyDataSetChanged()
     }
 
+    /**
+     * Asegura que dentro de cada grupo (Header + sus ExerciseRow) las filas de Exercise
+     * aparezcan con lo más nuevo a la izquierda. Esto se logra invirtiendo el orden
+     * relativo de los elementos ExerciseRow por cada Header.
+     */
+    fun ensureNewestToLeft() {
+        // Construimos una nueva lista reorganizada
+        val result = mutableListOf<DayExerciseItem>()
+        var i = 0
+        while (i < data.size) {
+            val item = data[i]
+            if (item is DayExerciseItem.Header) {
+                // Añadimos la cabecera
+                result.add(item)
+                i++
+                // Recolectamos los exercise rows hasta la siguiente cabecera
+                val buffer = mutableListOf<DayExerciseItem.ExerciseRow>()
+                while (i < data.size && data[i] is DayExerciseItem.ExerciseRow) {
+                    buffer.add(data[i] as DayExerciseItem.ExerciseRow)
+                    i++
+                }
+                // Invertimos para que lo más nuevo quede primero (izquierda)
+                buffer.reverse()
+                result.addAll(buffer)
+            } else {
+                // Si por alguna razón hay filas sin cabecera, las añadimos tal cual
+                result.add(item)
+                i++
+            }
+        }
+        data.clear()
+        data.addAll(result)
+        notifyDataSetChanged()
+    }
+
     override fun getItemCount(): Int = data.size
 
     override fun getItemViewType(position: Int): Int = when (data[position]) { is DayExerciseItem.Header -> 0; is DayExerciseItem.ExerciseRow -> 1 }
@@ -46,7 +81,13 @@ class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
         fun bind(ex: Exercise) {
             tvTitle.text = ex.title
             val restWord = itemView.context.getString(R.string.exercise_keyword_rest)
-            tvMeta.text = "${ex.sets}x${ex.repsPerSet} • $restWord ${ex.restSeconds}s"
+            tvMeta.text = itemView.context.getString(
+                R.string.exercise_meta_format,
+                ex.sets,
+                ex.repsPerSet,
+                restWord,
+                ex.restSeconds
+            )
             imgExercise.load(ex.imagenUrl) { crossfade(true); placeholder(R.drawable.baseline_home_24); error(R.drawable.baseline_home_24) }
         }
     }
