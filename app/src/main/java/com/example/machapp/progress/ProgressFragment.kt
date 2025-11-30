@@ -222,6 +222,7 @@ class ProgressFragment : Fragment() {
 
         val lineData = LineData(dataSet)
         binding.lineChart.data = lineData
+        binding.lineChart.notifyDataSetChanged()
         binding.lineChart.invalidate() // Refrescar gráfica
     }
 

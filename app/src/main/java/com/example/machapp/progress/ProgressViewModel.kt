@@ -79,29 +79,31 @@ class ProgressViewModel(
         try {
             val thirtyDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(30)
 
-            // Consulta: Entradas del usuario ordenadas por fecha
+            // Consulta: Entradas del usuario
             val snapshot = withContext(Dispatchers.IO) {
                 db.collection("weight_entries")
                     .whereEqualTo("userId", currentUserId)
-                    .orderBy("timestamp", Query.Direction.ASCENDING)
                     .get()
                     .await()
             }
 
-            val allHistory = snapshot.documents.mapNotNull { it.toObject(WeightEntry::class.java) }
+            val allHistoryRaw = snapshot.documents.mapNotNull { it.toObject(WeightEntry::class.java) }
+
+            // Ordenamos en memoria
+            val allHistory = allHistoryRaw.sortedBy { it.timestamp }
 
             // Filtramos en memoria por fecha (aunque también se podría hacer en la query combinada)
-            val history = allHistory.filter { it.timestamp >= thirtyDaysAgo }
+            val historySince30Days = allHistory.filter { it.timestamp >= thirtyDaysAgo }
 
             val latest = allHistory.lastOrNull()
 
-            _weightHistory.postValue(history)
+            _weightHistory.postValue(historySince30Days)
             _latestWeight.postValue(latest)
 
             // Calcular cambio
-            if (history.size > 1) {
-                val first = history.first().weightKg
-                val last = history.last().weightKg
+            if (historySince30Days.size > 1) {
+                val first = historySince30Days.first().weightKg
+                val last = historySince30Days.last().weightKg
                 val change = ((last - first) / first) * 100
                 _weightChangePercent.postValue(change)
             } else {
