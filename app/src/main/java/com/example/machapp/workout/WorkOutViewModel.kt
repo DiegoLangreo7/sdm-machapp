@@ -19,7 +19,7 @@ class WorkOutViewModel(
     companion object {
         const val KEY_SECTION_USER = "KEY_USER_SECTION"
         const val KEY_SECTION_COMMUNITY = "KEY_COMMUNITY_SECTION"
-        private const val ADMIN_USER = "admin_uid_"
+        private const val ADMIN_USER = "WLV6NDV5AmPz0iOhUB14vJrWCLj2"
     }
 
     // Orden de tipos basado en códigos
