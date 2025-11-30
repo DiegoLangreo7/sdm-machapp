@@ -11,12 +11,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Calendario: ocupa solo una parte de la pantalla -->
         <CalendarView
             android:id="@+id/calendarView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.4" />
+            android:layout_weight="0.65" />
 
         <TextView
             android:id="@+id/tvHeader"
@@ -33,12 +32,12 @@
             android:focusable="true"
             android:clickable="true" />
 
-        <!-- Lista: se queda con el resto del espacio -->
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvDayExercises"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.6"
+            android:layout_weight="0.35"
             android:layout_marginTop="8dp"
             tools:listitem="@layout/item_exercise" />
 
