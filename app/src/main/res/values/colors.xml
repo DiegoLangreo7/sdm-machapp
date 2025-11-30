@@ -1,34 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="md_theme_primary">#6C63FF</color>
+    <!-- Paleta modo claro profesional: tonos índigo/azul con neutrales cálidos y buen contraste -->
+    <color name="md_theme_primary">#7C3AED</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#E6DEFF</color>
-    <color name="md_theme_onPrimaryContainer">#25005A</color>
-    <color name="md_theme_secondary">#605C71</color>
-    <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#E6DEF9</color>
-    <color name="md_theme_onSecondaryContainer">#1D192B</color>
-    <color name="md_theme_tertiary">#7A5265</color>
-    <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#FFD8E6</color>
-    <color name="md_theme_onTertiaryContainer">#301120</color>
-    <color name="md_theme_error">#B00020</color>
-    <color name="md_theme_onError">#FFFFFF</color>
-    <color name="md_theme_errorContainer">#FFDAD6</color>
-    <color name="md_theme_onErrorContainer">#410002</color>
-    <color name="md_theme_background">#FFFBFF</color>
-    <color name="md_theme_onBackground">#1C1B1F</color>
-    <color name="md_theme_surface">#F5F5F5</color>
-    <color name="md_theme_onSurface">#1C1B1F</color>
-    <color name="md_theme_surfaceVariant">#E7E0EC</color>
-    <color name="md_theme_onSurfaceVariant">#49454F</color>
-    <color name="md_theme_outline">#79747E</color>
+    <color name="md_theme_primaryContainer">#E0E7FF</color>
+    <color name="md_theme_onPrimaryContainer">#1E1B4B</color>
 
+    <color name="md_theme_secondary">#64748B</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#E2E8F0</color>
+    <color name="md_theme_onSecondaryContainer">#0F172A</color>
+
+    <color name="md_theme_tertiary">#7C3AED</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#EDE9FE</color>
+    <color name="md_theme_onTertiaryContainer">#2E1065</color>
+
+    <color name="md_theme_error">#D32F2F</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#FDE7E9</color>
+    <color name="md_theme_onErrorContainer">#3F1012</color>
+
+    <color name="md_theme_background">#FFFFFF</color>
+    <color name="md_theme_onBackground">#111827</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#111827</color>
+    <color name="md_theme_surfaceVariant">#F3F4F6</color>
+    <color name="md_theme_onSurfaceVariant">#374151</color>
+    <color name="md_theme_outline">#9CA3AF</color>
+
+    <!-- Colores personalizados adicionales -->
     <color name="custom_success">#198754</color>
     <color name="custom_onSuccess">#FFFFFF</color>
-    <color name="custom_success_container">#C3F5D6</color>
-    <color name="custom_onSuccess_container">#00210E</color>
+    <color name="custom_success_container">#D1F2E0</color>
+    <color name="custom_onSuccess_container">#0A2317</color>
 
-    <color name="welcome_gradient_start">#4A00E0</color>
-    <color name="welcome_gradient_end">#8E2DE2</color>
+    <!-- Gradiente de bienvenida actualizado para cohesión con primary/tertiary -->
+    <color name="welcome_gradient_start">#4F46E5</color>
+    <color name="welcome_gradient_end">#7C3AED</color>
 </resources>

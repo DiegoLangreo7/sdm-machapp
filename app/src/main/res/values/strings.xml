@@ -5,7 +5,7 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Log in -->
-    <string name="login_title">Connect</string>
+    <string name="login_title">Machapp</string>
     <string name="login_subtitle">Sign in to your account</string>
     <string name="login_hint_email">Email</string>
     <string name="login_hint_password">Password</string>

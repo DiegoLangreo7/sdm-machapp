@@ -4,7 +4,7 @@
 
     <item
         android:id="@+id/workOutFragment"
-        android:icon="@drawable/baseline_auto_awesome_motion_24"
+        android:icon="@drawable/ic_dumbbell"
         android:title="@string/bottom_nav_routines" />
     <item
         android:id="@+id/calendarFragment"
