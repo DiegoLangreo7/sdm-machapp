@@ -55,15 +55,18 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@drawable/baseline_auto_awesome_motion_24"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_dumbbell"
+                        android:contentDescription="@string/main_menu_card_routines"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:text="@string/main_menu_card_routines"
                         android:textColor="?attr/colorOnSurface"
                         android:textAppearance="?attr/textAppearanceBodyLarge" />
@@ -86,15 +89,18 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="12dp"
                         android:src="@drawable/baseline_calendar_month_24"
+                        android:contentDescription="@string/main_menu_card_calendar"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:text="@string/main_menu_card_calendar"
                         android:textColor="?attr/colorOnSurface"
                         android:textAppearance="?attr/textAppearanceBodyLarge" />
@@ -117,15 +123,18 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="12dp"
                         android:src="@drawable/baseline_auto_graph_24"
+                        android:contentDescription="@string/main_menu_card_progress"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:text="@string/main_menu_card_progress"
                         android:textColor="?attr/colorOnSurface"
                         android:textAppearance="?attr/textAppearanceBodyLarge" />
@@ -148,15 +157,18 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:padding="12dp"
                         android:src="@drawable/baseline_account_circle_24"
+                        android:contentDescription="@string/main_menu_card_account"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:text="@string/main_menu_card_account"
                         android:textColor="?attr/colorOnSurface"
                         android:textAppearance="?attr/textAppearanceBodyLarge" />
