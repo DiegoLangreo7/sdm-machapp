@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Mancuerna: barra central y discos a ambos lados -->
+    <group android:translateX="0" android:translateY="0">
+        <!-- Barra -->
+        <path
+            android:pathData="M8,11.5h8v1h-8z"
+            android:fillColor="#000000" />
+        <!-- Disco izquierdo interno -->
+        <path
+            android:pathData="M6.5,10h1v4h-1z"
+            android:fillColor="#000000" />
+        <!-- Disco izquierdo externo -->
+        <path
+            android:pathData="M4.5,9.5h1.5v5h-1.5z"
+            android:fillColor="#000000" />
+        <!-- Tope izquierdo -->
+        <path
+            android:pathData="M3.5,10.5h0.8v3h-0.8z"
+            android:fillColor="#000000" />
+        <!-- Disco derecho interno -->
+        <path
+            android:pathData="M16.5,10h1v4h-1z"
+            android:fillColor="#000000" />
+        <!-- Disco derecho externo -->
+        <path
+            android:pathData="M18,9.5h1.5v5H18z"
+            android:fillColor="#000000" />
+        <!-- Tope derecho -->
+        <path
+            android:pathData="M20.2,10.5h0.8v3h-0.8z"
+            android:fillColor="#000000" />
+    </group>
+</vector>
+
