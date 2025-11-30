@@ -7,30 +7,31 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 // ¡IMPORTANTE! Importar R para acceder a los IDs
 import com.example.machapp.R
-import com.example.machapp.auth.UserDao
+import com.example.machapp.auth.User
 import com.example.machapp.data.SessionManager
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import kotlin.math.pow
 import kotlin.math.round
 
-// --- CLASE CORREGIDA ---
-// Ahora pasamos un ID de recurso de String, no un String fijo
+
 data class BmiStatus(
     val bmi: Double?,
-    val labelResId: Int, // <-- CAMBIADO DE 'label: String'
-    val progress: Int // 0-100
+    val labelResId: Int,
+    val progress: Int
 )
 
 class ProgressViewModel(
-    private val userDao: UserDao,
-    private val weightEntryDao: WeightEntryDao,
     private val sessionManager: SessionManager
 ) : ViewModel() {
 
-    private val currentUserId: Long = sessionManager.getUserId()
+    private val db = FirebaseFirestore.getInstance()
+    private val currentUserId: String? = sessionManager.getUserId()
 
     private val _userHeightCm = MutableLiveData<Double?>()
     val userHeightCm: LiveData<Double?> = _userHeightCm
@@ -52,7 +53,7 @@ class ProgressViewModel(
     }
 
     fun loadAllData() {
-        if (currentUserId == 0L) return // No hay usuario logueado
+        if (currentUserId == null) return // No hay usuario logueado
         viewModelScope.launch {
             loadUserData()
             loadWeightData()
@@ -60,58 +61,84 @@ class ProgressViewModel(
     }
 
     private suspend fun loadUserData() {
-        val user = withContext(Dispatchers.IO) { userDao.findById(currentUserId) }
-        _userHeightCm.postValue(user?.heightCm)
-        calculateBmi(user?.heightCm, _latestWeight.value?.weightKg)
+        if (currentUserId == null) return
+        try {
+            val doc = withContext(Dispatchers.IO) {
+                db.collection("users").document(currentUserId).get().await()
+            }
+            val user = doc.toObject(User::class.java)
+            _userHeightCm.postValue(user?.heightCm)
+            calculateBmi(user?.heightCm, _latestWeight.value?.weightKg)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private suspend fun loadWeightData() {
-        val thirtyDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(30)
-        val history = withContext(Dispatchers.IO) {
-            weightEntryDao.getWeightEntriesSince(currentUserId, thirtyDaysAgo)
-        }
-        val latest = history.lastOrNull() ?: withContext(Dispatchers.IO) {
-            // Si no hay en 30 días, busca el último que haya
-            weightEntryDao.getLatestWeightEntry(currentUserId)
-        }
+        if (currentUserId == null) return
+        try {
+            val thirtyDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(30)
 
-        _weightHistory.postValue(history)
-        _latestWeight.postValue(latest)
+            // Consulta: Entradas del usuario ordenadas por fecha
+            val snapshot = withContext(Dispatchers.IO) {
+                db.collection("weight_entries")
+                    .whereEqualTo("userId", currentUserId)
+                    .orderBy("timestamp", Query.Direction.ASCENDING)
+                    .get()
+                    .await()
+            }
 
-        // Calcular cambio
-        if (history.size > 1) {
-            val first = history.first().weightKg
-            val last = history.last().weightKg
-            val change = ((last - first) / first) * 100
-            _weightChangePercent.postValue(change)
-        } else {
-            _weightChangePercent.postValue(0.0)
+            val allHistory = snapshot.documents.mapNotNull { it.toObject(WeightEntry::class.java) }
+
+            // Filtramos en memoria por fecha (aunque también se podría hacer en la query combinada)
+            val history = allHistory.filter { it.timestamp >= thirtyDaysAgo }
+
+            val latest = allHistory.lastOrNull()
+
+            _weightHistory.postValue(history)
+            _latestWeight.postValue(latest)
+
+            // Calcular cambio
+            if (history.size > 1) {
+                val first = history.first().weightKg
+                val last = history.last().weightKg
+                val change = ((last - first) / first) * 100
+                _weightChangePercent.postValue(change)
+            } else {
+                _weightChangePercent.postValue(0.0)
+            }
+
+            // Recalcular IMC con el peso más reciente
+            calculateBmi(_userHeightCm.value, latest?.weightKg)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-
-        // Recalcular IMC con el peso más reciente
-        calculateBmi(_userHeightCm.value, latest?.weightKg)
     }
 
 
     fun saveHeight(heightStr: String) {
         val height = heightStr.toDoubleOrNull()
-        if (height == null || height <= 0 || currentUserId == 0L) return
+        if (height == null || height <= 0 || currentUserId == null) return
 
         viewModelScope.launch(Dispatchers.IO) {
-            val user = userDao.findById(currentUserId) ?: return@launch
-            val updatedUser = user.copy(heightCm = height)
-            userDao.update(updatedUser)
-            // Refrescar datos
-            withContext(Dispatchers.Main) {
-                _userHeightCm.value = height
-                calculateBmi(height, _latestWeight.value?.weightKg)
+            try {
+                db.collection("users").document(currentUserId)
+                    .update("heightCm", height)
+                    .await()
+
+                withContext(Dispatchers.Main) {
+                    _userHeightCm.value = height
+                    calculateBmi(height, _latestWeight.value?.weightKg)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
 
     fun saveNewWeight(weightStr: String) {
         val weight = weightStr.toDoubleOrNull()
-        if (weight == null || weight <= 0 || currentUserId == 0L) return
+        if (weight == null || weight <= 0 || currentUserId == null) return
 
         val newEntry = WeightEntry(
             userId = currentUserId,
@@ -119,15 +146,17 @@ class ProgressViewModel(
             timestamp = System.currentTimeMillis()
         )
         viewModelScope.launch(Dispatchers.IO) {
-            weightEntryDao.insert(newEntry)
-            // Recargar todos los datos de peso
-            loadWeightData()
+            try {
+                db.collection("weight_entries").add(newEntry).await()
+                loadWeightData() // Recargar
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
     private fun calculateBmi(heightCm: Double?, weightKg: Double?) {
         if (heightCm == null || weightKg == null || heightCm <= 0 || weightKg <= 0) {
-            // Ahora pasamos el R.string ID
             _bmiStatus.postValue(BmiStatus(null, R.string.progress_bmi_label_add_data, 0))
             return
         }
@@ -150,14 +179,12 @@ class ProgressViewModel(
 // --- Factory para el ViewModel ---
 
 class ProgressViewModelFactory(
-    private val userDao: UserDao,
-    private val weightEntryDao: WeightEntryDao,
     private val sessionManager: SessionManager
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(ProgressViewModel::class.java)) {
-            return ProgressViewModel(userDao, weightEntryDao, sessionManager) as T
+            return ProgressViewModel(sessionManager) as T
         }
         // Este texto está bien en inglés, es una excepción para desarrolladores,
         // no para usuarios.

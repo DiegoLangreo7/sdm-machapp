@@ -7,10 +7,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.machapp.auth.User
-import com.example.machapp.auth.UserDao
 import com.example.machapp.data.SessionManager
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 // Enum para resultados de actualización
 enum class UpdateResult {
@@ -18,13 +24,17 @@ enum class UpdateResult {
     FAIL_WRONG_PASSWORD,
     FAIL_EMAIL_TAKEN,
     FAIL_PASSWORD_IS_SAME,
-    FAIL_UNKNOWN
+    FAIL_UNKNOWN,
+    FAIL_RECENT_LOGIN_REQUIRED,
+    SUCCESS_EMAIL_VERIFICATION_SENT
 }
 
 class ProfileViewModel(
-    private val userDao: UserDao,
     private val sessionManager: SessionManager
 ) : ViewModel() {
+
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 
     // LiveData para el usuario actual
     private val _currentUser = MutableLiveData<User?>()
@@ -43,7 +53,7 @@ class ProfileViewModel(
     fun loadCurrentUser() {
 
         val userId = sessionManager.getUserId()
-        if (userId == 0L) {
+        if (userId.isNullOrEmpty()) {
             _currentUser.postValue(null)
             userCache = null
             return
@@ -53,13 +63,22 @@ class ProfileViewModel(
         _profileImageUri.postValue(imageUri)
 
         viewModelScope.launch(Dispatchers.IO) {
-            val user = userDao.findById(userId)
-            userCache = user // Almacena en caché
-            _currentUser.postValue(user)
+            try {
+                val document = db.collection("users").document(userId).get().await()
+                val user = document.toObject(User::class.java)
+                // Aseguramos que el ID esté seteado (Firestore no lo pone automáticamente dentro del objeto al deserializar si no es un campo)
+                user?.id = document.id
+
+                userCache = user
+                _currentUser.postValue(user)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
     fun logout() {
+        auth.signOut()
         sessionManager.clear()
         userCache = null
         _currentUser.postValue(null)
@@ -67,74 +86,94 @@ class ProfileViewModel(
     }
 
     fun updateProfileImage(uri: String) {
-        val userId = userCache?.id
+        val userId = sessionManager.getUserId()
         // Asegúrate de que tenemos un usuario en caché antes de guardar
-        if (userId != null && userId != 0L) {
+        if (!userId.isNullOrEmpty()) {
             sessionManager.saveProfileImageUri(uri, userId)
             _profileImageUri.postValue(uri)
         }
     }
 
     fun updateUserProfile(fullName: String, username: String) {
-        val user = userCache ?: return
+        val userId = sessionManager.getUserId() ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val updatedUser = user.copy(fullName = fullName, username = username)
-                userDao.update(updatedUser)
+                val updates = mapOf(
+                    "fullName" to fullName,
+                    "username" to username
+                )
+                db.collection("users").document(userId).update(updates).await()
+
+                // Actualizar caché local y UI
+                val updatedUser = userCache?.copy(fullName = fullName, username = username)
                 userCache = updatedUser
                 _currentUser.postValue(updatedUser)
                 _updateResult.postValue(UpdateResult.SUCCESS)
             } catch (e: Exception) {
+                e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
             }
         }
     }
 
     fun updateEmail(newEmail: String, password: String) {
-        val user = userCache ?: return
+        val firebaseUser = auth.currentUser
+        val userId = sessionManager.getUserId()
 
-        if (user.password != password) {
-            _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
-            return
-        }
+        if (firebaseUser == null || userId == null) return
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                if (userDao.findByEmail(newEmail) != null) {
-                    _updateResult.postValue(UpdateResult.FAIL_EMAIL_TAKEN)
-                    return@launch
-                }
-                val updatedUser = user.copy(email = newEmail)
-                userDao.update(updatedUser)
-                userCache = updatedUser
-                _currentUser.postValue(updatedUser)
-                _updateResult.postValue(UpdateResult.SUCCESS)
+                // 1. Re-autenticar al usuario para operaciones sensibles
+                val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, password)
+                firebaseUser.reauthenticate(credential).await()
+
+                // 2. Actualizar email en Auth
+                firebaseUser.verifyBeforeUpdateEmail(newEmail).await()
+
+                // NOTA: No actualizamos Firestore aquí todavía porque el email
+                // no cambia realmente hasta que el usuario hace clic en el enlace.
+                // Sin embargo, para efectos visuales en la app, notificamos éxito.
+                _updateResult.postValue(UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT)
+
+            } catch (e: FirebaseAuthInvalidCredentialsException) {
+                _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
+            } catch (e: FirebaseAuthUserCollisionException) {
+                _updateResult.postValue(UpdateResult.FAIL_EMAIL_TAKEN)
+            } catch (e: FirebaseAuthRecentLoginRequiredException) {
+                _updateResult.postValue(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
             } catch (e: Exception) {
+                e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
             }
         }
     }
 
     fun updatePassword(oldPassword: String, newPassword: String) {
-        val user = userCache ?: return
+        val firebaseUser = auth.currentUser ?: return
 
-        if (user.password != oldPassword) {
-            _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
-            return
-        }
-
-        if (user.password == newPassword) {
+        if (oldPassword == newPassword) {
             _updateResult.postValue(UpdateResult.FAIL_PASSWORD_IS_SAME)
             return
         }
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val updatedUser = user.copy(password = newPassword)
-                userDao.update(updatedUser)
-                userCache = updatedUser
+                // 1. Re-autenticar
+                val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, oldPassword)
+                firebaseUser.reauthenticate(credential).await()
+
+                // 2. Actualizar contraseña
+                firebaseUser.updatePassword(newPassword).await()
+
                 _updateResult.postValue(UpdateResult.SUCCESS)
+
+            } catch (e: FirebaseAuthInvalidCredentialsException) {
+                _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
+            } catch (e: FirebaseAuthRecentLoginRequiredException) {
+                _updateResult.postValue(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
             } catch (e: Exception) {
+                e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
             }
         }
@@ -148,13 +187,12 @@ class ProfileViewModel(
 
 // Factory para el ProfileViewModel
 class ProfileViewModelFactory(
-    private val userDao: UserDao,
     private val sessionManager: SessionManager
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-            return ProfileViewModel(userDao, sessionManager) as T
+            return ProfileViewModel(sessionManager) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

@@ -22,7 +22,7 @@ class ProfileFragment : Fragment() {
     // Usamos activityViewModels para compartirlo con los fragmentos de edición
     private val viewModel: ProfileViewModel by activityViewModels {
         val app = (requireActivity().application as MachApp)
-        ProfileViewModelFactory(app.database.userDao(), app.sessionManager)
+        ProfileViewModelFactory(app.sessionManager)
     }
 
     override fun onCreateView(
@@ -55,8 +55,15 @@ class ProfileFragment : Fragment() {
                 binding.userNickname.text = "@${user.username}"
                 // Aquí también podrías cargar la imagen de perfil si tuvieras el campo en la BD
             } else {
-                // Si por alguna razón el usuario es nulo (sesión corrupta), volvemos al login
-                findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+                // Si el usuario es nulo (sesión corrupta o logout), volvemos al login
+                // Verificar que estamos en un estado válido para navegar
+                if (isAdded) {
+                    try {
+                        findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+                    } catch (e: Exception) {
+                        // Navegación ya en curso o destino inválido
+                    }
+                }
             }
         }
 

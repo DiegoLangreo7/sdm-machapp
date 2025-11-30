@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
 import com.example.machapp.i18n.I18nMaps
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
@@ -35,8 +37,10 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private val tempExercises = mutableListOf<TempExerciseItem>()
     private lateinit var adapter: TempExerciseAdapter
 
-    private var editingWorkOutId: Long? = null
-    private var ownerId: Long? = null
+    private var editingWorkOutId: String? = null
+    private var ownerId: String? = null
+
+    private val db = FirebaseFirestore.getInstance()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         tilName = view.findViewById(R.id.tilName)
@@ -114,7 +118,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     }
 
     private fun detectEditMode() {
-        editingWorkOutId = arguments?.getLong("workoutId")?.takeIf { it > 0L }
+        editingWorkOutId = arguments?.getString("workoutId")
         btnSave.text = if (editingWorkOutId != null) getString(R.string.add_workout_button_save_changes) else getString(R.string.add_workout_button_save_new)
         applyTitle()
         if (editingWorkOutId != null) loadForEdit(editingWorkOutId!!)
@@ -130,13 +134,24 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         }
     }
 
-    private fun loadForEdit(id: Long) {
+    private fun loadForEdit(id: String) {
         val app = requireActivity().application as MachApp
         lifecycleScope.launch {
             val (w, ex) = withContext(Dispatchers.IO) {
-                val wLocal = app.database.workOutDao().findById(id)
-                val exLocal = if (wLocal != null) app.database.exerciseDao().findExercisesByWorkOutId(id) else emptyList()
-                wLocal to exLocal
+                try {
+                    // Cargar Rutina
+                    val wDoc = db.collection("workOuts").document(id).get().await()
+                    val wLocal = wDoc.toObject(WorkOut::class.java)
+                    wLocal?.id = wDoc.id
+
+                    // Cargar Ejercicios
+                    val exSnapshot = db.collection("exercises").whereEqualTo("workoutId", id).get().await()
+                    val exLocal = exSnapshot.documents.mapNotNull { it.toObject(Exercise::class.java) }
+
+                    wLocal to exLocal
+                } catch (e: Exception) {
+                    null to emptyList()
+                }
             }
             if (w == null) {
                 findNavController().popBackStack(); return@launch
@@ -189,69 +204,62 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
     private fun saveNew() {
         val app = requireActivity().application as MachApp
-        val workOut = WorkOut(
-            workOutName = etName.text.toString().trim(),
-            timeInMinutes = etTime.text.toString().trim().toDouble(),
-            hardnessLevelCode = selectedHardnessCode(),
-            workoutTypeCode = selectedTypeCode(),
-            imagenUrl = etImageUrl.text.toString().trim(),
-            userId = app.sessionManager.getUserId()
-        )
+        val userId = app.sessionManager.getUserId() ?: return
+
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                val wId = app.database.workOutDao().insert(workOut)
-                val exDao = app.database.exerciseDao()
-                tempExercises.forEach { tmp ->
-                    exDao.insert(
-                        Exercise(
-                            title = tmp.name,
-                            sets = tmp.sets,
-                            repsPerSet = tmp.repsPerSet,
-                            restSeconds = tmp.restSeconds,
-                            imagenUrl = tmp.photoUri.orEmpty(),
-                            workoutId = wId,
-                            dayCode = tmp.dayCode
-                        )
-                    )
-                }
+                // USAMOS EL SNIPPET REFACTORIZADO
+                insertWorkoutFirebase(
+                    db = db,
+                    userId = userId,
+                    tempExercises = tempExercises,
+                    name = etName.text.toString(),
+                    minutes = etTime.text.toString().toDouble(),
+                    hardnessCode = selectedHardnessCode(),
+                    typeCode = selectedTypeCode(),
+                    imageUrl = etImageUrl.text.toString(),
+                    workoutIdToUpdate = null // null = crear nuevo
+                )
             }
             Toast.makeText(requireContext(), getString(R.string.add_workout_toast_saved), Toast.LENGTH_SHORT).show()
             findNavController().popBackStack()
         }
     }
 
-    private fun updateExisting(id: Long) {
+    private fun updateExisting(id: String) {
         val app = requireActivity().application as MachApp
-        val me = app.sessionManager.getUserId()
-        val updated = WorkOut(
-            id = id,
-            workOutName = etName.text.toString().trim(),
-            timeInMinutes = etTime.text.toString().trim().toDouble(),
-            hardnessLevelCode = selectedHardnessCode(),
-            workoutTypeCode = selectedTypeCode(),
-            imagenUrl = etImageUrl.text.toString().trim(),
-            userId = me
-        )
+        val me = app.sessionManager.getUserId() ?: return
+
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                val daoW = app.database.workOutDao()
-                val current = daoW.findById(id) ?: return@withContext
-                if (current.userId != me) return@withContext
-                daoW.update(updated)
-                val exDao = app.database.exerciseDao()
-                exDao.deleteByWorkoutId(id)
-                tempExercises.forEach { tmp ->
-                    exDao.insert(
-                        Exercise(
-                            title = tmp.name,
-                            sets = tmp.sets,
-                            repsPerSet = tmp.repsPerSet,
-                            restSeconds = tmp.restSeconds,
-                            imagenUrl = tmp.photoUri.orEmpty(),
-                            workoutId = id,
-                            dayCode = tmp.dayCode
-                        )
+                try {
+                    // Verificar propiedad
+                    val currentDoc = db.collection("workOuts").document(id).get().await()
+                    val current = currentDoc.toObject(WorkOut::class.java)
+                    if (current?.userId != me) return@withContext
+
+                    // Borrar ejercicios antiguos antes de re-insertar
+                    val oldEx = db.collection("exercises").whereEqualTo("workoutId", id).get().await()
+                    val batch = db.batch()
+                    for (doc in oldEx.documents) {
+                        batch.delete(doc.reference)
+                    }
+                    batch.commit().await()
+
+                    // USAMOS EL SNIPPET REFACTORIZADO PARA ACTUALIZAR
+                    insertWorkoutFirebase(
+                        db = db,
+                        userId = me,
+                        tempExercises = tempExercises,
+                        name = etName.text.toString(),
+                        minutes = etTime.text.toString().toDouble(),
+                        hardnessCode = selectedHardnessCode(),
+                        typeCode = selectedTypeCode(),
+                        imageUrl = etImageUrl.text.toString(),
+                        workoutIdToUpdate = id // Pasar ID para actualizar
                     )
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
             Toast.makeText(requireContext(), getString(R.string.add_workout_toast_changes_saved), Toast.LENGTH_SHORT).show()

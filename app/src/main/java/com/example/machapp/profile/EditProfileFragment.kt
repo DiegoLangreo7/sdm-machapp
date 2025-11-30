@@ -34,7 +34,7 @@ class EditProfileFragment : Fragment() {
             try {
                 // 1. Obtener el ID de usuario para un nombre de archivo único
                 val userId = viewModel.currentUser.value?.id
-                if (userId == null || userId == 0L) {
+                if (userId.isNullOrEmpty()) {
                     Toast.makeText(context, "Error: Sesión no válida", Toast.LENGTH_SHORT).show()
                     return@let
                 }

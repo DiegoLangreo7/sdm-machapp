@@ -12,19 +12,19 @@ class SessionManager(context: Context) {
         private const val PREFIX_IMAGE_URI = "image_uri_"
     }
 
-    fun saveUserId(id: Long) {
-        prefs.edit().putLong(KEY_USER_ID, id).apply()
+    fun saveUserId(id: String) {
+        prefs.edit().putString(KEY_USER_ID, id).apply()
     }
 
-    fun getUserId(): Long = prefs.getLong(KEY_USER_ID, 0L)
+    fun getUserId(): String? = prefs.getString(KEY_USER_ID, "")
 
-    fun saveProfileImageUri(uri: String, userId: Long) {
+    fun saveProfileImageUri(uri: String, userId: String) {
         // Crea una clave única para cada usuario, ej: "key_image_uri_1"
         val key = "$PREFIX_IMAGE_URI$userId"
         prefs.edit().putString(key, uri).apply()
     }
 
-    fun getProfileImageUri(userId: Long): String? {
+    fun getProfileImageUri(userId: String): String? {
         // Lee la clave única de ese usuario
         val key = "$PREFIX_IMAGE_URI$userId"
         return prefs.getString(key, null)

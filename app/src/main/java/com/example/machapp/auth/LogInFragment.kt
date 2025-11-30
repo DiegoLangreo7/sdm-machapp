@@ -20,7 +20,7 @@ class LogInFragment : Fragment() {
     // Inyectar el ViewModel
     private val viewModel: AuthViewModel by viewModels {
         val app = (requireActivity().application as MachApp)
-        AuthViewModelFactory(app.database.userDao(), app.sessionManager)
+        AuthViewModelFactory(app.sessionManager)
     }
 
     override fun onCreateView(
