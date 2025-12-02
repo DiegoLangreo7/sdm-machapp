@@ -1,6 +1,5 @@
 package com.example.machapp.profile
 
-import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,15 +9,14 @@ import com.example.machapp.auth.User
 import com.example.machapp.data.SessionManager
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
-// Enum para resultados de actualización
 enum class UpdateResult {
     SUCCESS,
     FAIL_WRONG_PASSWORD,
@@ -36,22 +34,22 @@ class ProfileViewModel(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    // LiveData para el usuario actual
     private val _currentUser = MutableLiveData<User?>()
     val currentUser: LiveData<User?> = _currentUser
 
-    // LiveData para la imagen de perfil
     private val _profileImageUri = MutableLiveData<String?>()
     val profileImageUri: LiveData<String?> = _profileImageUri
 
-    // LiveData para resultados de operaciones
     private val _updateResult = MutableLiveData<UpdateResult?>()
     val updateResult: LiveData<UpdateResult?> = _updateResult
 
-    private var userCache: User? = null // Caché simple del usuario
+    private var userCache: User? = null
+
+    // Variable para controlar el estado de carga (útil para bloquear botones)
+    private val _isLoading = MutableLiveData(false)
+    val isLoading: LiveData<Boolean> = _isLoading
 
     fun loadCurrentUser() {
-
         val userId = sessionManager.getUserId()
         if (userId.isNullOrEmpty()) {
             _currentUser.postValue(null)
@@ -66,7 +64,6 @@ class ProfileViewModel(
             try {
                 val document = db.collection("users").document(userId).get().await()
                 val user = document.toObject(User::class.java)
-                // Aseguramos que el ID esté seteado (Firestore no lo pone automáticamente dentro del objeto al deserializar si no es un campo)
                 user?.id = document.id
 
                 userCache = user
@@ -87,7 +84,6 @@ class ProfileViewModel(
 
     fun updateProfileImage(uri: String) {
         val userId = sessionManager.getUserId()
-        // Asegúrate de que tenemos un usuario en caché antes de guardar
         if (!userId.isNullOrEmpty()) {
             sessionManager.saveProfileImageUri(uri, userId)
             _profileImageUri.postValue(uri)
@@ -96,6 +92,8 @@ class ProfileViewModel(
 
     fun updateUserProfile(fullName: String, username: String) {
         val userId = sessionManager.getUserId() ?: return
+
+        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val updates = mapOf(
@@ -104,7 +102,6 @@ class ProfileViewModel(
                 )
                 db.collection("users").document(userId).update(updates).await()
 
-                // Actualizar caché local y UI
                 val updatedUser = userCache?.copy(fullName = fullName, username = username)
                 userCache = updatedUser
                 _currentUser.postValue(updatedUser)
@@ -112,6 +109,8 @@ class ProfileViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+            } finally {
+                _isLoading.postValue(false)
             }
         }
     }
@@ -122,18 +121,24 @@ class ProfileViewModel(
 
         if (firebaseUser == null || userId == null) return
 
+        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 1. Re-autenticar al usuario para operaciones sensibles
+                // 1. Re-autenticar al usuario
                 val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, password)
                 firebaseUser.reauthenticate(credential).await()
 
-                // 2. Actualizar email en Auth
+                // 2. Enviar verificación al nuevo correo
                 firebaseUser.verifyBeforeUpdateEmail(newEmail).await()
 
-                // NOTA: No actualizamos Firestore aquí todavía porque el email
-                // no cambia realmente hasta que el usuario hace clic en el enlace.
-                // Sin embargo, para efectos visuales en la app, notificamos éxito.
+                // 3. Actualizar Firestore inmediatamente
+                db.collection("users").document(userId).update("email", newEmail).await()
+
+                // Actualizar caché
+                val updatedUser = userCache?.copy(email = newEmail)
+                userCache = updatedUser
+                _currentUser.postValue(updatedUser)
+
                 _updateResult.postValue(UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT)
 
             } catch (e: FirebaseAuthInvalidCredentialsException) {
@@ -145,25 +150,27 @@ class ProfileViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+            } finally {
+                _isLoading.postValue(false)
             }
         }
     }
 
     fun updatePassword(oldPassword: String, newPassword: String) {
-        val firebaseUser = auth.currentUser ?: return
+        val firebaseUser = auth.currentUser
+        if (firebaseUser == null) return
 
         if (oldPassword == newPassword) {
             _updateResult.postValue(UpdateResult.FAIL_PASSWORD_IS_SAME)
             return
         }
 
+        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 1. Re-autenticar
                 val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, oldPassword)
                 firebaseUser.reauthenticate(credential).await()
 
-                // 2. Actualizar contraseña
                 firebaseUser.updatePassword(newPassword).await()
 
                 _updateResult.postValue(UpdateResult.SUCCESS)
@@ -175,17 +182,17 @@ class ProfileViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+            } finally {
+                _isLoading.postValue(false)
             }
         }
     }
 
-    // Resetea el estado del resultado para no re-trigger en la UI
     fun clearUpdateResult() {
         _updateResult.postValue(null)
     }
 }
 
-// Factory para el ProfileViewModel
 class ProfileViewModelFactory(
     private val sessionManager: SessionManager
 ) : ViewModelProvider.Factory {
