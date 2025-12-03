@@ -88,7 +88,9 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         etImageUrl.addTextChangedListener { text ->
             val url = text?.toString()?.trim().orEmpty()
             // Coil cargará la imagen. Si falla, el XML ya tiene un background gris por defecto
-            if (url.isNotEmpty()) ivPreview.load(url) else ivPreview.setImageDrawable(null)
+            if (url.isNotEmpty()) ivPreview.load(url){
+                crossfade(true)
+            } else ivPreview.setImageDrawable(null)
         }
 
         val dayLabels = resources.getStringArray(R.array.day_labels)

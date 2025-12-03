@@ -1,6 +1,5 @@
 package com.example.machapp.workout
 
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load // IMPORTANTE: Necesario para cargar la imagen
 import com.example.machapp.R
 
 data class TempExerciseItem(
@@ -16,7 +16,7 @@ data class TempExerciseItem(
     val repsPerSet: Int,
     val restSeconds: Int,
     val photoUri: String?,
-    val dayCode: String // Código MON..SUN
+    val dayCode: String
 )
 
 class TempExerciseAdapter(
@@ -33,15 +33,26 @@ class TempExerciseAdapter(
 
         fun bind(item: TempExerciseItem) {
             tvName.text = item.name
-            tvReps.text = "${item.sets}x${item.repsPerSet}"
-            tvRest.text = itemView.context.getString(R.string.format_seconds, item.restSeconds)
 
-            if (item.photoUri.isNullOrEmpty()) {
-                iv.setImageDrawable(null)
+            tvReps.text = "${item.sets}x${item.repsPerSet}"
+
+            tvRest.text = "${item.restSeconds}s"
+
+            if (!item.photoUri.isNullOrEmpty()) {
+                iv.load(item.photoUri) {
+                    crossfade(true)
+                }
             } else {
-                iv.setImageURI(Uri.parse(item.photoUri))
+                // Si no hay URL, ponemos un icono por defecto
+                iv.load(android.R.drawable.ic_menu_gallery)
             }
-            btnRemove.setOnClickListener { onRemove(bindingAdapterPosition) }
+
+            btnRemove.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    onRemove(pos)
+                }
+            }
         }
     }
 
