@@ -65,7 +65,7 @@
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>
-    <string name="routine_form_hint_time">Tiempo aproximado (min)</string>
+    <string name="routine_form_hint_time">Tiempo aprox.</string>
     <string name="routine_form_hint_image_url">URL de la imagen de la rutina</string>
     <string name="routine_form_helper_image_url">Pega una URL https válida</string>
     <string name="routine_form_cd_preview">Previsualización de imagen de la rutina</string>
