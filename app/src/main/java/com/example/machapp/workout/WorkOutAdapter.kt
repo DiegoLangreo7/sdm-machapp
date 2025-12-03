@@ -45,7 +45,9 @@ class WorkOutAdapter(
                 hardness,
                 type
             )
-            imgPortada.load(w.imagenUrl)
+            imgPortada.load(w.imagenUrl){
+                crossfade(true)
+            }
         }
     }
 
