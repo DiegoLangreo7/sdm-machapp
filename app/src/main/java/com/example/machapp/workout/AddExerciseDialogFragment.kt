@@ -1,24 +1,28 @@
 package com.example.machapp.workout
 
+import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.AutoCompleteTextView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
-import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.setFragmentResult
 import androidx.core.os.bundleOf
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.setFragmentResult
 import coil.load
 import com.example.machapp.R
 import com.example.machapp.i18n.I18nMaps
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputLayout
 
-class AddExerciseDialogFragment : DialogFragment() {
+class AddExerciseDialogFragment : BottomSheetDialogFragment() {
 
     companion object {
         const val REQUEST_KEY = "add_exercise_request"
@@ -41,6 +45,23 @@ class AddExerciseDialogFragment : DialogFragment() {
     private lateinit var ivPreview: ImageView
     private lateinit var btnCancel: MaterialButton
     private lateinit var btnSave: MaterialButton
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+
+        dialog.setOnShowListener {
+            val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let { sheet ->
+                val behavior = BottomSheetBehavior.from(sheet)
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+            }
+        }
+
+        // Esto hace que el diálogo suba cuando sale el teclado
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        return dialog
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.dialog_add_exercise, container, false)
@@ -66,6 +87,7 @@ class AddExerciseDialogFragment : DialogFragment() {
 
         etImageUrl.addTextChangedListener { text ->
             val url = text?.toString()?.trim().orEmpty()
+            // Coil cargará la imagen. Si falla, el XML ya tiene un background gris por defecto
             if (url.isNotEmpty()) ivPreview.load(url) else ivPreview.setImageDrawable(null)
         }
 
@@ -74,6 +96,7 @@ class AddExerciseDialogFragment : DialogFragment() {
         actvDay.setAdapter(dayAdapter)
 
         btnCancel.setOnClickListener { dismiss() }
+
         btnSave.setOnClickListener {
             if (validate()) {
                 val sets = etSets.text.toString().trim().toInt()
