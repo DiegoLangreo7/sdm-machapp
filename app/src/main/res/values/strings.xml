@@ -5,7 +5,7 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Log in -->
-    <string name="login_title">Connect</string>
+    <string name="login_title">Machapp</string>
     <string name="login_subtitle">Sign in to your account</string>
     <string name="login_hint_email">Email</string>
     <string name="login_hint_password">Password</string>
@@ -65,7 +65,7 @@
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Workout name</string>
-    <string name="routine_form_hint_time">Approximate time (min)</string>
+    <string name="routine_form_hint_time">Approx. time</string>
     <string name="routine_form_hint_image_url">Workout image URL</string>
     <string name="routine_form_helper_image_url">Paste a valid https URL</string>
     <string name="routine_form_cd_preview">Workout image preview</string>
@@ -140,7 +140,6 @@
 
     <!-- add exercise dialog -->
     <string name="add_exercise_error_name">Required</string>
-    <string name="add_exercise_error_format">Format AxB, e.g. 4x12</string>
     <string name="add_exercise_error_rest">Numbers only</string>
     <string name="add_exercise_error_day">Select a day</string>
     <string name="add_exercise_hint_name">Exercise name</string>
@@ -154,7 +153,7 @@
     <string name="add_exercise_error_reps">Enter a valid number of reps</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
-    <string name="add_exercise_hint_rest">Rest (seconds)</string>
+    <string name="add_exercise_hint_rest">Rest</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

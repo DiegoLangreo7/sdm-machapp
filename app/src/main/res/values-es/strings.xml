@@ -5,7 +5,7 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Log in -->
-    <string name="login_title">Conectar</string>
+    <string name="login_title">Machapp</string>
     <string name="login_subtitle">Inicia sesión en tu cuenta</string>
     <string name="login_hint_email">Correo electrónico</string>
     <string name="login_hint_password">Contraseña</string>
@@ -65,7 +65,7 @@
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>
-    <string name="routine_form_hint_time">Tiempo aproximado (min)</string>
+    <string name="routine_form_hint_time">Tiempo aprox.</string>
     <string name="routine_form_hint_image_url">URL de la imagen de la rutina</string>
     <string name="routine_form_helper_image_url">Pega una URL https válida</string>
     <string name="routine_form_cd_preview">Previsualización de imagen de la rutina</string>
@@ -140,21 +140,20 @@
 
     <!-- add exercise dialog -->
     <string name="add_exercise_error_name">Obligatorio</string>
-    <string name="add_exercise_error_format">Formato AxB, p.ej. 4x12</string>
     <string name="add_exercise_error_rest">Solo números</string>
     <string name="add_exercise_error_day">Selecciona un día</string>
     <string name="add_exercise_hint_name">Nombre del ejercicio</string>
-    <string name="add_exercise_hint_image_url">URL de la imagen (opcional)</string>
+    <string name="add_exercise_hint_image_url">URL imagen (opcional)</string>
     <string name="add_exercise_helper_image_url">Pega una URL https válida</string>
     <string name="add_exercise_cd_preview">Previsualización del ejercicio</string>
     <string name="add_exercise_hint_sets">Series</string>
-    <string name="add_exercise_hint_reps">Repeticiones</string>
+    <string name="add_exercise_hint_reps">Reps</string>
     <string name="add_exercise_hint_day">Día de la semana</string>
     <string name="add_exercise_error_sets">Introduce un número de series válido</string>
     <string name="add_exercise_error_reps">Introduce un número de repeticiones válido</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_save">Guardar</string>
-    <string name="add_exercise_hint_rest">Descanso (segundos)</string>
+    <string name="add_exercise_hint_rest">Descanso</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>
