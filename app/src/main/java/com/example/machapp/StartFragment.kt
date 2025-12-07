@@ -13,7 +13,7 @@ class StartFragment : Fragment(R.layout.fragment_empty) {
         val sessionManager = (requireActivity().application as MachApp).sessionManager
         val nav = findNavController()
 
-        if (sessionManager.getUserId() != 0L) {
+        if (sessionManager.getUserId() != null) {
             nav.navigate(R.id.mainMenuFragment) // Usuario ya logueado
         } else {
             nav.navigate(R.id.logInFragment)    // No hay sesión
