@@ -30,8 +30,7 @@ class CalendarFragment : Fragment() {
     private var activeRoutine: WorkOut? = null
 
     private val viewModel: CalendarViewModel by viewModels {
-        val app = requireActivity().application as MachApp
-        CalendarViewModelFactory(app.database)
+        CalendarViewModelFactory()
     }
 
     override fun onCreateView(
@@ -56,7 +55,7 @@ class CalendarFragment : Fragment() {
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
 
-        if (userId <= 0L) {
+        if (userId.isNullOrEmpty()) {
             tvHeader.text = getString(R.string.calendar_login_prompt)
             return
         }

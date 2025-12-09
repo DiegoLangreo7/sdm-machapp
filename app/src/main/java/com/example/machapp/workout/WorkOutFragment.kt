@@ -21,7 +21,7 @@ class WorkOutFragment : Fragment() {
     // Usamos la Factory simple, el ViewModel ya tiene la lógica dentro
     private val viewModel: WorkOutViewModel by viewModels {
         val app = (requireActivity().application as MachApp)
-        WorkOutModelFactory(app.database.workOutDao(), app.sessionManager)
+        WorkOutModelFactory(app.sessionManager)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
@@ -51,7 +51,7 @@ class WorkOutFragment : Fragment() {
             groupAdapter.submitGroups(translatedMap)
         }
 
-        viewModel.loadFromDb()
+        viewModel.loadWorkouts()
     }
 
     private fun openDetails(item: WorkOut) {

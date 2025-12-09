@@ -31,11 +31,7 @@ class ProgressFragment : Fragment() {
 
     private val viewModel: ProgressViewModel by viewModels {
         val app = (requireActivity().application as MachApp)
-        ProgressViewModelFactory(
-            app.database.userDao(),
-            app.database.weightEntryDao(),
-            app.sessionManager
-        )
+        ProgressViewModelFactory(app.sessionManager)
     }
 
     // Formateadores para la UI
@@ -140,7 +136,6 @@ class ProgressFragment : Fragment() {
         }
 
         // Observar estado del IMC
-        // Observar estado del IMC (CÓDIGO CORREGIDO)
         viewModel.bmiStatus.observe(viewLifecycleOwner) { status ->
             binding.tvIcm.text = if (status.bmi != null) df.format(status.bmi) else getString(R.string.progress_bmi_empty)
             // Usamos getString() para convertir el ID (status.labelResId) en texto
@@ -227,6 +222,7 @@ class ProgressFragment : Fragment() {
 
         val lineData = LineData(dataSet)
         binding.lineChart.data = lineData
+        binding.lineChart.notifyDataSetChanged()
         binding.lineChart.invalidate() // Refrescar gráfica
     }
 

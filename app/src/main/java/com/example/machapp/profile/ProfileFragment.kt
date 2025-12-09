@@ -19,10 +19,9 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
-    // Usamos activityViewModels para compartirlo con los fragmentos de edición
     private val viewModel: ProfileViewModel by activityViewModels {
         val app = (requireActivity().application as MachApp)
-        ProfileViewModelFactory(app.database.userDao(), app.sessionManager)
+        ProfileViewModelFactory(app.sessionManager)
     }
 
     override fun onCreateView(
@@ -36,7 +35,6 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar la imagen de perfil
         viewModel.profileImageUri.observe(viewLifecycleOwner) { uriString ->
             if (uriString != null) {
                 binding.profileImage.load(Uri.parse(uriString)) {
@@ -48,27 +46,26 @@ class ProfileFragment : Fragment() {
             }
         }
 
-        // Observar los datos del usuario
         viewModel.currentUser.observe(viewLifecycleOwner) { user ->
             if (user != null) {
                 binding.userName.text = user.fullName
                 binding.userNickname.text = "@${user.username}"
-                // Aquí también podrías cargar la imagen de perfil si tuvieras el campo en la BD
             } else {
-                // Si por alguna razón el usuario es nulo (sesión corrupta), volvemos al login
-                findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+                if (isAdded) {
+                    try {
+                        findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+                    } catch (e: Exception) { }
+                }
             }
         }
 
-        // Cargar los datos del usuario al crear la vista
         viewModel.loadCurrentUser()
 
         binding.logoutButton.setOnClickListener {
-            viewModel.logout() // Limpia la sesión
+            viewModel.logout()
         }
 
         binding.editProfileCard.setOnClickListener {
-            Log.d("ProfileFragment", "Botón Editar Perfil CLICADO")
             findNavController().navigate(R.id.action_profileFragment_to_editProfileFragment)
         }
         binding.changeEmailCard.setOnClickListener {
@@ -77,6 +74,7 @@ class ProfileFragment : Fragment() {
         binding.changePasswordCard.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_changePasswordFragment)
         }
+
     }
 
     override fun onDestroyView() {

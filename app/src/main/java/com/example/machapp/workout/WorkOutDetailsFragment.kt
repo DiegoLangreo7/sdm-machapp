@@ -26,10 +26,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
+import com.example.machapp.auth.User
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
@@ -42,9 +45,10 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private var overflowAnchor: View? = null
 
+    private val db = FirebaseFirestore.getInstance()
+
     private val viewModel: WorkOutDetailsViewModel by viewModels {
-        val app = requireActivity().application as MachApp
-        WorkOutDetailsModelFactory(app.database.exerciseDao())
+        WorkOutDetailsModelFactory()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,7 +64,8 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
         val app = requireActivity().application as MachApp
         val currentUserId = app.sessionManager.getUserId()
-        isOwner = workOut.userId == currentUserId
+
+        isOwner = (currentUserId != null && workOut.userId == currentUserId)
 
         activity?.title = workOut.workOutName
 
@@ -83,11 +88,18 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         viewModel.loadForWorkout(workOut.id, orderedDayCodes)
 
         lifecycleScope.launch {
-            val isActive = withContext(Dispatchers.IO) {
-                val user = app.database.userDao().findById(currentUserId)
-                user?.activeWorkOutId == workOut.id
+            if (currentUserId != null) {
+                val isActive = withContext(Dispatchers.IO) {
+                    try {
+                        val doc = db.collection("users").document(currentUserId).get().await()
+                        val user = doc.toObject(User::class.java)
+                        user?.activeWorkOutId == workOut.id
+                    } catch (e: Exception) { false }
+                }
+                updateFabState(isActive)
+            } else {
+                updateFabState(false)
             }
-            updateFabState(isActive)
         }
 
         efabSelectRoutine.setOnClickListener {
@@ -186,20 +198,37 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             Toast.makeText(requireContext(), getString(R.string.workout_msg_no_permission), Toast.LENGTH_SHORT).show()
             return
         }
-        val app = requireActivity().application as MachApp
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                app.database.workOutDao().delete(workOut)
+                try {
+                    // 1. Borrar ejercicios asociados
+                    val exercisesSnap = db.collection("exercises")
+                        .whereEqualTo("workoutId", workOut.id)
+                        .get()
+                        .await()
+
+                    val batch = db.batch()
+                    for (doc in exercisesSnap.documents) {
+                        batch.delete(doc.reference)
+                    }
+                    // 2. Borrar la rutina
+                    batch.delete(db.collection("workOuts").document(workOut.id))
+
+                    // Ejecutar batch
+                    batch.commit().await()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
-            Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
-            findNavController().popBackStack()
         }
+        Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
+        findNavController().popBackStack()
     }
 
     private fun saveRoutineCopy() {
         val app = requireActivity().application as MachApp
         val currentUserId = app.sessionManager.getUserId()
-        if (currentUserId <= 0L) {
+        if (currentUserId == null) {
             Toast.makeText(requireContext(), getString(R.string.workout_msg_login_required), Toast.LENGTH_SHORT).show()
             return
         }
@@ -207,17 +236,28 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         lifecycleScope.launch {
             val resultOk = withContext(Dispatchers.IO) {
                 try {
-                    // Clone workout (without copying primary key)
-                    val newWorkout = workOut.copy(id = 0L, userId = currentUserId)
-                    val newId = app.database.workOutDao().insert(newWorkout)
-                    if (newId <= 0L) return@withContext false
+                    // 1. Clonar Workout
+                    val newWorkout = workOut.copy(id = "", userId = currentUserId)
+                    val newWorkoutRef = db.collection("workOuts").add(newWorkout).await()
+                    val newWorkoutId = newWorkoutRef.id
 
-                    // Clone exercises that belong to this workout (usamos el nombre real del DAO)
-                    val exercises = app.database.exerciseDao().findExercisesByWorkOutId(workOut.id)
-                    for (ex in exercises) {
-                        val clone = ex.copy(id = 0L, workoutId = newId)
-                        app.database.exerciseDao().insert(clone)
+                    // 2. Leer ejercicios originales
+                    val exercisesSnap = db.collection("exercises")
+                        .whereEqualTo("workoutId", workOut.id)
+                        .get()
+                        .await()
+
+                    // 3. Clonar ejercicios con el nuevo ID
+                    val batch = db.batch()
+                    for (doc in exercisesSnap.documents) {
+                        val ex = doc.toObject(Exercise::class.java)
+                        if (ex != null) {
+                            val newEx = ex.copy(id = "", workoutId = newWorkoutId)
+                            val newExRef = db.collection("exercises").document()
+                            batch.set(newExRef, newEx)
+                        }
                     }
+                    batch.commit().await()
                     true
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -237,17 +277,23 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         val app = requireActivity().application as MachApp
         val userId = app.sessionManager.getUserId()
 
-        if (userId <= 0L) {
+        if (userId == null) {
             Toast.makeText(requireContext(), getString(R.string.workout_msg_login_required), Toast.LENGTH_SHORT).show()
             return
         }
 
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                val userDao = app.database.userDao()
-                val user = userDao.findById(userId) ?: return@withContext false
-                val updated = user.copy(activeWorkOutId = workOut.id)
-                userDao.update(updated) > 0
+                try {
+                    // Actualizar campo activeWorkOutId en Firestore
+                    db.collection("users").document(userId)
+                        .update("activeWorkOutId", workOut.id)
+                        .await()
+                    true
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    false
+                }
             }
 
             if (ok) {
