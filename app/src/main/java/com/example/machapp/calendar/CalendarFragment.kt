@@ -5,7 +5,7 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CalendarView
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,17 +17,27 @@ import com.example.machapp.R
 import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.ExerciseAdapter
 import com.example.machapp.workout.WorkOut
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class CalendarFragment : Fragment() {
 
-    private lateinit var calendarView: CalendarView
     private lateinit var tvHeader: TextView
+    private lateinit var tvSelectedDate: TextView
+    private lateinit var btnPrevDay: ImageButton
+    private lateinit var btnNextDay: ImageButton
     private lateinit var rvDayExercises: RecyclerView
     private lateinit var exerciseAdapter: ExerciseAdapter
 
     private var allExercises: List<Exercise> = emptyList()
     private var activeRoutine: WorkOut? = null
+
+    /**
+     * Día seleccionado (en millis) para mostrar la fecha y filtrar ejercicios por día de semana.
+     * Se inicializa a "hoy".
+     */
+    private var selectedDayMillis: Long = System.currentTimeMillis()
 
     private val viewModel: CalendarViewModel by viewModels {
         CalendarViewModelFactory()
@@ -42,8 +52,10 @@ class CalendarFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        calendarView = view.findViewById(R.id.calendarView)
         tvHeader = view.findViewById(R.id.tvHeader)
+        tvSelectedDate = view.findViewById(R.id.tvSelectedDate)
+        btnPrevDay = view.findViewById(R.id.btnPrevDay)
+        btnNextDay = view.findViewById(R.id.btnNextDay)
         rvDayExercises = view.findViewById(R.id.rvDayExercises)
 
         exerciseAdapter = ExerciseAdapter()
@@ -57,12 +69,37 @@ class CalendarFragment : Fragment() {
 
         if (userId.isNullOrEmpty()) {
             tvHeader.text = getString(R.string.calendar_login_prompt)
+            exerciseAdapter.submit(emptyList())
             return
+        }
+
+        // Estado inicial: hoy
+        updateSelectedDateLabel()
+        showExercisesForMillis(selectedDayMillis)
+
+        btnPrevDay.setOnClickListener {
+            selectedDayMillis = Calendar.getInstance().apply {
+                timeInMillis = selectedDayMillis
+                add(Calendar.DAY_OF_YEAR, -1)
+            }.timeInMillis
+
+            updateSelectedDateLabel()
+            showExercisesForMillis(selectedDayMillis)
+        }
+
+        btnNextDay.setOnClickListener {
+            selectedDayMillis = Calendar.getInstance().apply {
+                timeInMillis = selectedDayMillis
+                add(Calendar.DAY_OF_YEAR, 1)
+            }.timeInMillis
+
+            updateSelectedDateLabel()
+            showExercisesForMillis(selectedDayMillis)
         }
 
         viewModel.exercises.observe(viewLifecycleOwner) { list ->
             allExercises = list
-            showExercisesForMillis(calendarView.date)
+            showExercisesForMillis(selectedDayMillis)
         }
 
         viewModel.activeRoutine.observe(viewLifecycleOwner) { routine ->
@@ -78,17 +115,21 @@ class CalendarFragment : Fragment() {
         }
 
         viewModel.loadForUser(userId)
-
-        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
-            Calendar.getInstance().apply { set(year, month, dayOfMonth) }.also { showExercisesForMillis(it.timeInMillis) }
-        }
     }
 
     private fun onHeaderClick() {
         val nav = findNavController()
         activeRoutine?.let {
-            nav.navigate(R.id.workOutDetailsFragment, Bundle().apply { putParcelable("arg_workout", it as Parcelable) })
+            nav.navigate(
+                R.id.workOutDetailsFragment,
+                Bundle().apply { putParcelable("arg_workout", it as Parcelable) }
+            )
         } ?: nav.navigate(R.id.workOutFragment)
+    }
+
+    private fun updateSelectedDateLabel() {
+        val dateFormatForCalendar = SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault())
+        tvSelectedDate.text = dateFormatForCalendar.format(selectedDayMillis)
     }
 
     private fun showExercisesForMillis(millis: Long) {
@@ -103,12 +144,13 @@ class CalendarFragment : Fragment() {
             Calendar.SUNDAY -> "SUN"
             else -> ""
         }
+
         val exercisesForDay = allExercises.filter { it.dayCode.equals(dayCode, true) }
         updateHeader()
         exerciseAdapter.submit(exercisesForDay)
     }
 
     private fun updateHeader() {
-        tvHeader.text = activeRoutine?.let { getString(R.string.calendar_header_active, it.workOutName) } ?: getString(R.string.calendar_header_inactive)
+        tvHeader.text = activeRoutine?.workOutName ?: getString(R.string.calendar_header_inactive)
     }
 }

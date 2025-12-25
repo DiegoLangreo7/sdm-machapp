@@ -6,40 +6,61 @@
     tools:context=".calendar.CalendarFragment">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:padding="16dp"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <CalendarView
-            android:id="@+id/calendarView"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0.65" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/tvHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:padding="12dp"
-            android:textSize="16sp"
             android:textStyle="bold"
-            android:drawableEnd="@drawable/ic_chevron_right"
-            android:drawablePadding="8dp"
-            android:drawableTint="?android:attr/textColorPrimary"
-            android:background="?attr/selectableItemBackground"
-            android:focusable="true"
-            android:clickable="true" />
+            android:textSize="18sp"
+            android:paddingBottom="12dp"
+            tools:text="Rutina: Full Body" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingBottom="12dp">
+
+            <ImageButton
+                android:id="@+id/btnPrevDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@android:drawable/ic_media_previous"
+                android:contentDescription="Día anterior"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+
+            <TextView
+                android:id="@+id/tvSelectedDate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="25/12/2025" />
+
+            <ImageButton
+                android:id="@+id/btnNextDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@android:drawable/ic_media_next"
+                android:contentDescription="Día siguiente"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvDayExercises"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.35"
-            android:layout_marginTop="8dp"
+            android:layout_weight="1"
             tools:listitem="@layout/item_exercise" />
 
     </LinearLayout>
+
 </FrameLayout>
