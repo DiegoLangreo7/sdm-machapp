@@ -20,46 +20,31 @@
             android:paddingBottom="12dp"
             tools:text="Rutina: Full Body" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvSelectedDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingBottom="12dp">
+            android:gravity="center"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:paddingBottom="12dp"
+            tools:text="Thursday, 25/12/2025" />
 
-            <ImageButton
-                android:id="@+id/btnPrevDay"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@android:drawable/ic_media_previous"
-                android:contentDescription="Día anterior"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-
-            <TextView
-                android:id="@+id/tvSelectedDate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                tools:text="25/12/2025" />
-
-            <ImageButton
-                android:id="@+id/btnNextDay"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@android:drawable/ic_media_next"
-                android:contentDescription="Día siguiente"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDayExercises"
+        <!-- LISTA SIN RECYCLERVIEW -->
+        <ScrollView
+            android:id="@+id/svExercises"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            tools:listitem="@layout/item_exercise_calendar" />
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/llExercisesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </ScrollView>
 
     </LinearLayout>
 
