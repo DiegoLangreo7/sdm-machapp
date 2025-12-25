@@ -178,4 +178,8 @@
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
 
+    <string name="exercise_image">Imagen del ejercicio</string>
+    <string name="mark_as_done">Marcar como realizado</string>
+
+
 </resources>

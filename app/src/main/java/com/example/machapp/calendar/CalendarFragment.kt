@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.workout.Exercise
-import com.example.machapp.workout.ExerciseAdapter
 import com.example.machapp.workout.WorkOut
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,7 +27,9 @@ class CalendarFragment : Fragment() {
     private lateinit var btnPrevDay: ImageButton
     private lateinit var btnNextDay: ImageButton
     private lateinit var rvDayExercises: RecyclerView
-    private lateinit var exerciseAdapter: ExerciseAdapter
+
+    // Nuevo adapter tipo "desafío"
+    private lateinit var challengeAdapter: ExerciseChallengeAdapter
 
     private var allExercises: List<Exercise> = emptyList()
     private var activeRoutine: WorkOut? = null
@@ -38,6 +39,12 @@ class CalendarFragment : Fragment() {
      * Se inicializa a "hoy".
      */
     private var selectedDayMillis: Long = System.currentTimeMillis()
+
+    /**
+     * Estado "realizado" en memoria.
+     * Clave = yyyyMMdd + ":" + exerciseId (así es por día + ejercicio).
+     */
+    private val doneMap: MutableMap<String, Boolean> = mutableMapOf()
 
     private val viewModel: CalendarViewModel by viewModels {
         CalendarViewModelFactory()
@@ -58,9 +65,17 @@ class CalendarFragment : Fragment() {
         btnNextDay = view.findViewById(R.id.btnNextDay)
         rvDayExercises = view.findViewById(R.id.rvDayExercises)
 
-        exerciseAdapter = ExerciseAdapter()
+        // Adapter "desafío": foto + título + checkbox
+        challengeAdapter = ExerciseChallengeAdapter(
+            isDone = { ex -> doneMap[doneKeyFor(ex, selectedDayMillis)] == true },
+            onDoneChanged = { ex, done ->
+                doneMap[doneKeyFor(ex, selectedDayMillis)] = done
+                // Si queréis persistir (Firestore/Room/DataStore), este es el punto.
+            }
+        )
+
         rvDayExercises.layoutManager = LinearLayoutManager(requireContext())
-        rvDayExercises.adapter = exerciseAdapter
+        rvDayExercises.adapter = challengeAdapter
 
         tvHeader.setOnClickListener { onHeaderClick() }
 
@@ -69,7 +84,7 @@ class CalendarFragment : Fragment() {
 
         if (userId.isNullOrEmpty()) {
             tvHeader.text = getString(R.string.calendar_login_prompt)
-            exerciseAdapter.submit(emptyList())
+            challengeAdapter.submitList(emptyList())
             return
         }
 
@@ -110,7 +125,7 @@ class CalendarFragment : Fragment() {
         viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
             if (msg != null) {
                 tvHeader.text = msg
-                exerciseAdapter.submit(emptyList())
+                challengeAdapter.submitList(emptyList())
             }
         }
 
@@ -128,6 +143,7 @@ class CalendarFragment : Fragment() {
     }
 
     private fun updateSelectedDateLabel() {
+        // Incluye día de semana, localizado (ES/EN según el sistema)
         val dateFormatForCalendar = SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault())
         tvSelectedDate.text = dateFormatForCalendar.format(selectedDayMillis)
     }
@@ -147,10 +163,15 @@ class CalendarFragment : Fragment() {
 
         val exercisesForDay = allExercises.filter { it.dayCode.equals(dayCode, true) }
         updateHeader()
-        exerciseAdapter.submit(exercisesForDay)
+        challengeAdapter.submitList(exercisesForDay)
     }
 
     private fun updateHeader() {
         tvHeader.text = activeRoutine?.workOutName ?: getString(R.string.calendar_header_inactive)
+    }
+
+    private fun doneKeyFor(exercise: Exercise, dayMillis: Long): String {
+        val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(dayMillis)
+        return "$dayKey:${exercise.id}"
     }
 }
