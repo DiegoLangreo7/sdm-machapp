@@ -24,8 +24,15 @@ class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
         private val img: ImageView = view.findViewById(R.id.imgExercise)
         fun bind(e: Exercise) {
             tvTitle.text = e.title
-            val restKeyword = itemView.context.getString(R.string.exercise_keyword_rest)
-            tvMeta.text = "${e.sets}x${e.repsPerSet} • $restKeyword ${e.restSeconds}s"
+
+            // Mostrar información según el tipo de ejercicio
+            if (e.exerciseType == "TIME") {
+                tvMeta.text = "${e.durationMinutes} min"
+            } else {
+                val restKeyword = itemView.context.getString(R.string.exercise_keyword_rest)
+                tvMeta.text = "${e.sets}x${e.repsPerSet} • $restKeyword ${e.restSeconds}s"
+            }
+
             img.load(e.imagenUrl) {
                 crossfade(true)
             }

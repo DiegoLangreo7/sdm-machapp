@@ -89,9 +89,11 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             tempExercises.add(
                 TempExerciseItem(
                     name = bundle.getString("name").orEmpty(),
+                    exerciseType = bundle.getString("exerciseType") ?: "REPS",
                     sets = bundle.getInt("sets"),
                     repsPerSet = bundle.getInt("repsPerSet"),
                     restSeconds = bundle.getInt("restSeconds"),
+                    durationMinutes = bundle.getInt("durationMinutes"),
                     photoUri = bundle.getString("photoUri"),
                     dayCode = bundle.getString("dayCode").orEmpty()
                 )
@@ -176,9 +178,11 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 tempExercises.add(
                     TempExerciseItem(
                         name = e.title,
+                        exerciseType = e.exerciseType,
                         sets = e.sets,
                         repsPerSet = e.repsPerSet,
                         restSeconds = e.restSeconds,
+                        durationMinutes = e.durationMinutes,
                         photoUri = e.imagenUrl,
                         dayCode = e.dayCode
                     )
@@ -192,8 +196,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private fun validateForm(): Boolean {
         val name = etName.text.toString().trim()
         val minutes = etTime.text.toString().trim().toDoubleOrNull()
+
         tilName.error = if (name.isEmpty()) getString(R.string.add_workout_error_required) else null
         tilTime.error = if (minutes == null) getString(R.string.add_workout_error_numbers_only) else null
+
+        // Validar que haya al menos un ejercicio
+        if (tempExercises.isEmpty()) {
+            Toast.makeText(requireContext(), getString(R.string.add_workout_error_no_exercises), Toast.LENGTH_LONG).show()
+            return false
+        }
+
         return name.isNotEmpty() && minutes != null
     }
 

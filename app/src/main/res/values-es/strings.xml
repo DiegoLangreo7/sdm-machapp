@@ -83,6 +83,7 @@
     <string name="add_workout_error_no_permission">No tienes permisos para editar</string>
     <string name="add_workout_error_required">Obligatorio</string>
     <string name="add_workout_error_numbers_only">Solo números</string>
+    <string name="add_workout_error_no_exercises">Debes añadir al menos un ejercicio para crear una rutina</string>
     <string name="add_workout_toast_saved">Rutina guardada</string>
     <string name="add_workout_toast_changes_saved">Cambios guardados</string>
     <string name="exercise_keyword_rest">descanso</string>
@@ -154,6 +155,11 @@
     <string name="common_cancel">Cancelar</string>
     <string name="common_save">Guardar</string>
     <string name="add_exercise_hint_rest">Descanso</string>
+    <string name="add_exercise_hint_type">Tipo de ejercicio</string>
+    <string name="add_exercise_hint_duration">Duración</string>
+    <string name="add_exercise_error_duration">Introduce duración válida</string>
+    <string name="exercise_type_reps">Series y repeticiones</string>
+    <string name="exercise_type_time">Actividades</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

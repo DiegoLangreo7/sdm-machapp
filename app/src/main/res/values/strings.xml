@@ -83,6 +83,7 @@
     <string name="add_workout_error_no_permission">You do not have permission to edit</string>
     <string name="add_workout_error_required">Required</string>
     <string name="add_workout_error_numbers_only">Numbers only</string>
+    <string name="add_workout_error_no_exercises">You must add at least one exercise to create a workout</string>
     <string name="add_workout_toast_saved">Workout saved</string>
     <string name="add_workout_toast_changes_saved">Changes saved</string>
     <string name="exercise_keyword_rest">rest</string>
@@ -154,6 +155,11 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
     <string name="add_exercise_hint_rest">Rest</string>
+    <string name="add_exercise_hint_type">Exercise type</string>
+    <string name="add_exercise_hint_duration">Duration</string>
+    <string name="add_exercise_error_duration">Enter a valid duration</string>
+    <string name="exercise_type_reps">Sets and Reps</string>
+    <string name="exercise_type_time">Activities</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

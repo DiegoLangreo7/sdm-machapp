@@ -12,9 +12,11 @@ import com.example.machapp.R
 
 data class TempExerciseItem(
     val name: String,
-    val sets: Int,
-    val repsPerSet: Int,
-    val restSeconds: Int,
+    val exerciseType: String = "REPS", // "REPS" o "TIME"
+    val sets: Int = 0,
+    val repsPerSet: Int = 0,
+    val restSeconds: Int = 0,
+    val durationMinutes: Int = 0, // Solo para tipo TIME
     val photoUri: String?,
     val dayCode: String
 )
@@ -34,9 +36,14 @@ class TempExerciseAdapter(
         fun bind(item: TempExerciseItem) {
             tvName.text = item.name
 
-            tvReps.text = "${item.sets}x${item.repsPerSet}"
-
-            tvRest.text = "${item.restSeconds}s"
+            // Mostrar información según el tipo de ejercicio
+            if (item.exerciseType == "TIME") {
+                tvReps.text = "${item.durationMinutes} min"
+                tvRest.text = "" // No mostramos descanso para ejercicios de tiempo
+            } else {
+                tvReps.text = "${item.sets}x${item.repsPerSet}"
+                tvRest.text = "${item.restSeconds}s"
+            }
 
             if (!item.photoUri.isNullOrEmpty()) {
                 iv.load(item.photoUri) {

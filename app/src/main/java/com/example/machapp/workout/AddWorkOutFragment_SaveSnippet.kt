@@ -59,9 +59,11 @@ suspend fun insertWorkoutFirebase(
             val exRef = db.collection("exercises").document()
             val exercise = Exercise(
                 title = tmp.name,
+                exerciseType = tmp.exerciseType,
                 sets = tmp.sets,
                 repsPerSet = tmp.repsPerSet,
                 restSeconds = tmp.restSeconds,
+                durationMinutes = tmp.durationMinutes,
                 imagenUrl = tmp.photoUri.orEmpty(),
                 workoutId = workoutRef.id, // Usamos el ID de la rutina
                 dayCode = tmp.dayCode
