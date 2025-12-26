@@ -173,6 +173,8 @@
     <string name="workout_msg_activated">Workout activated</string>
     <string name="workout_msg_activation_error">Could not activate workout</string>
 
+    <string name="workout_owner_label">Created by: %1$s</string>
+
     <string name="workout_section_my_workouts">My Workouts</string>
     <string name="workout_section_community">Community Workouts</string>
 

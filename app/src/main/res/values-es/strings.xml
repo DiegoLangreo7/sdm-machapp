@@ -173,6 +173,8 @@
     <string name="workout_msg_activated">Rutina activada</string>
     <string name="workout_msg_activation_error">No se pudo activar la rutina</string>
 
+    <string name="workout_owner_label">Creado por: %1$s</string>
+
     <string name="workout_section_my_workouts">Mis rutinas</string>
     <string name="workout_section_community">Rutinas de la comunidad</string>
 
