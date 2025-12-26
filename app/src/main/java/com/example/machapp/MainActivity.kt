@@ -26,10 +26,11 @@ class MainActivity : AppCompatActivity() {
         R.id.progressFragment to R.string.activity_title_progress,
         R.id.calendarFragment to R.string.activity_title_calendar,
         R.id.workOutDetailsFragment to R.string.activity_title_workout_details,
-        R.id.editProfileFragment to R.string.edit_profile_title, // Reusado
-        R.id.changePasswordFragment to R.string.change_password_title, // Reusado
-        R.id.changeEmailFragment to R.string.change_email_title, // Reusado
-        R.id.addWorkOutFragment to R.string.add_workout_title_add // Reusado
+        R.id.editProfileFragment to R.string.edit_profile_title,
+        R.id.changePasswordFragment to R.string.change_password_title,
+        R.id.changeEmailFragment to R.string.change_email_title,
+        R.id.addWorkOutFragment to R.string.add_workout_title_add,
+        R.id.communityWorkoutsFragment to R.string.workout_community_title
     )
 
     // Destinos donde no debe verse la barra superior

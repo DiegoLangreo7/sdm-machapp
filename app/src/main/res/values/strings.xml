@@ -175,8 +175,16 @@
 
     <string name="workout_owner_label">Created by: %1$s</string>
 
-    <string name="workout_section_my_workouts">My Workouts</string>
+    <string name="workout_see_all_community">See all</string>
+    <string name="workout_filter_by">Filter by</string>
+    <string name="workout_filter_type">Type</string>
+    <string name="workout_filter_difficulty">Difficulty</string>
+    <string name="workout_filter_all">All</string>
+    <string name="workout_community_title">Community Workouts</string>
     <string name="workout_section_community">Community Workouts</string>
+
+    <string name="workout_section_my_workouts">My Workouts</string>
+
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
 </resources>

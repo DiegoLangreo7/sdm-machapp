@@ -59,6 +59,9 @@
         <action
             android:id="@+id/action_workOutFragment_to_addWorkOutFragment"
             app:destination="@id/addWorkOutFragment" />
+        <action
+            android:id="@+id/action_workOutFragment_to_communityWorkoutsFragment"
+            app:destination="@id/communityWorkoutsFragment" />
     </fragment>
     <fragment
         android:id="@+id/progressFragment"
@@ -122,4 +125,13 @@
         android:id="@+id/addWorkOutFragment"
         android:name="com.example.machapp.workout.AddWorkOutFragment"
         android:label="Añadir rutina" />
+    <fragment
+        android:id="@+id/communityWorkoutsFragment"
+        android:name="com.example.machapp.workout.CommunityWorkoutsFragment"
+        android:label="@string/workout_community_title"
+        tools:layout="@layout/fragment_community_workouts">
+        <action
+            android:id="@+id/action_communityWorkoutsFragment_to_workOutDetailsFragment"
+            app:destination="@id/workOutDetailsFragment" />
+    </fragment>
 </navigation>
