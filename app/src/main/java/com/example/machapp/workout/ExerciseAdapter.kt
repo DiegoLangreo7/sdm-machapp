@@ -28,8 +28,6 @@ class ExerciseAdapter : RecyclerView.Adapter<ExerciseAdapter.VH>() {
             tvMeta.text = "${e.sets}x${e.repsPerSet} • $restKeyword ${e.restSeconds}s"
             img.load(e.imagenUrl) {
                 crossfade(true)
-                placeholder(R.drawable.baseline_home_24)
-                error(R.drawable.baseline_home_24)
             }
         }
     }

@@ -88,7 +88,9 @@ class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
                 restWord,
                 ex.restSeconds
             )
-            imgExercise.load(ex.imagenUrl) { crossfade(true); placeholder(R.drawable.baseline_home_24); error(R.drawable.baseline_home_24) }
+            imgExercise.load(ex.imagenUrl) {
+                crossfade(true);
+            }
         }
     }
 }
