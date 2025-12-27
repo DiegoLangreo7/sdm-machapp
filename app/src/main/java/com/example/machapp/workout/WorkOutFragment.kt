@@ -35,12 +35,17 @@ class WorkOutFragment : Fragment() {
 
         // Título visible para la sección del usuario (traducido)
         val userSectionTitle = getString(R.string.workout_section_my_workouts)
+        val communitySectionTitle = getString(R.string.workout_section_community)
 
         groupAdapter = WorkOutGroupAdapter(
-            userGroupKey = userSectionTitle, // Pasamos el título final traducido
+            userGroupKey = userSectionTitle,
+            communityGroupKey = communitySectionTitle,
             onItemClick = { workOut -> openDetails(workOut) },
             onAddClick = {
                 findNavController().navigate(R.id.action_workOutFragment_to_addWorkOutFragment)
+            },
+            onSeeAllCommunityClick = {
+                findNavController().navigate(R.id.action_workOutFragment_to_communityWorkoutsFragment)
             }
         )
         recyclerVertical.adapter = groupAdapter

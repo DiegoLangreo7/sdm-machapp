@@ -78,17 +78,26 @@ class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
         private val tvTitle: TextView = view.findViewById(R.id.tvExerciseTitle)
         private val tvMeta: TextView = view.findViewById(R.id.tvExerciseMeta)
         private val imgExercise: ImageView = view.findViewById(R.id.imgExercise)
-        fun bind(ex: Exercise) {
-            tvTitle.text = ex.title
-            val restWord = itemView.context.getString(R.string.exercise_keyword_rest)
-            tvMeta.text = itemView.context.getString(
-                R.string.exercise_meta_format,
-                ex.sets,
-                ex.repsPerSet,
-                restWord,
-                ex.restSeconds
-            )
-            imgExercise.load(ex.imagenUrl) { crossfade(true); placeholder(R.drawable.baseline_home_24); error(R.drawable.baseline_home_24) }
+        fun bind(e: Exercise) {
+            tvTitle.text = e.title
+
+            // Mostrar información según el tipo de ejercicio
+            if (e.exerciseType == "TIME") {
+                tvMeta.text = "${e.durationMinutes} min"
+            } else {
+                val restWord = itemView.context.getString(R.string.exercise_keyword_rest)
+                tvMeta.text = itemView.context.getString(
+                    R.string.exercise_meta_format,
+                    e.sets,
+                    e.repsPerSet,
+                    restWord,
+                    e.restSeconds
+                )
+            }
+
+            imgExercise.load(e.imagenUrl) {
+                crossfade(true);
+            }
         }
     }
 }

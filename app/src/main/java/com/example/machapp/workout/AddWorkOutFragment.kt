@@ -68,10 +68,18 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             resources.getStringArray(R.array.workout_type_labels)
         )
 
-        adapter = TempExerciseAdapter(tempExercises) { pos ->
-            tempExercises.removeAt(pos)
-            adapter.notifyItemRemoved(pos)
-        }
+        adapter = TempExerciseAdapter(tempExercises,
+            onRemove = { pos ->
+                tempExercises.removeAt(pos)
+                adapter.notifyItemRemoved(pos)
+            },
+            onEdit = { pos ->
+                // Abrir el diálogo en modo edición
+                val exerciseToEdit = tempExercises[pos]
+                AddExerciseDialogFragment.newInstance(exerciseToEdit, pos)
+                    .show(childFragmentManager, "edit_exercise_dialog")
+            }
+        )
         rvExercises.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
         rvExercises.adapter = adapter
 
@@ -81,22 +89,34 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         }
 
         btnAddExercise.setOnClickListener {
-            AddExerciseDialogFragment().show(childFragmentManager, "add_exercise_dialog")
+            AddExerciseDialogFragment.newInstance().show(childFragmentManager, "add_exercise_dialog")
         }
 
         // Recoge datos estructurados del diálogo
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
-            tempExercises.add(
-                TempExerciseItem(
-                    name = bundle.getString("name").orEmpty(),
-                    sets = bundle.getInt("sets"),
-                    repsPerSet = bundle.getInt("repsPerSet"),
-                    restSeconds = bundle.getInt("restSeconds"),
-                    photoUri = bundle.getString("photoUri"),
-                    dayCode = bundle.getString("dayCode").orEmpty()
-                )
+            val position = bundle.getInt("position", -1)
+            val dayCodes = bundle.getStringArrayList("dayCodes") ?: emptyList()
+
+            val exerciseItem = TempExerciseItem(
+                name = bundle.getString("name").orEmpty(),
+                exerciseType = bundle.getString("exerciseType") ?: "REPS",
+                sets = bundle.getInt("sets"),
+                repsPerSet = bundle.getInt("repsPerSet"),
+                restSeconds = bundle.getInt("restSeconds"),
+                durationMinutes = bundle.getInt("durationMinutes"),
+                photoUri = bundle.getString("photoUri"),
+                dayCodes = dayCodes
             )
-            adapter.notifyItemInserted(tempExercises.lastIndex)
+
+            if (position >= 0) {
+                // Modo edición: actualizar ejercicio existente
+                tempExercises[position] = exerciseItem
+                adapter.notifyItemChanged(position)
+            } else {
+                // Modo creación: agregar nuevo ejercicio
+                tempExercises.add(exerciseItem)
+                adapter.notifyItemInserted(tempExercises.lastIndex)
+            }
         }
 
         detectEditMode()
@@ -172,15 +192,23 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             spType.setSelectionByText(I18nMaps.typeLabel(requireContext(), w.workoutTypeCode))
 
             tempExercises.clear()
-            ex.forEach { e ->
+            // Agrupar ejercicios por nombre y características (mismo ejercicio, diferentes días)
+            val groupedExercises = ex.groupBy {
+                "${it.title}|${it.exerciseType}|${it.sets}|${it.repsPerSet}|${it.restSeconds}|${it.durationMinutes}|${it.imagenUrl}"
+            }
+
+            groupedExercises.forEach { (_, exercises) ->
+                val firstExercise = exercises.first()
                 tempExercises.add(
                     TempExerciseItem(
-                        name = e.title,
-                        sets = e.sets,
-                        repsPerSet = e.repsPerSet,
-                        restSeconds = e.restSeconds,
-                        photoUri = e.imagenUrl,
-                        dayCode = e.dayCode
+                        name = firstExercise.title,
+                        exerciseType = firstExercise.exerciseType,
+                        sets = firstExercise.sets,
+                        repsPerSet = firstExercise.repsPerSet,
+                        restSeconds = firstExercise.restSeconds,
+                        durationMinutes = firstExercise.durationMinutes,
+                        photoUri = firstExercise.imagenUrl,
+                        dayCodes = exercises.map { it.dayCode }.filter { it.isNotEmpty() }
                     )
                 )
             }
@@ -192,8 +220,16 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private fun validateForm(): Boolean {
         val name = etName.text.toString().trim()
         val minutes = etTime.text.toString().trim().toDoubleOrNull()
+
         tilName.error = if (name.isEmpty()) getString(R.string.add_workout_error_required) else null
         tilTime.error = if (minutes == null) getString(R.string.add_workout_error_numbers_only) else null
+
+        // Validar que haya al menos un ejercicio
+        if (tempExercises.isEmpty()) {
+            Toast.makeText(requireContext(), getString(R.string.add_workout_error_no_exercises), Toast.LENGTH_LONG).show()
+            return false
+        }
+
         return name.isNotEmpty() && minutes != null
     }
 

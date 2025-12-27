@@ -12,8 +12,10 @@ import com.example.machapp.R
 
 class WorkOutGroupAdapter(
     private val userGroupKey: String, // Recibimos "Mis rutinas" o "My Workouts"
+    private val communityGroupKey: String, // Recibimos "Rutinas de la comunidad" o "Community Workouts"
     private val onItemClick: (WorkOut) -> Unit,
-    private val onAddClick: () -> Unit
+    private val onAddClick: () -> Unit,
+    private val onSeeAllCommunityClick: () -> Unit
 ) : RecyclerView.Adapter<WorkOutGroupAdapter.GroupVH>() {
 
     private val listaTitulosGrupo = mutableListOf<String>()
@@ -48,7 +50,8 @@ class WorkOutGroupAdapter(
         private val rvCarrusel: RecyclerView = view.findViewById(R.id.rvOptions)
         private val adapterWorkOut = WorkOutAdapter(onItemClick)
         private val adapterAnadir = AddWorkoutAdapter(onAddClick)
-        private val adapterCombinado = ConcatAdapter(adapterWorkOut, adapterAnadir)
+        private val adapterSeeAll = SeeAllCommunityAdapter(onSeeAllCommunityClick)
+        private val adapterCombinado = ConcatAdapter(adapterWorkOut, adapterAnadir, adapterSeeAll)
 
         init {
             rvCarrusel.apply {
@@ -65,6 +68,8 @@ class WorkOutGroupAdapter(
             adapterWorkOut.submit(entrenamientos)
             // Solo mostramos el botón "Añadir" en la sección del usuario
             adapterAnadir.setVisible(tituloGrupo == userGroupKey)
+            // Solo mostramos el botón "Ver más" en la sección de comunidad
+            adapterSeeAll.setVisible(tituloGrupo == communityGroupKey)
         }
     }
 

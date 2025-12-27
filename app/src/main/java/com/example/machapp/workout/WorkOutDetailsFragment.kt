@@ -42,6 +42,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private lateinit var groupedAdapter: DayGroupedExerciseAdapter
     private lateinit var efabSelectRoutine: ExtendedFloatingActionButton
+    private lateinit var tvOwnerInfo: android.widget.TextView
 
     private var overflowAnchor: View? = null
 
@@ -71,6 +72,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
         val rv = view.findViewById<RecyclerView>(R.id.rvExercises)
         efabSelectRoutine = view.findViewById(R.id.efabSelectRoutine)
+        tvOwnerInfo = view.findViewById(R.id.tvOwnerInfo)
 
         groupedAdapter = DayGroupedExerciseAdapter()
         rv.layoutManager = LinearLayoutManager(requireContext())
@@ -86,6 +88,11 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         // Orden de días por código
         val orderedDayCodes = resources.getStringArray(R.array.day_codes)
         viewModel.loadForWorkout(workOut.id, orderedDayCodes)
+
+        // Cargar y mostrar información del propietario si no es tuya
+        if (!isOwner && workOut.userId.isNotEmpty()) {
+            loadOwnerInfo(workOut.userId)
+        }
 
         lifecycleScope.launch {
             if (currentUserId != null) {
@@ -319,6 +326,27 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             efabSelectRoutine.backgroundTintList =
                 ColorStateList.valueOf("#F44336".toColorInt()) // Rojo
             efabSelectRoutine.setTextColor(Color.WHITE)
+        }
+    }
+
+    private fun loadOwnerInfo(userId: String) {
+        lifecycleScope.launch {
+            val user = withContext(Dispatchers.IO) {
+                try {
+                    val doc = db.collection("users").document(userId).get().await()
+                    doc.toObject(User::class.java)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    null
+                }
+            }
+
+            user?.let {
+                tvOwnerInfo.text = getString(R.string.workout_owner_label, "@${it.username}")
+                tvOwnerInfo.visibility = View.VISIBLE
+            } ?: run {
+                tvOwnerInfo.visibility = View.GONE
+            }
         }
     }
 }

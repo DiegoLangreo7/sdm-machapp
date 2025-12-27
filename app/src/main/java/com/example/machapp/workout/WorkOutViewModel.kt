@@ -20,6 +20,7 @@ class WorkOutViewModel(
         const val KEY_SECTION_USER = "KEY_USER_SECTION"
         const val KEY_SECTION_COMMUNITY = "KEY_COMMUNITY_SECTION"
         private const val ADMIN_USER = "XcdFkJB1XfYoPyw4FaMqfK2rlp63"
+        private const val COMMUNITY_PREVIEW_LIMIT = 4 // Solo 4 rutinas, la 5ta será el botón
     }
 
     // Orden de tipos basado en códigos
@@ -73,9 +74,12 @@ class WorkOutViewModel(
             }
         }
 
-        // Rutinas de otros usuarios (comunidad)
+        // Rutinas de otros usuarios (comunidad) - limitadas a las últimas 4
         val restoUsuarios = todos.filter { it.userId != currentUserId && it.userId != ADMIN_USER }
-        if (restoUsuarios.isNotEmpty()) resultado[KEY_SECTION_COMMUNITY] = restoUsuarios
+            .sortedByDescending { it.id } // Más recientes primero
+        if (restoUsuarios.isNotEmpty()) {
+            resultado[KEY_SECTION_COMMUNITY] = restoUsuarios.take(COMMUNITY_PREVIEW_LIMIT)
+        }
 
         return resultado
     }

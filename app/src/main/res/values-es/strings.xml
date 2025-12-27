@@ -83,6 +83,7 @@
     <string name="add_workout_error_no_permission">No tienes permisos para editar</string>
     <string name="add_workout_error_required">Obligatorio</string>
     <string name="add_workout_error_numbers_only">Solo números</string>
+    <string name="add_workout_error_no_exercises">Debes añadir al menos un ejercicio para crear una rutina</string>
     <string name="add_workout_toast_saved">Rutina guardada</string>
     <string name="add_workout_toast_changes_saved">Cambios guardados</string>
     <string name="exercise_keyword_rest">descanso</string>
@@ -149,11 +150,30 @@
     <string name="add_exercise_hint_sets">Series</string>
     <string name="add_exercise_hint_reps">Reps</string>
     <string name="add_exercise_hint_day">Día de la semana</string>
+    <string name="add_exercise_hint_days">Días de la semana</string>
+    <string name="add_exercise_error_days">Selecciona al menos un día</string>
     <string name="add_exercise_error_sets">Introduce un número de series válido</string>
     <string name="add_exercise_error_reps">Introduce un número de repeticiones válido</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_save">Guardar</string>
     <string name="add_exercise_hint_rest">Descanso</string>
+    <string name="add_exercise_hint_type">Tipo de ejercicio</string>
+    <string name="add_exercise_hint_duration">Duración</string>
+    <string name="add_exercise_error_duration">Introduce duración válida</string>
+    <string name="exercise_type_reps">Series y repeticiones</string>
+    <string name="exercise_type_time">Actividades</string>
+    <string name="add_exercise_button_save">Guardar</string>
+    <string name="add_exercise_button_edit">Editar</string>
+    <string name="add_exercise_title_add">Añadir ejercicio</string>
+    <string name="add_exercise_title_edit">Editar ejercicio</string>
+
+    <string name="day_short_mon">L</string>
+    <string name="day_short_tue">M</string>
+    <string name="day_short_wed">X</string>
+    <string name="day_short_thu">J</string>
+    <string name="day_short_fri">V</string>
+    <string name="day_short_sat">S</string>
+    <string name="day_short_sun">D</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>
@@ -173,8 +193,18 @@
     <string name="workout_msg_activated">Rutina activada</string>
     <string name="workout_msg_activation_error">No se pudo activar la rutina</string>
 
-    <string name="workout_section_my_workouts">Mis rutinas</string>
+    <string name="workout_owner_label">Creado por: %1$s</string>
+
+    <string name="workout_see_all_community">Ver todo</string>
+    <string name="workout_filter_by">Filtrar por</string>
+    <string name="workout_filter_type">Tipo</string>
+    <string name="workout_filter_difficulty">Dificultad</string>
+    <string name="workout_filter_all">Todas</string>
+    <string name="workout_community_title">Rutinas de la comunidad</string>
     <string name="workout_section_community">Rutinas de la comunidad</string>
+
+    <string name="workout_section_my_workouts">Mis rutinas</string>
+
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
 
