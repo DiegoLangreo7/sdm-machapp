@@ -1,38 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="320dp"
     android:layout_height="160dp"
     android:layout_marginEnd="12dp"
     android:background="@drawable/bg_add_workout_dashed"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground">
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/tvCreateCustom"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:text="@string/workout_create_custom"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textAlignment="center"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="?attr/colorPrimary"
+        android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/ivPlus"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
         app:layout_constraintTop_toTopOf="parent"
-        android:maxLines="2" />
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Crear Personalizado" />
 
     <ImageView
         android:id="@+id/ivPlus"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="12dp"
+        android:contentDescription="@null"
         android:src="@drawable/ic_add_large"
-        app:tint="?attr/colorPrimary"
-        app:layout_constraintTop_toBottomOf="@id/tvCreateCustom"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/tvCreateCustom"
+        app:tint="?attr/colorPrimary" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
