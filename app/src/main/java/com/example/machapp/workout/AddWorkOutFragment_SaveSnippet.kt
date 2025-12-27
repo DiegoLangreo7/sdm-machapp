@@ -46,29 +46,25 @@ suspend fun insertWorkoutFirebase(
         batch.set(workoutRef, workoutData)
 
         // 2. Gestionar Ejercicios
-        // Estrategia: Si es actualización, primero deberíamos haber borrado los viejos.
-        // Como este snippet es "insert", asumimos que la limpieza previa (si era update)
-        // se hizo fuera o la incluimos aquí si quisiéramos ser más estrictos.
-        // Para simplificar y reutilizar, en caso de update, quien llame a esta función
-        // debe encargarse de borrar los ejercicios viejos antes, o podemos hacerlo aquí si es update.
-
-        // NOTA: Para no complicar el batch con lecturas (que no se permiten en batch write puro),
-        // simplemente escribimos los nuevos.
-
+        // Ahora un TempExerciseItem puede tener múltiples días (dayCodes)
+        // Creamos un Exercise por cada día seleccionado
         tempExercises.forEach { tmp ->
-            val exRef = db.collection("exercises").document()
-            val exercise = Exercise(
-                title = tmp.name,
-                exerciseType = tmp.exerciseType,
-                sets = tmp.sets,
-                repsPerSet = tmp.repsPerSet,
-                restSeconds = tmp.restSeconds,
-                durationMinutes = tmp.durationMinutes,
-                imagenUrl = tmp.photoUri.orEmpty(),
-                workoutId = workoutRef.id, // Usamos el ID de la rutina
-                dayCode = tmp.dayCode
-            )
-            batch.set(exRef, exercise)
+            // Por cada día seleccionado, crear un ejercicio en Firebase
+            tmp.dayCodes.forEach { dayCode ->
+                val exRef = db.collection("exercises").document()
+                val exercise = Exercise(
+                    title = tmp.name,
+                    exerciseType = tmp.exerciseType,
+                    sets = tmp.sets,
+                    repsPerSet = tmp.repsPerSet,
+                    restSeconds = tmp.restSeconds,
+                    durationMinutes = tmp.durationMinutes,
+                    imagenUrl = tmp.photoUri.orEmpty(),
+                    workoutId = workoutRef.id,
+                    dayCode = dayCode // Asignamos el día específico
+                )
+                batch.set(exRef, exercise)
+            }
         }
 
         batch.commit().await()

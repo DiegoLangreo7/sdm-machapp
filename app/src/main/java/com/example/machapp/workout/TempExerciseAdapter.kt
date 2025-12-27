@@ -18,7 +18,7 @@ data class TempExerciseItem(
     val restSeconds: Int = 0,
     val durationMinutes: Int = 0, // Solo para tipo TIME
     val photoUri: String?,
-    val dayCode: String
+    val dayCodes: List<String> = emptyList() // Cambiado de dayCode a dayCodes para soportar múltiples días
 )
 
 class TempExerciseAdapter(

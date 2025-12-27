@@ -150,6 +150,8 @@
     <string name="add_exercise_hint_sets">Series</string>
     <string name="add_exercise_hint_reps">Reps</string>
     <string name="add_exercise_hint_day">Día de la semana</string>
+    <string name="add_exercise_hint_days">Días de la semana</string>
+    <string name="add_exercise_error_days">Selecciona al menos un día</string>
     <string name="add_exercise_error_sets">Introduce un número de series válido</string>
     <string name="add_exercise_error_reps">Introduce un número de repeticiones válido</string>
     <string name="common_cancel">Cancelar</string>
@@ -164,6 +166,14 @@
     <string name="add_exercise_button_edit">Editar</string>
     <string name="add_exercise_title_add">Añadir ejercicio</string>
     <string name="add_exercise_title_edit">Editar ejercicio</string>
+
+    <string name="day_short_mon">L</string>
+    <string name="day_short_tue">M</string>
+    <string name="day_short_wed">X</string>
+    <string name="day_short_thu">J</string>
+    <string name="day_short_fri">V</string>
+    <string name="day_short_sat">S</string>
+    <string name="day_short_sun">D</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

@@ -95,6 +95,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         // Recoge datos estructurados del diálogo
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
             val position = bundle.getInt("position", -1)
+            val dayCodes = bundle.getStringArrayList("dayCodes") ?: emptyList()
+
             val exerciseItem = TempExerciseItem(
                 name = bundle.getString("name").orEmpty(),
                 exerciseType = bundle.getString("exerciseType") ?: "REPS",
@@ -103,7 +105,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                 restSeconds = bundle.getInt("restSeconds"),
                 durationMinutes = bundle.getInt("durationMinutes"),
                 photoUri = bundle.getString("photoUri"),
-                dayCode = bundle.getString("dayCode").orEmpty()
+                dayCodes = dayCodes
             )
 
             if (position >= 0) {
@@ -190,17 +192,23 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             spType.setSelectionByText(I18nMaps.typeLabel(requireContext(), w.workoutTypeCode))
 
             tempExercises.clear()
-            ex.forEach { e ->
+            // Agrupar ejercicios por nombre y características (mismo ejercicio, diferentes días)
+            val groupedExercises = ex.groupBy {
+                "${it.title}|${it.exerciseType}|${it.sets}|${it.repsPerSet}|${it.restSeconds}|${it.durationMinutes}|${it.imagenUrl}"
+            }
+
+            groupedExercises.forEach { (_, exercises) ->
+                val firstExercise = exercises.first()
                 tempExercises.add(
                     TempExerciseItem(
-                        name = e.title,
-                        exerciseType = e.exerciseType,
-                        sets = e.sets,
-                        repsPerSet = e.repsPerSet,
-                        restSeconds = e.restSeconds,
-                        durationMinutes = e.durationMinutes,
-                        photoUri = e.imagenUrl,
-                        dayCode = e.dayCode
+                        name = firstExercise.title,
+                        exerciseType = firstExercise.exerciseType,
+                        sets = firstExercise.sets,
+                        repsPerSet = firstExercise.repsPerSet,
+                        restSeconds = firstExercise.restSeconds,
+                        durationMinutes = firstExercise.durationMinutes,
+                        photoUri = firstExercise.imagenUrl,
+                        dayCodes = exercises.map { it.dayCode }.filter { it.isNotEmpty() }
                     )
                 )
             }

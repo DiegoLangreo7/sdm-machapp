@@ -150,6 +150,8 @@
     <string name="add_exercise_hint_sets">Sets</string>
     <string name="add_exercise_hint_reps">Reps</string>
     <string name="add_exercise_hint_day">Day of the week</string>
+    <string name="add_exercise_hint_days">Days of the week</string>
+    <string name="add_exercise_error_days">Select at least one day</string>
     <string name="add_exercise_error_sets">Enter a valid number of sets</string>
     <string name="add_exercise_error_reps">Enter a valid number of reps</string>
     <string name="common_cancel">Cancel</string>
@@ -164,6 +166,14 @@
     <string name="add_exercise_button_edit">Edit</string>
     <string name="add_exercise_title_add">Add exercise</string>
     <string name="add_exercise_title_edit">Edit exercise</string>
+
+    <string name="day_short_mon">M</string>
+    <string name="day_short_tue">T</string>
+    <string name="day_short_wed">W</string>
+    <string name="day_short_thu">T</string>
+    <string name="day_short_fri">F</string>
+    <string name="day_short_sat">S</string>
+    <string name="day_short_sun">S</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

@@ -10,12 +10,12 @@
 
     <View
         android:id="@+id/drag_handle"
-        android:layout_width="48dp"
+        android:layout_width="32dp"
         android:layout_height="4dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:background="@drawable/abc_cab_background_top_material"
-        android:backgroundTint="?attr/colorOutlineVariant"
-        android:alpha="0.5"
+        android:backgroundTint="?attr/colorOutline"
+        android:alpha="0.2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -27,7 +27,7 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="24dp"
         android:text="@string/routine_form_button_add_exercise"
-        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/drag_handle" />
@@ -53,7 +53,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/add_exercise_hint_name"
-                app:startIconDrawable="@android:drawable/ic_menu_edit">
+                app:startIconDrawable="@android:drawable/ic_menu_edit"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etName"
@@ -67,13 +71,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:orientation="horizontal"
-                android:gravity="top">
+                android:gravity="center_vertical">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_marginEnd="12dp"
-                    app:cardCornerRadius="8dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/colorSurfaceVariant"
                     app:strokeWidth="0dp">
 
@@ -83,6 +88,7 @@
                         android:layout_height="match_parent"
                         android:scaleType="centerCrop"
                         android:contentDescription="@string/add_exercise_cd_preview"
+                        android:alpha="0.8"
                         tools:src="@android:drawable/ic_menu_gallery"/>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -92,7 +98,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/add_exercise_hint_image_url"
-                    app:helperText="@string/add_exercise_helper_image_url"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
                     app:endIconMode="clear_text">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -106,9 +115,9 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="?attr/colorOutlineVariant"
-                android:alpha="0.5"
-                android:layout_marginVertical="20dp"/>
+                android:background="?attr/colorOutline"
+                android:alpha="0.1"
+                android:layout_marginVertical="24dp"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilExerciseType"
@@ -116,6 +125,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/add_exercise_hint_type"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
                 app:startIconDrawable="@android:drawable/ic_menu_compass">
 
                 <AutoCompleteTextView
@@ -160,7 +173,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginEnd="8dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
                     android:hint="@string/add_exercise_hint_sets">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -177,9 +194,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
-                    android:hint="@string/add_exercise_hint_reps"
-                    app:suffixText="x">
+                    android:layout_marginHorizontal="8dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    android:hint="@string/add_exercise_hint_reps">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etReps"
@@ -195,7 +215,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.2"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="8dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
                     android:hint="@string/add_exercise_hint_rest"
                     app:startIconDrawable="@android:drawable/ic_menu_recent_history"
                     app:suffixText="s">
@@ -209,25 +233,129 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilDay"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/add_exercise_hint_day"
-                app:startIconDrawable="@android:drawable/ic_menu_my_calendar">
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/add_exercise_hint_days"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
 
-                <AutoCompleteTextView
-                    android:id="@+id/actvDay"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                app:strokeWidth="0dp"
+                app:contentPadding="4dp">
+
+                <LinearLayout
+                    android:id="@+id/chipGroupDays"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="false"
-                    android:importantForAutofill="no"
-                    android:inputType="none"
-                    android:paddingStart="16dp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="horizontal"
+                    android:weightSum="7">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMon"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_mon"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTue"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_tue"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipWed"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_wed"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThu"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_thu"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipFri"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_fri"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSat"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_sat"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSun"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/day_short_sun"
+                        android:checkable="true"
+                        android:textAlignment="center"
+                        android:gravity="center"
+                        app:chipMinTouchTargetSize="0dp"
+                        app:ensureMinTouchTargetSize="false"
+                        android:paddingHorizontal="0dp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -237,22 +365,24 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCancel"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
-                    android:text="@string/common_cancel" />
+                    android:text="@string/common_cancel"
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSave"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    style="@style/Widget.MaterialComponents.Button"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:text="@string/common_save"
-                    app:elevation="0dp" />
+                    app:elevation="0dp"
+                    app:cornerRadius="28dp"/>
             </LinearLayout>
 
         </LinearLayout>

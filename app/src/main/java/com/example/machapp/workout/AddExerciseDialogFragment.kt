@@ -10,6 +10,7 @@ import android.widget.AutoCompleteTextView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout // <--- IMPORTANTE: Importar LinearLayout
 import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.widget.addTextChangedListener
@@ -21,6 +22,8 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+// import com.google.android.material.chip.ChipGroup <--- YA NO SE NECESITA COMO CONTENEDOR
 import com.google.android.material.textfield.TextInputLayout
 
 class AddExerciseDialogFragment : BottomSheetDialogFragment() {
@@ -34,7 +37,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         private const val ARG_REST = "rest"
         private const val ARG_DURATION = "duration"
         private const val ARG_PHOTO_URI = "photo_uri"
-        private const val ARG_DAY_CODE = "day_code"
+        private const val ARG_DAY_CODES = "day_codes"
         private const val ARG_POSITION = "position"
 
         fun newInstance(
@@ -51,7 +54,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
                     putInt(ARG_REST, exerciseItem.restSeconds)
                     putInt(ARG_DURATION, exerciseItem.durationMinutes)
                     putString(ARG_PHOTO_URI, exerciseItem.photoUri)
-                    putString(ARG_DAY_CODE, exerciseItem.dayCode)
+                    putStringArrayList(ARG_DAY_CODES, ArrayList(exerciseItem.dayCodes))
                     putInt(ARG_POSITION, position)
                 }
             }
@@ -64,7 +67,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var tilReps: TextInputLayout
     private lateinit var tilRest: TextInputLayout
     private lateinit var tilImageUrl: TextInputLayout
-    private lateinit var tilDay: TextInputLayout
     private lateinit var tilExerciseType: TextInputLayout
     private lateinit var tilDuration: TextInputLayout
 
@@ -74,7 +76,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var etRest: EditText
     private lateinit var etImageUrl: EditText
     private lateinit var etDuration: EditText
-    private lateinit var actvDay: AutoCompleteTextView
     private lateinit var actvExerciseType: AutoCompleteTextView
 
     private lateinit var ivPreview: ImageView
@@ -82,6 +83,17 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var btnSave: MaterialButton
     private lateinit var llRepsFields: ViewGroup
     private lateinit var tvTitle: TextView
+
+    // CAMBIO AQUI: Ahora es LinearLayout porque así lo pusimos en el XML para usar weights
+    private lateinit var chipGroupDays: LinearLayout
+
+    private lateinit var chipMon: Chip
+    private lateinit var chipTue: Chip
+    private lateinit var chipWed: Chip
+    private lateinit var chipThu: Chip
+    private lateinit var chipFri: Chip
+    private lateinit var chipSat: Chip
+    private lateinit var chipSun: Chip
 
     private var selectedExerciseType = "REPS" // Por defecto REPS
     private var editingPosition = -1
@@ -113,7 +125,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         tilReps = view.findViewById(R.id.tilReps)
         tilRest = view.findViewById(R.id.tilRest)
         tilImageUrl = view.findViewById(R.id.tilImageUrl)
-        tilDay = view.findViewById(R.id.tilDay)
         tilExerciseType = view.findViewById(R.id.tilExerciseType)
         tilDuration = view.findViewById(R.id.tilDuration)
 
@@ -123,7 +134,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         etRest = view.findViewById(R.id.etRest)
         etImageUrl = view.findViewById(R.id.etImageUrl)
         etDuration = view.findViewById(R.id.etDuration)
-        actvDay = view.findViewById(R.id.actvDay)
         actvExerciseType = view.findViewById(R.id.actvExerciseType)
 
         ivPreview = view.findViewById(R.id.ivPreview)
@@ -131,6 +141,17 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         btnSave = view.findViewById(R.id.btnSave)
         llRepsFields = view.findViewById(R.id.llRepsFields)
         tvTitle = view.findViewById(R.id.tvTitle)
+
+        // Inicialización correcta como LinearLayout
+        chipGroupDays = view.findViewById(R.id.chipGroupDays)
+
+        chipMon = view.findViewById(R.id.chipMon)
+        chipTue = view.findViewById(R.id.chipTue)
+        chipWed = view.findViewById(R.id.chipWed)
+        chipThu = view.findViewById(R.id.chipThu)
+        chipFri = view.findViewById(R.id.chipFri)
+        chipSat = view.findViewById(R.id.chipSat)
+        chipSun = view.findViewById(R.id.chipSun)
 
         // Detectar modo edición
         editingPosition = arguments?.getInt(ARG_POSITION, -1) ?: -1
@@ -147,15 +168,10 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
 
         etImageUrl.addTextChangedListener { text ->
             val url = text?.toString()?.trim().orEmpty()
-            // Coil cargará la imagen. Si falla, el XML ya tiene un background gris por defecto
             if (url.isNotEmpty()) ivPreview.load(url){
                 crossfade(true)
             } else ivPreview.setImageDrawable(null)
         }
-
-        val dayLabels = resources.getStringArray(R.array.day_labels)
-        val dayAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, dayLabels)
-        actvDay.setAdapter(dayAdapter)
 
         // Configurar tipo de ejercicio
         val exerciseTypes = arrayOf(
@@ -164,7 +180,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         )
         val typeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, exerciseTypes)
         actvExerciseType.setAdapter(typeAdapter)
-        actvExerciseType.setText(exerciseTypes[0], false) // Por defecto "Sets and Reps"
+        actvExerciseType.setText(exerciseTypes[0], false)
 
         actvExerciseType.setOnItemClickListener { _, _, position, _ ->
             selectedExerciseType = if (position == 0) "REPS" else "TIME"
@@ -178,14 +194,13 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
 
         btnSave.setOnClickListener {
             if (validate()) {
-                val dayLabel = actvDay.text.toString().trim()
-                val dayCode = I18nMaps.dayCodeFromLabel(requireContext(), dayLabel)
+                val selectedDays = getSelectedDays()
 
                 val bundle = bundleOf(
                     "name" to etName.text.toString().trim(),
                     "exerciseType" to selectedExerciseType,
                     "photoUri" to etImageUrl.text.toString().trim(),
-                    "dayCode" to dayCode,
+                    "dayCodes" to ArrayList(selectedDays),
                     "position" to editingPosition
                 )
 
@@ -207,6 +222,29 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         }
     }
 
+    private fun getSelectedDays(): List<String> {
+        val selected = mutableListOf<String>()
+        // Funciona igual aunque el padre sea LinearLayout, ya que accedemos al Chip directamente
+        if (chipMon.isChecked) selected.add("MON")
+        if (chipTue.isChecked) selected.add("TUE")
+        if (chipWed.isChecked) selected.add("WED")
+        if (chipThu.isChecked) selected.add("THU")
+        if (chipFri.isChecked) selected.add("FRI")
+        if (chipSat.isChecked) selected.add("SAT")
+        if (chipSun.isChecked) selected.add("SUN")
+        return selected
+    }
+
+    private fun setSelectedDays(dayCodes: List<String>) {
+        chipMon.isChecked = dayCodes.contains("MON")
+        chipTue.isChecked = dayCodes.contains("TUE")
+        chipWed.isChecked = dayCodes.contains("WED")
+        chipThu.isChecked = dayCodes.contains("THU")
+        chipFri.isChecked = dayCodes.contains("FRI")
+        chipSat.isChecked = dayCodes.contains("SAT")
+        chipSun.isChecked = dayCodes.contains("SUN")
+    }
+
     private fun loadExerciseData() {
         arguments?.let { args ->
             val name = args.getString(ARG_EXERCISE_NAME)
@@ -216,7 +254,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
             val rest = args.getInt(ARG_REST, 0)
             val duration = args.getInt(ARG_DURATION, 0)
             val photoUri = args.getString(ARG_PHOTO_URI)
-            val dayCode = args.getString(ARG_DAY_CODE)
+            val dayCodes = args.getStringArrayList(ARG_DAY_CODES) ?: emptyList()
 
             name?.let { etName.setText(it) }
             photoUri?.let {
@@ -241,10 +279,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
                 etDuration.setText(duration.toString())
             }
 
-            dayCode?.let {
-                val dayLabel = I18nMaps.dayLabel(requireContext(), it)
-                actvDay.setText(dayLabel, false)
-            }
+            setSelectedDays(dayCodes)
 
             updateFieldsVisibility()
         }
@@ -262,12 +297,16 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
 
     private fun validate(): Boolean {
         val name = etName.text.toString().trim()
-        val day = actvDay.text.toString().trim()
+        val selectedDays = getSelectedDays()
 
         tilName.error = if (name.isEmpty()) getString(R.string.add_exercise_error_name) else null
-        tilDay.error = if (day.isEmpty()) getString(R.string.add_exercise_error_day) else null
 
-        var isValid = name.isNotEmpty() && day.isNotEmpty()
+        var isValid = name.isNotEmpty() && selectedDays.isNotEmpty()
+
+        if (selectedDays.isEmpty()) {
+            // Validación manual de días
+            isValid = false
+        }
 
         if (selectedExerciseType == "REPS") {
             val sets = etSets.text.toString().trim().toIntOrNull()
