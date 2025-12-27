@@ -207,5 +207,8 @@
 
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
+    <string name="routine_select_action">Seleccionar rutina</string>
+    <string name="community_routines_title">Rutinas de la comunidad</string>
+    <string name="community_routines_subtitle">Descubre y descarga rutinas de otros usuarios</string>
 
 </resources>
