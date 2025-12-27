@@ -23,7 +23,8 @@ data class TempExerciseItem(
 
 class TempExerciseAdapter(
     private val items: MutableList<TempExerciseItem>,
-    private val onRemove: (Int) -> Unit
+    private val onRemove: (Int) -> Unit,
+    private val onEdit: (Int) -> Unit
 ) : RecyclerView.Adapter<TempExerciseAdapter.VH>() {
 
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -52,6 +53,14 @@ class TempExerciseAdapter(
             } else {
                 // Si no hay URL, ponemos un icono por defecto
                 iv.load(android.R.drawable.ic_menu_gallery)
+            }
+
+            // Click en el item para editar
+            itemView.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    onEdit(pos)
+                }
             }
 
             btnRemove.setOnClickListener {

@@ -160,6 +160,10 @@
     <string name="add_exercise_error_duration">Enter a valid duration</string>
     <string name="exercise_type_reps">Sets and Reps</string>
     <string name="exercise_type_time">Activities</string>
+    <string name="add_exercise_button_save">Save</string>
+    <string name="add_exercise_button_edit">Edit</string>
+    <string name="add_exercise_title_add">Add exercise</string>
+    <string name="add_exercise_title_edit">Edit exercise</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>

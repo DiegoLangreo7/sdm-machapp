@@ -68,10 +68,18 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             resources.getStringArray(R.array.workout_type_labels)
         )
 
-        adapter = TempExerciseAdapter(tempExercises) { pos ->
-            tempExercises.removeAt(pos)
-            adapter.notifyItemRemoved(pos)
-        }
+        adapter = TempExerciseAdapter(tempExercises,
+            onRemove = { pos ->
+                tempExercises.removeAt(pos)
+                adapter.notifyItemRemoved(pos)
+            },
+            onEdit = { pos ->
+                // Abrir el diálogo en modo edición
+                val exerciseToEdit = tempExercises[pos]
+                AddExerciseDialogFragment.newInstance(exerciseToEdit, pos)
+                    .show(childFragmentManager, "edit_exercise_dialog")
+            }
+        )
         rvExercises.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
         rvExercises.adapter = adapter
 
@@ -81,24 +89,32 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         }
 
         btnAddExercise.setOnClickListener {
-            AddExerciseDialogFragment().show(childFragmentManager, "add_exercise_dialog")
+            AddExerciseDialogFragment.newInstance().show(childFragmentManager, "add_exercise_dialog")
         }
 
         // Recoge datos estructurados del diálogo
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
-            tempExercises.add(
-                TempExerciseItem(
-                    name = bundle.getString("name").orEmpty(),
-                    exerciseType = bundle.getString("exerciseType") ?: "REPS",
-                    sets = bundle.getInt("sets"),
-                    repsPerSet = bundle.getInt("repsPerSet"),
-                    restSeconds = bundle.getInt("restSeconds"),
-                    durationMinutes = bundle.getInt("durationMinutes"),
-                    photoUri = bundle.getString("photoUri"),
-                    dayCode = bundle.getString("dayCode").orEmpty()
-                )
+            val position = bundle.getInt("position", -1)
+            val exerciseItem = TempExerciseItem(
+                name = bundle.getString("name").orEmpty(),
+                exerciseType = bundle.getString("exerciseType") ?: "REPS",
+                sets = bundle.getInt("sets"),
+                repsPerSet = bundle.getInt("repsPerSet"),
+                restSeconds = bundle.getInt("restSeconds"),
+                durationMinutes = bundle.getInt("durationMinutes"),
+                photoUri = bundle.getString("photoUri"),
+                dayCode = bundle.getString("dayCode").orEmpty()
             )
-            adapter.notifyItemInserted(tempExercises.lastIndex)
+
+            if (position >= 0) {
+                // Modo edición: actualizar ejercicio existente
+                tempExercises[position] = exerciseItem
+                adapter.notifyItemChanged(position)
+            } else {
+                // Modo creación: agregar nuevo ejercicio
+                tempExercises.add(exerciseItem)
+                adapter.notifyItemInserted(tempExercises.lastIndex)
+            }
         }
 
         detectEditMode()

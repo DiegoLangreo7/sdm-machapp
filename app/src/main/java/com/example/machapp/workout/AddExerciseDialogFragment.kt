@@ -10,6 +10,7 @@ import android.widget.AutoCompleteTextView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.setFragmentResult
@@ -26,6 +27,36 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
 
     companion object {
         const val REQUEST_KEY = "add_exercise_request"
+        private const val ARG_EXERCISE_NAME = "exercise_name"
+        private const val ARG_EXERCISE_TYPE = "exercise_type"
+        private const val ARG_SETS = "sets"
+        private const val ARG_REPS = "reps"
+        private const val ARG_REST = "rest"
+        private const val ARG_DURATION = "duration"
+        private const val ARG_PHOTO_URI = "photo_uri"
+        private const val ARG_DAY_CODE = "day_code"
+        private const val ARG_POSITION = "position"
+
+        fun newInstance(
+            exerciseItem: TempExerciseItem? = null,
+            position: Int = -1
+        ): AddExerciseDialogFragment {
+            val fragment = AddExerciseDialogFragment()
+            if (exerciseItem != null) {
+                fragment.arguments = Bundle().apply {
+                    putString(ARG_EXERCISE_NAME, exerciseItem.name)
+                    putString(ARG_EXERCISE_TYPE, exerciseItem.exerciseType)
+                    putInt(ARG_SETS, exerciseItem.sets)
+                    putInt(ARG_REPS, exerciseItem.repsPerSet)
+                    putInt(ARG_REST, exerciseItem.restSeconds)
+                    putInt(ARG_DURATION, exerciseItem.durationMinutes)
+                    putString(ARG_PHOTO_URI, exerciseItem.photoUri)
+                    putString(ARG_DAY_CODE, exerciseItem.dayCode)
+                    putInt(ARG_POSITION, position)
+                }
+            }
+            return fragment
+        }
     }
 
     private lateinit var tilName: TextInputLayout
@@ -50,8 +81,11 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var btnCancel: MaterialButton
     private lateinit var btnSave: MaterialButton
     private lateinit var llRepsFields: ViewGroup
+    private lateinit var tvTitle: TextView
 
     private var selectedExerciseType = "REPS" // Por defecto REPS
+    private var editingPosition = -1
+    private var isEditMode = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
@@ -96,6 +130,20 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         btnCancel = view.findViewById(R.id.btnCancel)
         btnSave = view.findViewById(R.id.btnSave)
         llRepsFields = view.findViewById(R.id.llRepsFields)
+        tvTitle = view.findViewById(R.id.tvTitle)
+
+        // Detectar modo edición
+        editingPosition = arguments?.getInt(ARG_POSITION, -1) ?: -1
+        isEditMode = editingPosition != -1
+
+        // Configurar título y botón según el modo
+        if (isEditMode) {
+            tvTitle.text = getString(R.string.add_exercise_title_edit)
+            btnSave.text = getString(R.string.add_exercise_button_edit)
+        } else {
+            tvTitle.text = getString(R.string.add_exercise_title_add)
+            btnSave.text = getString(R.string.add_exercise_button_save)
+        }
 
         etImageUrl.addTextChangedListener { text ->
             val url = text?.toString()?.trim().orEmpty()
@@ -123,6 +171,9 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
             updateFieldsVisibility()
         }
 
+        // Cargar datos si estamos en modo edición
+        loadExerciseData()
+
         btnCancel.setOnClickListener { dismiss() }
 
         btnSave.setOnClickListener {
@@ -134,7 +185,8 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
                     "name" to etName.text.toString().trim(),
                     "exerciseType" to selectedExerciseType,
                     "photoUri" to etImageUrl.text.toString().trim(),
-                    "dayCode" to dayCode
+                    "dayCode" to dayCode,
+                    "position" to editingPosition
                 )
 
                 if (selectedExerciseType == "REPS") {
@@ -152,6 +204,49 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
                 setFragmentResult(REQUEST_KEY, bundle)
                 dismiss()
             }
+        }
+    }
+
+    private fun loadExerciseData() {
+        arguments?.let { args ->
+            val name = args.getString(ARG_EXERCISE_NAME)
+            val exerciseType = args.getString(ARG_EXERCISE_TYPE, "REPS")
+            val sets = args.getInt(ARG_SETS, 0)
+            val reps = args.getInt(ARG_REPS, 0)
+            val rest = args.getInt(ARG_REST, 0)
+            val duration = args.getInt(ARG_DURATION, 0)
+            val photoUri = args.getString(ARG_PHOTO_URI)
+            val dayCode = args.getString(ARG_DAY_CODE)
+
+            name?.let { etName.setText(it) }
+            photoUri?.let {
+                etImageUrl.setText(it)
+                if (it.isNotEmpty()) ivPreview.load(it) { crossfade(true) }
+            }
+
+            selectedExerciseType = exerciseType
+
+            val exerciseTypes = arrayOf(
+                getString(R.string.exercise_type_reps),
+                getString(R.string.exercise_type_time)
+            )
+            val typeIndex = if (exerciseType == "TIME") 1 else 0
+            actvExerciseType.setText(exerciseTypes[typeIndex], false)
+
+            if (exerciseType == "REPS") {
+                etSets.setText(sets.toString())
+                etReps.setText(reps.toString())
+                etRest.setText(rest.toString())
+            } else {
+                etDuration.setText(duration.toString())
+            }
+
+            dayCode?.let {
+                val dayLabel = I18nMaps.dayLabel(requireContext(), it)
+                actvDay.setText(dayLabel, false)
+            }
+
+            updateFieldsVisibility()
         }
     }
 

@@ -160,6 +160,10 @@
     <string name="add_exercise_error_duration">Introduce duración válida</string>
     <string name="exercise_type_reps">Series y repeticiones</string>
     <string name="exercise_type_time">Actividades</string>
+    <string name="add_exercise_button_save">Guardar</string>
+    <string name="add_exercise_button_edit">Editar</string>
+    <string name="add_exercise_title_add">Añadir ejercicio</string>
+    <string name="add_exercise_title_edit">Editar ejercicio</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>
