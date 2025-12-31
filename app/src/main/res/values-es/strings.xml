@@ -111,6 +111,11 @@
     <!-- %1$s se sustituye dinámicamente por el estado (ej. Sobrepeso) -->
     <string name="bmi_description_generic">Tu IMC indica %1$s. Consulta con un especialista.</string>
 
+    <string name="dialog_weight_confirmation_title">⚠️ Cambio de Peso Inusual</string>
+    <string name="dialog_weight_confirmation_message">Has introducido un peso de %1$s kg, pero tu peso anterior era %2$s kg. Esto representa un cambio de %3$s%%.\n\n¿Estás seguro de que el peso introducido es correcto?</string>
+    <string name="dialog_weight_confirm_yes">Sí, es correcto</string>
+    <string name="dialog_weight_confirm_no">No, corregir</string>
+
     <!-- ESTADOS IMC -->
     <string name="bmi_status_underweight">Bajo Peso</string>
     <string name="bmi_status_normal">Peso Normal</string>

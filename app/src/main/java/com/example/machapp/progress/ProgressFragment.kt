@@ -79,7 +79,6 @@ class ProgressFragment : Fragment() {
             axisRight.isEnabled = false
 
             // Leyenda
-            //legend.textColor = ContextCompat.getColor(context, R.color.md_theme_onSurface)
             legend.isEnabled = false
 
             // Animación
@@ -189,6 +188,13 @@ class ProgressFragment : Fragment() {
             }
         }
 
+        // NUEVO: Observer para solicitud de confirmación de peso
+        viewModel.requiresConfirmation.observe(viewLifecycleOwner) { data ->
+            if (data != null) {
+                showWeightConfirmationDialog(data)
+            }
+        }
+
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             if (error != null) {
                 Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
@@ -276,6 +282,31 @@ class ProgressFragment : Fragment() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Muestra un diálogo de confirmación cuando se detecta un cambio de peso brusco
+     */
+    private fun showWeightConfirmationDialog(data: WeightConfirmationData) {
+        val message = getString(
+            R.string.dialog_weight_confirmation_message,
+            df.format(data.newWeight),
+            df.format(data.previousWeight),
+            df.format(data.changePercent)
+        )
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.dialog_weight_confirmation_title))
+            .setMessage(message)
+            .setIcon(android.R.drawable.ic_dialog_alert)
+            .setPositiveButton(getString(R.string.dialog_weight_confirm_yes)) { _, _ ->
+                viewModel.confirmAndSaveWeight(data.newWeight)
+            }
+            .setNegativeButton(getString(R.string.dialog_weight_confirm_no)) { _, _ ->
+                viewModel.cancelWeightConfirmation()
+            }
+            .setCancelable(false)
             .show()
     }
 

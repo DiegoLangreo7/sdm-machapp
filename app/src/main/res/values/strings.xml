@@ -110,6 +110,11 @@
     <string name="msg_save_success">Saved successfully</string>
     <string name="bmi_description_generic">Your BMI indicates %1$s. Consult a specialist.</string>
 
+    <string name="dialog_weight_confirmation_title">⚠️ Unusual Weight Change</string>
+    <string name="dialog_weight_confirmation_message">You entered a weight of %1$s kg, but your previous weight was %2$s kg. This represents a change of %3$s%%.\n\nAre you sure the weight you entered is correct?</string>
+    <string name="dialog_weight_confirm_yes">Yes, that is correct</string>
+    <string name="dialog_weight_confirm_no">No, correct</string>
+
     <!-- BMI STATUS -->
     <string name="bmi_status_underweight">Underweight</string>
     <string name="bmi_status_normal">Normal Weight</string>

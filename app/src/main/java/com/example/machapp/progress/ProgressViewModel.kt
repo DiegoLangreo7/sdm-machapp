@@ -10,6 +10,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.Calendar
+import kotlin.math.abs
 import kotlin.math.round
 
 class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel() {
@@ -49,6 +50,16 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
 
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
+
+    // Nuevo LiveData para solicitar confirmación
+    private val _requiresConfirmation = MutableLiveData<WeightConfirmationData?>()
+    val requiresConfirmation: LiveData<WeightConfirmationData?> = _requiresConfirmation
+
+    // Constantes para validación
+    companion object {
+        private const val HOURS_24_IN_MILLIS = 24 * 60 * 60 * 1000L
+        private const val ABRUPT_CHANGE_THRESHOLD = 0.05 // 5% de cambio se considera brusco
+    }
 
     init {
         loadAllData()
@@ -94,7 +105,8 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
             }
 
             val allHistoryRaw = snapshot.documents.mapNotNull { doc ->
-                doc.toObject(WeightEntry::class.java)
+                val entry = doc.toObject(WeightEntry::class.java)
+                entry?.copy(id = doc.id) // Guardamos el ID del documento
             }
 
             // Ordenamos por timestamp en memoria
@@ -159,30 +171,106 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
         }
     }
 
-    fun saveNewWeight(weightKg: Double) {
+    /**
+     * Guarda un nuevo peso con validaciones:
+     * 1. Elimina entradas dentro de las últimas 24h
+     * 2. Solicita confirmación si el cambio es brusco (>5%) y NO está en 24h
+     */
+    fun saveNewWeight(weightKg: Double, forceConfirm: Boolean = false) {
         if (currentUserId == null) return
+
         viewModelScope.launch {
             _isLoading.value = true
             try {
+                val currentTime = System.currentTimeMillis()
+
+                // Obtener todas las entradas del usuario
+                val snapshot = db.collection("weight_entries")
+                    .whereEqualTo("userId", currentUserId)
+                    .get()
+                    .await()
+
+                val allEntries = snapshot.documents.mapNotNull { doc ->
+                    val entry = doc.toObject(WeightEntry::class.java)
+                    entry?.copy(id = doc.id)
+                }.sortedBy { it.timestamp }
+
+                // 1. Buscar entradas en las últimas 24 horas
+                val entriesLast24h = allEntries.filter {
+                    (currentTime - it.timestamp) <= HOURS_24_IN_MILLIS
+                }
+
+                // 2. Obtener la última entrada anterior a las 24h
+                val previousEntry = allEntries.filter {
+                    (currentTime - it.timestamp) > HOURS_24_IN_MILLIS
+                }.lastOrNull()
+
+                // 3. Validar si el cambio es brusco (solo si NO hay entradas en 24h)
+                if (!forceConfirm && entriesLast24h.isEmpty() && previousEntry != null) {
+                    val changePercent = abs((weightKg - previousEntry.weightKg) / previousEntry.weightKg)
+
+                    if (changePercent > ABRUPT_CHANGE_THRESHOLD) {
+                        // Solicitar confirmación
+                        val data = WeightConfirmationData(
+                            newWeight = weightKg,
+                            previousWeight = previousEntry.weightKg,
+                            changePercent = changePercent * 100
+                        )
+                        _requiresConfirmation.postValue(data)
+                        _isLoading.value = false
+                        return@launch
+                    }
+                }
+
+                // 4. Eliminar todas las entradas de las últimas 24h
+                for (entry in entriesLast24h) {
+                    if (entry.id.isNotEmpty()) {
+                        db.collection("weight_entries")
+                            .document(entry.id)
+                            .delete()
+                            .await()
+                        Log.d("ProgressViewModel", "Entrada eliminada (duplicado 24h): ${entry.id}")
+                    }
+                }
+
+                // 5. Guardar la nueva entrada
                 val newEntryMap = hashMapOf(
                     "userId" to currentUserId,
                     "weightKg" to weightKg,
-                    "timestamp" to System.currentTimeMillis()
+                    "timestamp" to currentTime
                 )
 
                 db.collection("weight_entries")
                     .add(newEntryMap)
                     .await()
 
+                Log.d("ProgressViewModel", "Nueva entrada guardada: $weightKg kg")
+
                 loadWeightData()
                 _saveSuccess.postValue(true)
 
             } catch (e: Exception) {
                 _errorMessage.postValue("Error al guardar peso: ${e.message}")
+                Log.e("ProgressViewModel", "Error saving weight", e)
             } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    /**
+     * Confirma y guarda un peso que previamente requirió confirmación
+     */
+    fun confirmAndSaveWeight(weightKg: Double) {
+        _requiresConfirmation.value = null
+        saveNewWeight(weightKg, forceConfirm = true)
+    }
+
+    /**
+     * Cancela la solicitud de confirmación
+     */
+    fun cancelWeightConfirmation() {
+        _requiresConfirmation.value = null
     }
 
     private fun calculateBmi(heightCm: Double?, weightKg: Double?) {
@@ -220,3 +308,12 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
         _saveSuccess.value = false
     }
 }
+
+/**
+ * Data class para almacenar información de confirmación de peso
+ */
+data class WeightConfirmationData(
+    val newWeight: Double,
+    val previousWeight: Double,
+    val changePercent: Double
+)
