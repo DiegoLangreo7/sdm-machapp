@@ -13,7 +13,6 @@
     <fragment
         android:id="@+id/mainMenuFragment"
         android:name="com.example.machapp.menu.MainMenuFragment"
-        android:label="fragment_main_menu"
         tools:layout="@layout/fragment_main_menu">
         <action
             android:id="@+id/action_mainMenuFragment_to_progressFragment"
@@ -128,7 +127,7 @@
     <fragment
         android:id="@+id/communityWorkoutsFragment"
         android:name="com.example.machapp.workout.CommunityWorkoutsFragment"
-        android:label="@string/workout_community_title"
+        android:label="@string/community_routines_title"
         tools:layout="@layout/fragment_community_workouts">
         <action
             android:id="@+id/action_communityWorkoutsFragment_to_workOutDetailsFragment"

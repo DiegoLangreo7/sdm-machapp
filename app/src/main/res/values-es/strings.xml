@@ -205,6 +205,7 @@
 
     <string name="workout_section_my_workouts">Mis rutinas</string>
 
+    <string name="section_icon_desc">Icono de sección</string>
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
     <string name="routine_select_action">Seleccionar rutina</string>
