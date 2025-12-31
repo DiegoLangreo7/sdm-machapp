@@ -32,6 +32,18 @@ class WorkOutAdapter(
                 val pos = bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) onClickEntrenamiento(lista[pos])
             }
+
+            // Ajustar el ancho dinámicamente para mostrar aproximadamente el 85% de la pantalla
+            // dejando visible un 15% de la siguiente tarjeta
+            v.post {
+                val displayMetrics = v.context.resources.displayMetrics
+                val screenWidth = displayMetrics.widthPixels
+                // Calculamos el ancho como 85% del ancho de pantalla
+                val cardWidth = (screenWidth * 0.85).toInt()
+                val layoutParams = v.layoutParams
+                layoutParams.width = cardWidth
+                v.layoutParams = layoutParams
+            }
         }
 
         fun bind(w: WorkOut) {
@@ -45,7 +57,7 @@ class WorkOutAdapter(
                 hardness,
                 type
             )
-            imgPortada.load(w.imagenUrl){
+            imgPortada.load(w.imagenUrl) {
                 crossfade(true)
             }
         }

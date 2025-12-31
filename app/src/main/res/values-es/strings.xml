@@ -115,7 +115,7 @@
     <string name="progress_bmi_label_obese">Obesidad</string>
 
     <!-- headers -->
-    <string name="activity_title_workouts">Entrenamientos</string>
+    <string name="activity_title_workouts">Rutinas</string>
     <string name="activity_title_profile">Mi perfil</string>
     <string name="activity_title_progress">Mi Progreso</string>
     <string name="activity_title_calendar">Calendario</string>
