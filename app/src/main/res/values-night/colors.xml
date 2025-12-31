@@ -36,4 +36,10 @@
 
     <color name="welcome_gradient_start">#C9BFFF</color>
     <color name="welcome_gradient_end">#80D8FF</color>
+
+    <!-- Color del indicador activo en Bottom Navigation -->
+    <color name="bottom_nav_indicator">#3C379A</color>
+
+    <!-- Colores para headers de sección -->
+    <color name="section_header_background">#1E1B4B</color>
 </resources>

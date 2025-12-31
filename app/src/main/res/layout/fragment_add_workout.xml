@@ -257,6 +257,21 @@
                     tools:itemCount="3"
                     tools:listitem="@android:layout/simple_list_item_1" />
 
+                <!-- TextView para mostrar error cuando no hay ejercicios -->
+                <TextView
+                    android:id="@+id/tvExercisesError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                    android:textColor="?attr/colorError"
+                    android:visibility="gone"
+                    tools:text="@string/add_workout_error_no_exercises"
+                    tools:visibility="visible" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddExercise"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"

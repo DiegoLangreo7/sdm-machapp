@@ -21,7 +21,6 @@
             android:background="@drawable/bg_circle_white"
             android:contentDescription="@string/app_name"
             android:elevation="8dp"
-            android:padding="16dp"
             android:src="@mipmap/ic_launcher"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

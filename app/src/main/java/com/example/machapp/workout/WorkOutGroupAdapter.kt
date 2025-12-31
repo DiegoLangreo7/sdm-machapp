@@ -3,6 +3,7 @@ package com.example.machapp.workout
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -47,6 +48,7 @@ class WorkOutGroupAdapter(
 
     inner class GroupVH(view: View) : RecyclerView.ViewHolder(view) {
         private val tvTituloGrupo: TextView = view.findViewById(R.id.tvTypeName)
+        private val ivSectionIcon: ImageView = view.findViewById(R.id.ivSectionIcon)
         private val rvCarrusel: RecyclerView = view.findViewById(R.id.rvOptions)
         private val adapterWorkOut = WorkOutAdapter(onItemClick)
         private val adapterAnadir = AddWorkoutAdapter(onAddClick)
@@ -65,11 +67,42 @@ class WorkOutGroupAdapter(
 
         fun bind(tituloGrupo: String, entrenamientos: List<WorkOut>) {
             tvTituloGrupo.text = tituloGrupo
+
+            // Configurar icono según el tipo de sección
+            val iconRes = when {
+                tituloGrupo == userGroupKey -> R.drawable.baseline_folder_24
+                tituloGrupo == communityGroupKey -> R.drawable.baseline_people_24
+                else -> getSectionIcon(tituloGrupo)
+            }
+            ivSectionIcon.setImageResource(iconRes)
+
             adapterWorkOut.submit(entrenamientos)
             // Solo mostramos el botón "Añadir" en la sección del usuario
             adapterAnadir.setVisible(tituloGrupo == userGroupKey)
             // Solo mostramos el botón "Ver más" en la sección de comunidad
             adapterSeeAll.setVisible(tituloGrupo == communityGroupKey)
+        }
+
+        private fun getSectionIcon(titulo: String): Int {
+            // Mapeo de iconos por categoría usando palabras clave
+            return when {
+                titulo.contains("peso", ignoreCase = true) ||
+                        titulo.contains("weight", ignoreCase = true) -> R.drawable.baseline_trending_down_24
+
+                titulo.contains("músculo", ignoreCase = true) ||
+                        titulo.contains("muscle", ignoreCase = true) -> R.drawable.ic_dumbbell
+
+                titulo.contains("bienestar", ignoreCase = true) ||
+                        titulo.contains("welfare", ignoreCase = true) -> R.drawable.baseline_spa_24
+
+                titulo.contains("resistencia", ignoreCase = true) ||
+                        titulo.contains("endurance", ignoreCase = true) -> R.drawable.baseline_directions_run_24
+
+                titulo.contains("fuerza", ignoreCase = true) ||
+                        titulo.contains("strength", ignoreCase = true) -> R.drawable.baseline_fitness_center_24
+
+                else -> R.drawable.baseline_category_24
+            }
         }
     }
 

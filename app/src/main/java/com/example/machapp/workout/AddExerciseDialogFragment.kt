@@ -10,20 +10,18 @@ import android.widget.AutoCompleteTextView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
-import android.widget.LinearLayout // <--- IMPORTANTE: Importar LinearLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.setFragmentResult
 import coil.load
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
-// import com.google.android.material.chip.ChipGroup <--- YA NO SE NECESITA COMO CONTENEDOR
 import com.google.android.material.textfield.TextInputLayout
 
 class AddExerciseDialogFragment : BottomSheetDialogFragment() {
@@ -112,7 +110,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         }
 
         // Esto hace que el diálogo suba cuando sale el teclado
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
         return dialog
     }
 

@@ -8,7 +8,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
+import com.example.machapp.util.toHardnessLabel
+import com.example.machapp.util.toTypeLabel
 
 class CommunityWorkoutGridAdapter(
     private val onClickWorkout: (WorkOut) -> Unit
@@ -37,15 +38,14 @@ class CommunityWorkoutGridAdapter(
         fun bind(workout: WorkOut) {
             tvName.text = workout.workOutName
 
-            val mins = itemView.context.getString(R.string.format_minutes, workout.timeInMinutes.toInt())
-            val hardness = I18nMaps.hardnessLabel(itemView.context, workout.hardnessLevelCode)
-            val type = I18nMaps.typeLabel(itemView.context, workout.workoutTypeCode)
+            val hardness = workout.hardnessLevelCode.toHardnessLabel(itemView.context)
+            val type = workout.workoutTypeCode.toTypeLabel(itemView.context)
 
             tvDetails.text = itemView.context.getString(
                 R.string.format_workout_details,
-                mins,
+                type,
                 hardness,
-                type
+                "${workout.timeInMinutes.toInt()} min"
             )
 
             imgWorkout.load(workout.imagenUrl) {
@@ -64,4 +64,3 @@ class CommunityWorkoutGridAdapter(
 
     override fun getItemCount(): Int = workouts.size
 }
-

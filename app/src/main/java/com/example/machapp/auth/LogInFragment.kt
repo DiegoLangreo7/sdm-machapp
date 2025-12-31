@@ -38,25 +38,26 @@ class LogInFragment : Fragment() {
         viewModel.authResult.observe(viewLifecycleOwner) { result ->
             when (result) {
                 AuthResult.SUCCESS -> {
-                    Toast.makeText(context, "Inicio de sesión exitoso", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.login_success, Toast.LENGTH_SHORT).show()
                     findNavController().navigate(R.id.action_logInFragment_to_mainMenuFragment)
                 }
                 AuthResult.FAIL_INVALID_CREDENTIALS -> {
-                    Toast.makeText(context, "Email o contraseña incorrectos.", Toast.LENGTH_SHORT).show()
+                    binding.emailInputLayout.error = getString(R.string.login_invalid_credentials)
+                    binding.passwordInputLayout.error = " "
                 }
                 else -> {
-                    // Manejar otros errores si es necesario
-                    Toast.makeText(context, "Error desconocido.", Toast.LENGTH_SHORT).show()
+                    binding.emailInputLayout.error = getString(R.string.login_error_unknown)
                 }
             }
         }
 
         binding.loginButton.setOnClickListener {
+            clearErrors()
+
             val email = binding.emailEditText.text.toString().trim()
             val password = binding.passwordEditText.text.toString().trim()
 
-            if (email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(context, "Por favor, rellena todos los campos.", Toast.LENGTH_SHORT).show()
+            if (!validateFields(email, password)) {
                 return@setOnClickListener
             }
 
@@ -67,6 +68,27 @@ class LogInFragment : Fragment() {
         binding.signUpPrompt.setOnClickListener {
             findNavController().navigate(R.id.action_logInFragment_to_signUpFragment)
         }
+    }
+
+    private fun clearErrors() {
+        binding.emailInputLayout.error = null
+        binding.passwordInputLayout.error = null
+    }
+
+    private fun validateFields(email: String, password: String): Boolean {
+        var isValid = true
+
+        if (email.isEmpty()) {
+            binding.emailInputLayout.error = getString(R.string.add_workout_error_required)
+            isValid = false
+        }
+
+        if (password.isEmpty()) {
+            binding.passwordInputLayout.error = getString(R.string.add_workout_error_required)
+            isValid = false
+        }
+
+        return isValid
     }
 
     override fun onDestroyView() {

@@ -206,8 +206,8 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             return
         }
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                try {
+            try {
+                withContext(Dispatchers.IO) {
                     // 1. Borrar ejercicios asociados
                     val exercisesSnap = db.collection("exercises")
                         .whereEqualTo("workoutId", workOut.id)
@@ -223,13 +223,15 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
                     // Ejecutar batch
                     batch.commit().await()
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
+                // Esto se ejecuta DESPUÉS de que la eliminación termine exitosamente
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_error_delete), Toast.LENGTH_SHORT).show()
             }
         }
-        Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
-        findNavController().popBackStack()
     }
 
     private fun saveRoutineCopy() {
