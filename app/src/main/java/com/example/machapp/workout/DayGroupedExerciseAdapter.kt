@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
+import com.example.machapp.util.toDayLabel
 
 class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -71,7 +71,7 @@ class DayGroupedExerciseAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(
 
     private class HeaderVH(view: View) : RecyclerView.ViewHolder(view) {
         private val tvDay: TextView = view.findViewById(R.id.tvDayHeader)
-        fun bind(dayCode: String) { tvDay.text = I18nMaps.dayLabel(itemView.context, dayCode) }
+        fun bind(dayCode: String) { tvDay.text = dayCode.toDayLabel(itemView.context) }
     }
 
     private class ExerciseVH(view: View) : RecyclerView.ViewHolder(view) {

@@ -8,7 +8,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
+import com.example.machapp.util.toHardnessLabel
+import com.example.machapp.util.toTypeLabel
 
 class WorkOutAdapter(
     private val onClickEntrenamiento: (WorkOut) -> Unit
@@ -48,14 +49,13 @@ class WorkOutAdapter(
 
         fun bind(w: WorkOut) {
             tvNombre.text = w.workOutName
-            val mins = itemView.context.getString(R.string.format_minutes, w.timeInMinutes.toInt())
-            val hardness = I18nMaps.hardnessLabel(itemView.context, w.hardnessLevelCode)
-            val type = I18nMaps.typeLabel(itemView.context, w.workoutTypeCode)
+            val hardness = w.hardnessLevelCode.toHardnessLabel(itemView.context)
+            val type = w.workoutTypeCode.toTypeLabel(itemView.context)
             tvDetalle.text = itemView.context.getString(
                 R.string.format_workout_details,
-                mins,
+                type,
                 hardness,
-                type
+                "${w.timeInMinutes.toInt()} min"
             )
             imgPortada.load(w.imagenUrl) {
                 crossfade(true)

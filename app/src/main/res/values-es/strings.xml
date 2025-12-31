@@ -82,6 +82,28 @@
     <string name="change_password_success">Contraseña actualizada</string>
     <string name="change_password_same_password">La nueva contraseña no puede ser igual a la anterior</string>
 
+    <!-- edit profile messages -->
+    <string name="edit_profile_processing">Procesando...</string>
+    <string name="edit_profile_fill_all_fields">Los campos no pueden estar vacíos</string>
+    <string name="edit_profile_success">Perfil actualizado</string>
+    <string name="edit_profile_error">Error al actualizar</string>
+    <string name="edit_profile_session_error">Error: Sesión no válida</string>
+    <string name="edit_profile_image_error">Error al guardar la imagen</string>
+
+    <!-- login messages -->
+    <string name="login_processing">Procesando...</string>
+    <string name="login_fill_all_fields">Por favor rellena todos los campos</string>
+    <string name="login_success">Inicio de sesión exitoso</string>
+    <string name="login_invalid_credentials">Email o contraseña incorrectos</string>
+    <string name="login_error_unknown">Error desconocido</string>
+
+    <!-- signup messages -->
+    <string name="signup_processing">Procesando...</string>
+    <string name="signup_fill_all_fields">Por favor rellena todos los campos</string>
+    <string name="signup_success">Usuario registrado</string>
+    <string name="signup_email_exists">El email ya está en uso</string>
+    <string name="signup_error_unknown">Error de registro</string>
+
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>
     <string name="routine_form_hint_time">Tiempo aprox.</string>
@@ -107,7 +129,7 @@
     <string name="add_workout_toast_changes_saved">Cambios guardados</string>
     <string name="exercise_keyword_rest">descanso</string>
 
-    <!-- item add workout -->
+    <!-- item add rutina -->
     <string name="workout_create_custom">Crear rutina personalizada</string>
 
     <!-- progress -->
@@ -133,6 +155,11 @@
     <string name="progress_bmi_label_overweight">Sobrepeso</string>
     <string name="progress_bmi_label_obese">Obesidad</string>
 
+    <!-- calendar -->
+    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
+    <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>
+    <string name="calendar_header_inactive">Sin rutina activa (toca para elegir una)</string>
+
     <!-- headers -->
     <string name="activity_title_workouts">Rutinas</string>
     <string name="activity_title_profile">Mi perfil</string>
@@ -145,11 +172,6 @@
     <string name="menu_action_delete_routine">Eliminar rutina</string>
     <string name="menu_action_activate_routine">Activar rutina</string>
     <string name="menu_action_save_routine">Guardar rutina</string>
-
-    <!-- calendar -->
-    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
-    <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>
-    <string name="calendar_header_inactive">Sin rutina activa (toca para elegir una)</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Rutinas</string>
@@ -208,6 +230,7 @@
 
     <string name="workout_msg_no_permission">No tienes permisos</string>
     <string name="workout_msg_deleted">Rutina eliminada</string>
+    <string name="workout_msg_error_delete">Error al eliminar la rutina</string>
     <string name="workout_msg_login_required">Debes iniciar sesión para activar una rutina.</string>
     <string name="workout_msg_activated">Rutina activada</string>
     <string name="workout_msg_activation_error">No se pudo activar la rutina</string>

@@ -65,6 +65,16 @@
     <string name="change_email_verification_message">To complete the change, we have sent a confirmation link to your new email. Please check it.</string>
     <string name="change_email_verification_ok">Got it</string>
 
+    <!-- change password -->
+    <string name="change_password_title">Change password</string>
+    <string name="change_password_current_label">Current password</string>
+    <string name="change_password_current_hint">Current password</string>
+    <string name="change_password_new_label">New password</string>
+    <string name="change_password_new_hint">New password</string>
+    <string name="change_password_confirm_label">Confirm new password</string>
+    <string name="change_password_confirm_hint">Repeat new password</string>
+    <string name="change_password_button_save">Save new password</string>
+
     <!-- change password messages -->
     <string name="change_password_processing">Processing...</string>
     <string name="change_password_fill_all_fields">Fill in all fields</string>
@@ -94,15 +104,6 @@
     <string name="signup_email_exists">The email is already in use</string>
     <string name="signup_error_unknown">Registration error</string>
 
-    <!-- change password -->
-    <string name="change_password_title">Change password</string>
-    <string name="change_password_current_label">Current password</string>
-    <string name="change_password_current_hint">Current password</string>
-    <string name="change_password_new_label">New password</string>
-    <string name="change_password_new_hint">New password</string>
-    <string name="change_password_confirm_label">Confirm new password</string>
-    <string name="change_password_confirm_hint">Repeat new password</string>
-    <string name="change_password_button_save">Save new password</string>
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Workout name</string>
@@ -230,6 +231,7 @@
 
     <string name="workout_msg_no_permission">You do not have permission</string>
     <string name="workout_msg_deleted">Workout deleted</string>
+    <string name="workout_msg_error_delete">Error deleting workout</string>
     <string name="workout_msg_login_required">You must log in to activate a workout.</string>
     <string name="workout_msg_activated">Workout activated</string>
     <string name="workout_msg_activation_error">Could not activate workout</string>

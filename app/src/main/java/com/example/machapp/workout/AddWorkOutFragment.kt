@@ -11,11 +11,14 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.MachApp
 import com.example.machapp.R
+import com.example.machapp.util.toHardnessCode
+import com.example.machapp.util.toHardnessLabel
+import com.example.machapp.util.toTypeCode
+import com.example.machapp.util.toTypeLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
-import com.example.machapp.i18n.I18nMaps
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
@@ -190,8 +193,8 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             etImageUrl.setText(w.imagenUrl)
             if (w.imagenUrl.isNotEmpty()) ivRoutinePreview.load(w.imagenUrl) else ivRoutinePreview.setImageDrawable(null)
             // Seleccionamos por LABEL usando los códigos
-            spLevel.setSelectionByText(I18nMaps.hardnessLabel(requireContext(), w.hardnessLevelCode))
-            spType.setSelectionByText(I18nMaps.typeLabel(requireContext(), w.workoutTypeCode))
+            spLevel.setSelectionByText(w.hardnessLevelCode.toHardnessLabel(requireContext()))
+            spType.setSelectionByText(w.workoutTypeCode.toTypeLabel(requireContext()))
 
             tempExercises.clear()
             // Agrupar ejercicios por nombre y características (mismo ejercicio, diferentes días)
@@ -242,8 +245,11 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
 
     private fun save() { if (editingWorkOutId == null) saveNew() else updateExisting(editingWorkOutId!!) }
 
-    private fun selectedHardnessCode(): String = I18nMaps.hardnessCodeFromLabel(requireContext(), spLevel.selectedItem?.toString().orEmpty())
-    private fun selectedTypeCode(): String = I18nMaps.typeCodeFromLabel(requireContext(), spType.selectedItem?.toString().orEmpty())
+    private fun selectedHardnessCode(): String =
+        spLevel.selectedItem?.toString().orEmpty().toHardnessCode(requireContext())
+
+    private fun selectedTypeCode(): String =
+        spType.selectedItem?.toString().orEmpty().toTypeCode(requireContext())
 
     private fun saveNew() {
         val app = requireActivity().application as MachApp
