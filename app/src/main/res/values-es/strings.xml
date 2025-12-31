@@ -53,6 +53,18 @@
     <string name="change_email_password_hint">Contraseña actual</string>
     <string name="change_email_button_save">Guardar nuevo correo</string>
 
+    <!-- change email messages -->
+    <string name="change_email_processing">Procesando...</string>
+    <string name="change_email_fill_all_fields">Rellena todos los campos</string>
+    <string name="change_email_invalid_format">El formato del email no es válido.</string>
+    <string name="change_email_wrong_password">La contraseña es incorrecta</string>
+    <string name="change_email_already_taken">Ese email ya está en uso</string>
+    <string name="change_email_recent_login_required">Por seguridad, vuelve a iniciar sesión.</string>
+    <string name="change_email_error_unknown">Error al actualizar</string>
+    <string name="change_email_verification_title">Verificación requerida</string>
+    <string name="change_email_verification_message">Para completar el cambio, hemos enviado un enlace de confirmación a tu nuevo correo. Por favor, revísalo.</string>
+    <string name="change_email_verification_ok">Entendido</string>
+
     <!-- change password -->
     <string name="change_password_title">Cambiar contraseña</string>
     <string name="change_password_current_label">Contraseña actual</string>
@@ -62,6 +74,13 @@
     <string name="change_password_confirm_label">Confirmar nueva contraseña</string>
     <string name="change_password_confirm_hint">Repetir contraseña nueva</string>
     <string name="change_password_button_save">Guardar nueva contraseña</string>
+
+    <!-- change password messages -->
+    <string name="change_password_processing">Procesando...</string>
+    <string name="change_password_fill_all_fields">Rellena todos los campos</string>
+    <string name="change_password_mismatch">Las nuevas contraseñas no coinciden</string>
+    <string name="change_password_success">Contraseña actualizada</string>
+    <string name="change_password_same_password">La nueva contraseña no puede ser igual a la anterior</string>
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>

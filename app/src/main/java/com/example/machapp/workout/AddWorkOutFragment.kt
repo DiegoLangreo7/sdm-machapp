@@ -31,6 +31,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private lateinit var spLevel: Spinner
     private lateinit var spType: Spinner
     private lateinit var rvExercises: RecyclerView
+    private lateinit var tvExercisesError: TextView
     private lateinit var btnAddExercise: Button
     private lateinit var btnSave: Button
 
@@ -53,6 +54,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         spLevel = view.findViewById(R.id.spLevel)
         spType = view.findViewById(R.id.spType)
         rvExercises = view.findViewById(R.id.rvExercises)
+        tvExercisesError = view.findViewById(R.id.tvExercisesError)
         btnAddExercise = view.findViewById(R.id.btnAddExercise)
         btnSave = view.findViewById(R.id.btnSave)
 
@@ -224,13 +226,18 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         tilName.error = if (name.isEmpty()) getString(R.string.add_workout_error_required) else null
         tilTime.error = if (minutes == null) getString(R.string.add_workout_error_numbers_only) else null
 
-        // Validar que haya al menos un ejercicio
+        var isValid = name.isNotEmpty() && minutes != null
+
+        // Validar que haya al menos un ejercicio - mostrar error en el TextView específico
         if (tempExercises.isEmpty()) {
-            Toast.makeText(requireContext(), getString(R.string.add_workout_error_no_exercises), Toast.LENGTH_LONG).show()
-            return false
+            tvExercisesError.text = getString(R.string.add_workout_error_no_exercises)
+            tvExercisesError.visibility = View.VISIBLE
+            isValid = false
+        } else {
+            tvExercisesError.visibility = View.GONE
         }
 
-        return name.isNotEmpty() && minutes != null
+        return isValid
     }
 
     private fun save() { if (editingWorkOutId == null) saveNew() else updateExisting(editingWorkOutId!!) }
