@@ -59,10 +59,26 @@ class ProgressFragment : Fragment() {
     // Timer para actualizar la UI periódicamente
     private var updateTimer: java.util.Timer? = null
 
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            Log.d("ProgressFragment", "Permiso de notificaciones concedido")
+        } else {
+            Toast.makeText(
+                context,
+                "Sin notificaciones, el contador puede detenerse",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
+            // Después de conceder permisos de actividad, pedir notificaciones
+            checkNotificationPermission()
             startStepCounterService()
         } else {
             Toast.makeText(context, "Permiso de actividad física denegado", Toast.LENGTH_LONG).show()
@@ -93,6 +109,7 @@ class ProgressFragment : Fragment() {
             when {
                 ContextCompat.checkSelfPermission(requireContext(), permission) ==
                         PackageManager.PERMISSION_GRANTED -> {
+                    checkNotificationPermission()
                     startStepCounterService()
                 }
                 else -> {
@@ -100,7 +117,24 @@ class ProgressFragment : Fragment() {
                 }
             }
         } else {
+            checkNotificationPermission()
             startStepCounterService()
+        }
+    }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            when {
+                ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED -> {
+                    Log.d("ProgressFragment", "Permiso de notificaciones ya concedido")
+                }
+                else -> {
+                    requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
         }
     }
 

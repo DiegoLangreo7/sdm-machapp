@@ -42,6 +42,8 @@ class StepCounterService : Service(), SensorEventListener {
         const val ACTION_STOP = "ACTION_STOP"
     }
 
+    private var notificationCheckTimer: java.util.Timer? = null
+
     override fun onCreate() {
         super.onCreate()
         Log.d("StepCounterService", "Service creado")
@@ -54,6 +56,7 @@ class StepCounterService : Service(), SensorEventListener {
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, createNotification(stepsToday))
         registerSensorListener()
+        startNotificationMonitoring()
     }
 
     private fun loadPreviousSteps() {
@@ -99,7 +102,7 @@ class StepCounterService : Service(), SensorEventListener {
                 stopSelf()
             }
         }
-        return START_STICKY // Se reinicia si el sistema lo mata
+        return START_STICKY
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -130,7 +133,7 @@ class StepCounterService : Service(), SensorEventListener {
             .putInt("current_steps", stepsToday)
             .apply()
 
-        // Actualizar notificación
+        // Actualizar notificación SILENCIOSAMENTE
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(NOTIFICATION_ID, createNotification(stepsToday))
 
@@ -146,39 +149,109 @@ class StepCounterService : Service(), SensorEventListener {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Contador de Pasos",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_LOW // ← LOW = sin sonido, sin vibración
             ).apply {
-                description = "Muestra el conteo de pasos actual"
+                description = "Muestra el conteo de pasos en tiempo real"
+
+                // Deshabilitar sonido y vibración
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
+
+                // Evitar que aparezca como banner emergente
                 setShowBadge(false)
+
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
             val notificationManager = getSystemService(NotificationManager::class.java)
             notificationManager.createNotificationChannel(channel)
+
+            Log.d("StepCounterService", "Canal de notificación creado (silencioso)")
         }
     }
 
     private fun createNotification(steps: Int): Notification {
-        val intent = Intent(this, MainActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
             intent,
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Contador de Pasos")
             .setContentText("$steps pasos hoy")
-            .setSmallIcon(R.drawable.baseline_arrow_forward_24) // Tu icono de pasos
+            .setSmallIcon(R.drawable.baseline_arrow_forward_24)
             .setContentIntent(pendingIntent)
-            .setOngoing(true) // No se puede deslizar para cerrar
+
+            // Hacer la notificación permanente (no se puede deslizar)
+            .setOngoing(true)
+
+            // Sin sonido, sin vibración
+            .setSound(null)
+            .setVibrate(null)
+            .setSilent(true)
+
+            // Prioridad baja = no interrumpe
             .setPriority(NotificationCompat.PRIORITY_LOW)
+
+            // Visible en pantalla de bloqueo
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+
+            // No se puede cerrar
+            .setAutoCancel(false)
+
+            // Sin timestamp
+            .setShowWhen(false)
+
+            // Categoría de servicio
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+
+            // Solo actualiza el contenido, no crea nueva notificación
+            .setOnlyAlertOnce(true)
+
             .build()
+    }
+
+    private fun startNotificationMonitoring() {
+        notificationCheckTimer = java.util.Timer()
+        notificationCheckTimer?.schedule(object : java.util.TimerTask() {
+            override fun run() {
+                ensureNotificationVisible()
+            }
+        }, 10000, 10000) // Verificar cada 10 segundos
+    }
+
+    private fun ensureNotificationVisible() {
+        try {
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+            // Verificar si hay notificaciones activas
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNotifications = notificationManager.activeNotifications
+                val ourNotificationExists = activeNotifications.any { it.id == NOTIFICATION_ID }
+
+                if (!ourNotificationExists) {
+                    Log.w("StepCounterService", "Notificación eliminada, recreando...")
+
+                    // Recrear la notificación
+                    startForeground(NOTIFICATION_ID, createNotification(stepsToday))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("StepCounterService", "Error verificando notificación", e)
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        notificationCheckTimer?.cancel()
+        notificationCheckTimer = null
         sensorManager?.unregisterListener(this)
         Log.d("StepCounterService", "Service destruido")
     }
