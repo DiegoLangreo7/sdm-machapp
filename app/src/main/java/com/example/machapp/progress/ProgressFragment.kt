@@ -32,11 +32,14 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.content.Context
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
+import com.example.machapp.services.StepCounterService
 
-class ProgressFragment : Fragment(), SensorEventListener {
+class ProgressFragment : Fragment() {
 
     private var _binding: FragmentProgressBinding? = null
     private val binding get() = _binding!!
@@ -49,17 +52,20 @@ class ProgressFragment : Fragment(), SensorEventListener {
 
     private val df = DecimalFormat("#.0")
 
-    // Variables para el Sensor de Pasos
-    private var sensorManager: SensorManager? = null
-    private var stepSensor: Sensor? = null
-    private var isSensorPresent = false
+    private val sharedPreferences by lazy {
+        requireActivity().getSharedPreferences("StepCounter", Context.MODE_PRIVATE)
+    }
 
-    // Launcher para permisos en Android 10+
+    // Timer para actualizar la UI periódicamente
+    private var updateTimer: java.util.Timer? = null
+
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            setupStepCounter()
+            startStepCounterService()
+        } else {
+            Toast.makeText(context, "Permiso de actividad física denegado", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -78,56 +84,64 @@ class ProgressFragment : Fragment(), SensorEventListener {
         setupListeners()
         setupObservers()
 
-        // Inicializar sensor de pasos
-        sensorManager = requireActivity().getSystemService(Context.SENSOR_SERVICE) as SensorManager
         checkAndRequestStepPermission()
     }
 
-    // --- Lógica del Sensor ---
     private fun checkAndRequestStepPermission() {
-        if (ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.ACTIVITY_RECOGNITION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
-            setupStepCounter()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val permission = Manifest.permission.ACTIVITY_RECOGNITION
+            when {
+                ContextCompat.checkSelfPermission(requireContext(), permission) ==
+                        PackageManager.PERMISSION_GRANTED -> {
+                    startStepCounterService()
+                }
+                else -> {
+                    requestPermissionLauncher.launch(permission)
+                }
+            }
         } else {
-            requestPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            startStepCounterService()
         }
     }
 
-    private fun setupStepCounter() {
-        if (sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER).also { stepSensor = it } != null) {
-            isSensorPresent = true
+    private fun startStepCounterService() {
+        val intent = Intent(requireContext(), StepCounterService::class.java)
+        intent.action = StepCounterService.ACTION_START
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            requireContext().startForegroundService(intent)
         } else {
-            isSensorPresent = false
-            // Opcional: Notificar que no hay sensor
+            requireContext().startService(intent)
         }
+
+        Toast.makeText(context, "Contador de pasos activado", Toast.LENGTH_SHORT).show()
     }
 
     override fun onResume() {
         super.onResume()
-        if (isSensorPresent && stepSensor != null) {
-            sensorManager?.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI)
-        }
+        // Actualizar UI desde SharedPreferences
+        updateStepsFromPreferences()
+
+        // Actualizar cada segundo mientras está visible
+        updateTimer = java.util.Timer()
+        updateTimer?.schedule(object : java.util.TimerTask() {
+            override fun run() {
+                activity?.runOnUiThread {
+                    updateStepsFromPreferences()
+                }
+            }
+        }, 0, 1000) // Actualizar cada 1 segundo
     }
 
     override fun onPause() {
         super.onPause()
-        if (isSensorPresent) {
-            sensorManager?.unregisterListener(this)
-        }
+        updateTimer?.cancel()
+        updateTimer = null
     }
 
-    override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type == Sensor.TYPE_STEP_COUNTER) {
-            val totalSteps = event.values[0].toInt()
-            viewModel.updateStepCount(totalSteps)
-        }
-    }
-
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        // No es necesario implementar
+    private fun updateStepsFromPreferences() {
+        val steps = sharedPreferences.getInt("current_steps", 0)
+        viewModel.updateStepCount(steps)
     }
 
     private fun setupChart() {
