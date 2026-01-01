@@ -51,6 +51,10 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
 
+    // Nuevo LiveData para pasos
+    private val _stepCount = MutableLiveData<Int>()
+    val stepCount: LiveData<Int> = _stepCount
+
     // Nuevo LiveData para solicitar confirmación
     private val _requiresConfirmation = MutableLiveData<WeightConfirmationData?>()
     val requiresConfirmation: LiveData<WeightConfirmationData?> = _requiresConfirmation
@@ -63,6 +67,13 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
 
     init {
         loadAllData()
+    }
+
+    /**
+     * Actualiza el contador de pasos en la UI
+     */
+    fun updateStepCount(steps: Int) {
+        _stepCount.value = steps
     }
 
     fun loadAllData() {

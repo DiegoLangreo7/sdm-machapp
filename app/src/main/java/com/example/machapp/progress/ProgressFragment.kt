@@ -25,7 +25,18 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ProgressFragment : Fragment() {
+// Imports necesarios para el sensor
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+
+class ProgressFragment : Fragment(), SensorEventListener {
 
     private var _binding: FragmentProgressBinding? = null
     private val binding get() = _binding!!
@@ -37,6 +48,20 @@ class ProgressFragment : Fragment() {
     }
 
     private val df = DecimalFormat("#.0")
+
+    // Variables para el Sensor de Pasos
+    private var sensorManager: SensorManager? = null
+    private var stepSensor: Sensor? = null
+    private var isSensorPresent = false
+
+    // Launcher para permisos en Android 10+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            setupStepCounter()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -52,6 +77,57 @@ class ProgressFragment : Fragment() {
         setupChart()
         setupListeners()
         setupObservers()
+
+        // Inicializar sensor de pasos
+        sensorManager = requireActivity().getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        checkAndRequestStepPermission()
+    }
+
+    // --- Lógica del Sensor ---
+    private fun checkAndRequestStepPermission() {
+        if (ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            setupStepCounter()
+        } else {
+            requestPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+        }
+    }
+
+    private fun setupStepCounter() {
+        if (sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER).also { stepSensor = it } != null) {
+            isSensorPresent = true
+        } else {
+            isSensorPresent = false
+            // Opcional: Notificar que no hay sensor
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isSensorPresent && stepSensor != null) {
+            sensorManager?.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (isSensorPresent) {
+            sensorManager?.unregisterListener(this)
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event?.sensor?.type == Sensor.TYPE_STEP_COUNTER) {
+            val totalSteps = event.values[0].toInt()
+            viewModel.updateStepCount(totalSteps)
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        // No es necesario implementar
     }
 
     private fun setupChart() {
@@ -207,6 +283,11 @@ class ProgressFragment : Fragment() {
                 Toast.makeText(context, getString(R.string.msg_save_success), Toast.LENGTH_SHORT).show()
                 viewModel.clearMessages()
             }
+        }
+
+        // NUEVO: Observador de Pasos
+        viewModel.stepCount.observe(viewLifecycleOwner) { steps ->
+            binding.tvPasosValor.text = steps.toString()
         }
     }
 
