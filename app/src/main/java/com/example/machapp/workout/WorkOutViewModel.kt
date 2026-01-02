@@ -74,8 +74,8 @@ class WorkOutViewModel(
             }
         }
 
-        // Rutinas de otros usuarios (comunidad) - limitadas a las últimas 4
-        val restoUsuarios = todos.filter { it.userId != currentUserId && it.userId != ADMIN_USER }
+        // Rutinas de otros usuarios (comunidad)
+        val restoUsuarios = todos.filter { it.userId != currentUserId && it.userId != ADMIN_USER && it.isPublic }
             .sortedByDescending { it.id } // Más recientes primero
         if (restoUsuarios.isNotEmpty()) {
             resultado[KEY_SECTION_COMMUNITY] = restoUsuarios.take(COMMUNITY_PREVIEW_LIMIT)

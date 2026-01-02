@@ -2,7 +2,6 @@
 <resources>
     <!-- Cosas del sistema -->
     <string name="app_name">Machapp</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Log in -->
     <string name="login_title">Machapp</string>
@@ -254,4 +253,10 @@
     <string name="community_routines_title">Rutinas de la comunidad</string>
     <string name="community_routines_subtitle">Descubre y descarga rutinas de otros usuarios</string>
 
+
+    <!-- workout actions -->
+    <string name="menu_action_publish_routine">Publicar rutina</string>
+    <string name="menu_action_unpublish_routine">Despublicar rutina</string>
+    <string name="workout_msg_published">Rutina publicada</string>
+    <string name="workout_msg_unpublished">Rutina despublicada</string>
 </resources>

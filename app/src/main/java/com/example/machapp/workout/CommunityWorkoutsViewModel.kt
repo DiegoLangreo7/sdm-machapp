@@ -36,7 +36,7 @@ class CommunityWorkoutsViewModel(
                     workout?.id = doc.id
                     workout
                 }.filter {
-                    it.userId != currentUserId && it.userId != ADMIN_USER
+                    it.userId != currentUserId && it.userId != ADMIN_USER && it.isPublic
                 }.sortedByDescending { it.id }
 
                 _allWorkouts.postValue(communityWorkouts)

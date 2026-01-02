@@ -48,6 +48,10 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private val db = FirebaseFirestore.getInstance()
 
+    companion object {
+        private const val ID_PUBLISH_ROUTINE = 1001
+    }
+
     private val viewModel: WorkOutDetailsViewModel by viewModels {
         WorkOutDetailsModelFactory()
     }
@@ -79,8 +83,6 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         rv.adapter = groupedAdapter
 
         viewModel.grouped.observe(viewLifecycleOwner) {
-            // Aseguramos que al presentar grupos, las filas internas estén ordenadas
-            // con lo más nuevo a la izquierda. El adaptador gestiona la presentación.
             groupedAdapter.submit(it)
             groupedAdapter.ensureNewestToLeft()
         }
@@ -165,14 +167,17 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         popup.menu.clear()
         if (isOwner) {
             popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+
+            val publishTitle = if (workOut.isPublic) getString(R.string.menu_action_unpublish_routine) else getString(R.string.menu_action_publish_routine)
+            popup.menu.add(0, ID_PUBLISH_ROUTINE, 0, publishTitle)
+
         } else {
-            // Inflate a small menu with the "save" action
             popup.menu.add(0, R.id.action_save_routine, 0, getString(R.string.menu_action_save_routine))
-            // Set icon/title appropriately using existing strings resources if needed
         }
 
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                ID_PUBLISH_ROUTINE -> { togglePublishStatus(); true }
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
                 R.id.action_save_routine -> { saveRoutineCopy(); true }
@@ -180,6 +185,20 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             }
         }
         popup.show()
+    }
+
+    private fun togglePublishStatus() {
+        val newStatus = !workOut.isPublic
+        db.collection("workOuts").document(workOut.id)
+            .update("isPublic", newStatus)
+            .addOnSuccessListener {
+                workOut = workOut.copy(isPublic = newStatus)
+                val msgId = if (newStatus) R.string.workout_msg_published else R.string.workout_msg_unpublished
+                Toast.makeText(requireContext(), getString(msgId), Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(requireContext(), "Error updating status", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun onEdit() {
