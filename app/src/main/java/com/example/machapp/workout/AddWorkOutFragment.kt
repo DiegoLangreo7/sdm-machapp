@@ -217,6 +217,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                     )
                 )
             }
+            adapter.notifyDataSetChanged()
             applyTitle()
         }
     }

@@ -43,6 +43,7 @@ class WorkOutGroupAdapter(
         mapaGrupos = gruposOrdenados
         listaTitulosGrupo.clear()
         listaTitulosGrupo.addAll(gruposOrdenados.keys)
+        notifyDataSetChanged()
     }
 
     inner class GroupVH(view: View) : RecyclerView.ViewHolder(view) {
