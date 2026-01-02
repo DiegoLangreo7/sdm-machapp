@@ -36,11 +36,10 @@ class CommunityWorkoutsViewModel(
                     workout?.id = doc.id
                     workout
                 }.filter {
-                    it.userId != currentUserId && it.userId != ADMIN_USER
+                    it.userId != currentUserId && it.userId != ADMIN_USER && it.isPublic
                 }.sortedByDescending { it.id }
 
                 _allWorkouts.postValue(communityWorkouts)
-                // Aplicar filtros Y mostrar todos por defecto si no hay filtros
                 _filteredWorkouts.postValue(communityWorkouts)
             } catch (e: Exception) {
                 e.printStackTrace()

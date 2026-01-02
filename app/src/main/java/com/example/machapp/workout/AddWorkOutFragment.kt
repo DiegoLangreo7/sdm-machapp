@@ -287,7 +287,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                     val current = currentDoc.toObject(WorkOut::class.java)
                     if (current?.userId != me) return@withContext
 
-                    // Borrar ejercicios antiguos antes de re-insertar
+                    // Borrar ejercicios antiguos antes de reinsertar
                     val oldEx = db.collection("exercises").whereEqualTo("workoutId", id).get().await()
                     val batch = db.batch()
                     for (doc in oldEx.documents) {

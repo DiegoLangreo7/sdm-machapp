@@ -173,6 +173,8 @@
     <string name="menu_action_delete_routine">Delete workout</string>
     <string name="menu_action_activate_routine">Activate workout</string>
     <string name="menu_action_save_routine">Save workout</string>
+    <string name="menu_action_publish_routine">Publish routine</string>
+    <string name="menu_action_unpublish_routine">Unpublish routine</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Workouts</string>
@@ -235,6 +237,8 @@
     <string name="workout_msg_login_required">You must log in to activate a workout.</string>
     <string name="workout_msg_activated">Workout activated</string>
     <string name="workout_msg_activation_error">Could not activate workout</string>
+    <string name="workout_msg_published">Routine published</string>
+    <string name="workout_msg_unpublished">Routine unpublished</string>
 
     <string name="workout_owner_label">Created by: %1$s</string>
 

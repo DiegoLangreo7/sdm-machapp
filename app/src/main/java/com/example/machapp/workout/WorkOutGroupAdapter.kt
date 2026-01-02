@@ -68,7 +68,6 @@ class WorkOutGroupAdapter(
         fun bind(tituloGrupo: String, entrenamientos: List<WorkOut>) {
             tvTituloGrupo.text = tituloGrupo
 
-            // Configurar icono según el tipo de sección
             val iconRes = when {
                 tituloGrupo == userGroupKey -> R.drawable.baseline_folder_24
                 tituloGrupo == communityGroupKey -> R.drawable.baseline_people_24

@@ -79,8 +79,6 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         rv.adapter = groupedAdapter
 
         viewModel.grouped.observe(viewLifecycleOwner) {
-            // Aseguramos que al presentar grupos, las filas internas estén ordenadas
-            // con lo más nuevo a la izquierda. El adaptador gestiona la presentación.
             groupedAdapter.submit(it)
             groupedAdapter.ensureNewestToLeft()
         }
@@ -162,17 +160,34 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private fun showActionsPopup(anchor: View) {
         val popup = PopupMenu(requireContext(), anchor, Gravity.END)
-        popup.menu.clear()
+        popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+        val menu = popup.menu
+
+        val itemPublish = menu.findItem(R.id.action_publish_routine)
+        val itemSave = menu.findItem(R.id.action_save_routine)
+        val itemEdit = menu.findItem(R.id.action_edit_routine)
+        val itemDelete = menu.findItem(R.id.action_delete_routine)
+
         if (isOwner) {
-            popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+            // Acciones para el dueño
+            itemSave.isVisible = false
+            itemEdit.isVisible = true
+            itemDelete.isVisible = true
+            itemPublish.isVisible = true
+
+            val publishTitle = if (workOut.isPublic) getString(R.string.menu_action_unpublish_routine) else getString(R.string.menu_action_publish_routine)
+            itemPublish.title = publishTitle
         } else {
-            // Inflate a small menu with the "save" action
-            popup.menu.add(0, R.id.action_save_routine, 0, getString(R.string.menu_action_save_routine))
-            // Set icon/title appropriately using existing strings resources if needed
+            // Acciones para visitante
+            itemSave.isVisible = true
+            itemEdit.isVisible = false
+            itemDelete.isVisible = false
+            itemPublish.isVisible = false
         }
 
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_publish_routine -> { togglePublishStatus(); true }
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
                 R.id.action_save_routine -> { saveRoutineCopy(); true }
@@ -180,6 +195,20 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             }
         }
         popup.show()
+    }
+
+    private fun togglePublishStatus() {
+        val newStatus = !workOut.isPublic
+        db.collection("workOuts").document(workOut.id)
+            .update("isPublic", newStatus)
+            .addOnSuccessListener {
+                workOut = workOut.copy(isPublic = newStatus)
+                val msgId = if (newStatus) R.string.workout_msg_published else R.string.workout_msg_unpublished
+                Toast.makeText(requireContext(), getString(msgId), Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(requireContext(), "Error updating status", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun onEdit() {
@@ -294,7 +323,6 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 try {
-                    // Actualizar campo activeWorkOutId en Firestore
                     db.collection("users").document(userId)
                         .update("activeWorkOutId", workOut.id)
                         .await()
