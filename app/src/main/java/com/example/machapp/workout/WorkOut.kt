@@ -7,7 +7,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class WorkOut(
     var id: String = "",
-    val workOutName: String = "",               // NO normalizado (queda tal cual)
+    val workOutName: String = "",
     val timeInMinutes: Double = 0.0,
     val hardnessLevelCode: String = "",         // p.ej. "BEGINNER","INTERMEDIATE","ADVANCED"
     val workoutTypeCode: String = "",           // p.ej. "LOSE_WEIGHT","GAIN_MUSCLE", etc.

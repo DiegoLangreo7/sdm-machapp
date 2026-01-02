@@ -18,7 +18,6 @@ class WorkOutFragment : Fragment() {
     private lateinit var recyclerVertical: RecyclerView
     private lateinit var groupAdapter: WorkOutGroupAdapter
 
-    // Usamos la Factory simple, el ViewModel ya tiene la lógica dentro
     private val viewModel: WorkOutViewModel by viewModels {
         val app = (requireActivity().application as MachApp)
         WorkOutModelFactory(app.sessionManager)
@@ -33,7 +32,6 @@ class WorkOutFragment : Fragment() {
         recyclerVertical = view.findViewById(R.id.recyclerTypeWorkOut)
         recyclerVertical.layoutManager = LinearLayoutManager(requireContext())
 
-        // Título visible para la sección del usuario (traducido)
         val userSectionTitle = getString(R.string.workout_section_my_workouts)
         val communitySectionTitle = getString(R.string.workout_section_community)
 
@@ -51,7 +49,6 @@ class WorkOutFragment : Fragment() {
         recyclerVertical.adapter = groupAdapter
 
         viewModel.groups.observe(viewLifecycleOwner) { rawMap ->
-            // TRADUCIMOS las claves antes de enviarlas al Adapter
             val translatedMap = translateKeys(rawMap)
             groupAdapter.submitGroups(translatedMap)
         }

@@ -20,7 +20,7 @@ class WorkOutViewModel(
         const val KEY_SECTION_USER = "KEY_USER_SECTION"
         const val KEY_SECTION_COMMUNITY = "KEY_COMMUNITY_SECTION"
         private const val ADMIN_USER = "XcdFkJB1XfYoPyw4FaMqfK2rlp63"
-        private const val COMMUNITY_PREVIEW_LIMIT = 4 // Solo 4 rutinas, la 5ta será el botón
+        private const val COMMUNITY_PREVIEW_LIMIT = 4
     }
 
     // Orden de tipos basado en códigos
@@ -39,7 +39,7 @@ class WorkOutViewModel(
 
                 val todos = snapshot.documents.mapNotNull { doc ->
                     val workout = doc.toObject(WorkOut::class.java)
-                    workout?.id = doc.id // Asegurar que el ID del objeto es el del documento
+                    workout?.id = doc.id
                     workout
                 }
 
@@ -76,7 +76,7 @@ class WorkOutViewModel(
 
         // Rutinas de otros usuarios (comunidad)
         val restoUsuarios = todos.filter { it.userId != currentUserId && it.userId != ADMIN_USER && it.isPublic }
-            .sortedByDescending { it.id } // Más recientes primero
+            .sortedByDescending { it.id }
         if (restoUsuarios.isNotEmpty()) {
             resultado[KEY_SECTION_COMMUNITY] = restoUsuarios.take(COMMUNITY_PREVIEW_LIMIT)
         }

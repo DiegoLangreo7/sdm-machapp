@@ -40,7 +40,6 @@ class CommunityWorkoutsViewModel(
                 }.sortedByDescending { it.id }
 
                 _allWorkouts.postValue(communityWorkouts)
-                // Aplicar filtros Y mostrar todos por defecto si no hay filtros
                 _filteredWorkouts.postValue(communityWorkouts)
             } catch (e: Exception) {
                 e.printStackTrace()

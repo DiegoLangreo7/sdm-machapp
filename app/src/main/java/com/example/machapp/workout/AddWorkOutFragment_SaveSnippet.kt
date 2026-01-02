@@ -16,7 +16,7 @@ suspend fun insertWorkoutFirebase(
     hardnessCode: String,
     typeCode: String,
     imageUrl: String,
-    workoutIdToUpdate: String? = null // Si es null, crea nuevo. Si no, actualiza.
+    workoutIdToUpdate: String? = null
 ) {
     try {
         val workoutData = WorkOut(
