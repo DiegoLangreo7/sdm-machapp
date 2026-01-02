@@ -21,7 +21,7 @@ class ProfileFragment : Fragment() {
 
     private val viewModel: ProfileViewModel by activityViewModels {
         val app = (requireActivity().application as MachApp)
-        ProfileViewModelFactory(app.sessionManager)
+        ProfileViewModelFactory(app.sessionManager, app.applicationContext)
     }
 
     override fun onCreateView(

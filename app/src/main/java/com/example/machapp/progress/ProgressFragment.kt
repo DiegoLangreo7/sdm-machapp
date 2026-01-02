@@ -53,7 +53,9 @@ class ProgressFragment : Fragment() {
     private val df = DecimalFormat("#.0")
 
     private val sharedPreferences by lazy {
-        requireActivity().getSharedPreferences("StepCounter", Context.MODE_PRIVATE)
+        val app = requireActivity().application as MachApp
+        val userId = app.sessionManager.getUserId() ?: "guest"
+        requireActivity().getSharedPreferences("StepCounter_$userId", Context.MODE_PRIVATE)
     }
 
     // Timer para actualizar la UI periódicamente
@@ -139,8 +141,18 @@ class ProgressFragment : Fragment() {
     }
 
     private fun startStepCounterService() {
+        val app = requireActivity().application as MachApp
+        val userId = app.sessionManager.getUserId()
+
+        if (userId == null) {
+            Log.e("ProgressFragment", "No hay usuario logueado, no se puede iniciar el contador")
+            Toast.makeText(context, "Debes iniciar sesión para contar pasos", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val intent = Intent(requireContext(), StepCounterService::class.java)
         intent.action = StepCounterService.ACTION_START
+        intent.putExtra(StepCounterService.EXTRA_USER_ID, userId) // NUEVO: pasar userId
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             requireContext().startForegroundService(intent)
@@ -149,6 +161,7 @@ class ProgressFragment : Fragment() {
         }
 
         Toast.makeText(context, "Contador de pasos activado", Toast.LENGTH_SHORT).show()
+        Log.d("ProgressFragment", "Servicio iniciado para usuario: $userId")
     }
 
     override fun onResume() {
@@ -312,7 +325,7 @@ class ProgressFragment : Fragment() {
             }
         }
 
-        // NUEVO: Observer para solicitud de confirmación de peso
+        // Observer para solicitud de confirmación de peso
         viewModel.requiresConfirmation.observe(viewLifecycleOwner) { data ->
             if (data != null) {
                 showWeightConfirmationDialog(data)
@@ -333,7 +346,7 @@ class ProgressFragment : Fragment() {
             }
         }
 
-        // NUEVO: Observador de Pasos
+        // Observador de Pasos
         viewModel.stepCount.observe(viewLifecycleOwner) { steps ->
             binding.tvPasosValor.text = steps.toString()
         }
