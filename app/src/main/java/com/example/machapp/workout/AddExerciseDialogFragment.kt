@@ -81,10 +81,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var btnSave: MaterialButton
     private lateinit var llRepsFields: ViewGroup
     private lateinit var tvTitle: TextView
-
-    // CAMBIO AQUI: Ahora es LinearLayout porque así lo pusimos en el XML para usar weights
     private lateinit var chipGroupDays: LinearLayout
-
     private lateinit var chipMon: Chip
     private lateinit var chipTue: Chip
     private lateinit var chipWed: Chip
@@ -92,7 +89,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
     private lateinit var chipFri: Chip
     private lateinit var chipSat: Chip
     private lateinit var chipSun: Chip
-
     private var selectedExerciseType = "REPS" // Por defecto REPS
     private var editingPosition = -1
     private var isEditMode = false
