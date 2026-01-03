@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
@@ -111,7 +112,18 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             selectRoutine()
         }
 
+        view.findViewById<FloatingActionButton>(R.id.fabShareQr).setOnClickListener {
+            showQrDialog()
+        }
+
         attachMenu()
+    }
+
+    private fun showQrDialog() {
+        QrDisplayDialogFragment.newInstance(
+            workoutId = workOut.id,
+            workoutName = workOut.workOutName
+        ).show(parentFragmentManager, "qr_dialog")
     }
 
     private fun attachMenu() {

@@ -31,6 +31,9 @@ class WorkOutViewModel(
     private val _grupos = MutableLiveData<Map<String, List<WorkOut>>>()
     val groups: LiveData<Map<String, List<WorkOut>>> = _grupos
 
+    private val _copyResult = MutableLiveData<CopyResult?>()
+    val copyResult: LiveData<CopyResult?> = _copyResult
+
     fun loadWorkouts() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -82,5 +85,95 @@ class WorkOutViewModel(
         }
 
         return resultado
+    }
+
+    /**
+     * Copia una rutina desde Firestore usando su ID (obtenido del QR).
+     * Crea una copia de la rutina y todos sus ejercicios asociados,
+     * asignándolos al usuario actual.
+     */
+    fun copyWorkoutFromQr(workoutId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val currentUserId = sessionManager.getUserId()
+                if (currentUserId.isNullOrEmpty()) {
+                    _copyResult.postValue(CopyResult.Error("Usuario no autenticado"))
+                    return@launch
+                }
+
+                // 1. Obtener el workout original
+                val workoutDoc = db.collection("workOuts").document(workoutId).get().await()
+                if (!workoutDoc.exists()) {
+                    _copyResult.postValue(CopyResult.NotFound)
+                    return@launch
+                }
+
+                val originalWorkout = workoutDoc.toObject(WorkOut::class.java)
+                if (originalWorkout == null) {
+                    _copyResult.postValue(CopyResult.NotFound)
+                    return@launch
+                }
+
+                // 2. Verificar que no sea del mismo usuario
+                if (originalWorkout.userId == currentUserId) {
+                    _copyResult.postValue(CopyResult.AlreadyOwned)
+                    return@launch
+                }
+
+                // 3. Crear copia del workout con nuevo ID y asignar al usuario actual
+                val newWorkoutData = hashMapOf(
+                    "workOutName" to originalWorkout.workOutName,
+                    "timeInMinutes" to originalWorkout.timeInMinutes,
+                    "hardnessLevelCode" to originalWorkout.hardnessLevelCode,
+                    "workoutTypeCode" to originalWorkout.workoutTypeCode,
+                    "imagenUrl" to originalWorkout.imagenUrl,
+                    "userId" to currentUserId,
+                    "isPublic" to false  // La copia es privada por defecto
+                )
+
+                val newWorkoutRef = db.collection("workOuts").add(newWorkoutData).await()
+                val newWorkoutId = newWorkoutRef.id
+
+                // 4. Obtener y copiar todos los ejercicios asociados
+                val exercisesSnapshot = db.collection("exercises")
+                    .whereEqualTo("workoutId", workoutId)
+                    .get()
+                    .await()
+
+                for (exerciseDoc in exercisesSnapshot.documents) {
+                    val exercise = exerciseDoc.toObject(Exercise::class.java)
+                    exercise?.let {
+                        val newExerciseData = hashMapOf(
+                            "title" to it.title,
+                            "exerciseType" to it.exerciseType,
+                            "sets" to it.sets,
+                            "repsPerSet" to it.repsPerSet,
+                            "restSeconds" to it.restSeconds,
+                            "durationMinutes" to it.durationMinutes,
+                            "imagenUrl" to it.imagenUrl,
+                            "workoutId" to newWorkoutId,  // Asociar al nuevo workout
+                            "dayCode" to it.dayCode
+                        )
+                        db.collection("exercises").add(newExerciseData).await()
+                    }
+                }
+
+                _copyResult.postValue(CopyResult.Success)
+
+                // Recargar las rutinas para mostrar la nueva
+                loadWorkouts()
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _copyResult.postValue(CopyResult.Error(e.message ?: "Error desconocido"))
+            }
+        }
+    }
+
+    /**
+     * Limpia el resultado de la copia para evitar que se procese múltiples veces.
+     */
+    fun clearCopyResult() {
+        _copyResult.value = null
     }
 }

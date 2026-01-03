@@ -2,6 +2,7 @@
 <resources>
     <!-- Cosas del sistema -->
     <string name="app_name">Machapp</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Log in -->
     <string name="login_title">Machapp</string>
@@ -267,4 +268,20 @@
     <string name="menu_action_unpublish_routine">Despublicar rutina</string>
     <string name="workout_msg_published">Rutina publicada</string>
     <string name="workout_msg_unpublished">Rutina despublicada</string>
+
+    <!-- QR Sharing -->
+    <string name="qr_share_title">Compartir rutina</string>
+    <string name="qr_share_subtitle">Escanea este código para copiar la rutina</string>
+    <string name="qr_scan_title">Escanear rutina</string>
+    <string name="qr_scan_instruction">Apunta la cámara al código QR</string>
+    <string name="qr_scan_button">Escanear QR</string>
+    <string name="qr_share_button">Compartir QR</string>
+    <string name="qr_copying_routine">Copiando rutina…</string>
+    <string name="qr_copy_success">¡Rutina añadida a tu colección!</string>
+    <string name="qr_copy_error">Error al copiar la rutina</string>
+    <string name="qr_routine_not_found">No se encontró la rutina</string>
+    <string name="qr_invalid_code">Código QR no válido</string>
+    <string name="qr_camera_permission_required">Se necesita permiso de cámara para escanear</string>
+    <string name="qr_already_owned">Esta rutina ya es tuya</string>
+    <string name="qr_close">Cerrar</string>
 </resources>
