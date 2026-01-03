@@ -10,14 +10,20 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
-import androidx.navigation.ui.setupActionBarWithNavController
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.navigation.NavOptions
+import androidx.core.view.get
+import androidx.core.view.size
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var appBarConfig: AppBarConfiguration
     private lateinit var navController: NavController
+    private lateinit var toolbar: MaterialToolbar
+    private lateinit var appBarLayout: AppBarLayout
 
     // Títulos personalizados por destino
     private val customTitles: Map<Int, Int> = mapOf(
@@ -26,10 +32,11 @@ class MainActivity : AppCompatActivity() {
         R.id.progressFragment to R.string.activity_title_progress,
         R.id.calendarFragment to R.string.activity_title_calendar,
         R.id.workOutDetailsFragment to R.string.activity_title_workout_details,
-        R.id.editProfileFragment to R.string.edit_profile_title, // Reusado
-        R.id.changePasswordFragment to R.string.change_password_title, // Reusado
-        R.id.changeEmailFragment to R.string.change_email_title, // Reusado
-        R.id.addWorkOutFragment to R.string.add_workout_title_add // Reusado
+        R.id.editProfileFragment to R.string.edit_profile_title,
+        R.id.changePasswordFragment to R.string.change_password_title,
+        R.id.changeEmailFragment to R.string.change_email_title,
+        R.id.addWorkOutFragment to R.string.add_workout_title_add,
+        R.id.communityWorkoutsFragment to R.string.community_routines_title
     )
 
     // Destinos donde no debe verse la barra superior
@@ -50,6 +57,11 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Configurar el Toolbar personalizado
+        toolbar = findViewById(R.id.toolbar)
+        appBarLayout = findViewById(R.id.appBarLayout)
+        setSupportActionBar(toolbar)
+
         val bottomNavView = findViewById<BottomNavigationView>(R.id.mainNav)
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.fragmentContainerView) as NavHostFragment
@@ -67,7 +79,7 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        setupActionBarWithNavController(navController, appBarConfig)
+        toolbar.setupWithNavController(navController, appBarConfig)
 
         // Estado inicial
         applyActionBarVisibility(navController.currentDestination?.id)
@@ -94,15 +106,15 @@ class MainActivity : AppCompatActivity() {
 
             // Sincronizar item seleccionado
             val menu = bottomNavView.menu
-            for (i in 0 until menu.size()) {
-                val it = menu.getItem(i)
+            for (i in 0 until menu.size) {
+                val it = menu[i]
                 if (it.itemId == destination.id) {
                     it.isChecked = true
                     break
                 }
             }
 
-            // Mostrar/ocultar ActionBar según destino y título
+            // Mostrar/ocultar AppBar según destino y título
             applyActionBarVisibility(destination.id)
         }
     }
@@ -110,19 +122,14 @@ class MainActivity : AppCompatActivity() {
     private fun applyActionBarVisibility(destinationId: Int?) {
         if (destinationId == null) return
 
-        // Obtenemos el ID del *recurso* de string
         val customResId = customTitles[destinationId]
-
         val shouldHide = hideActionBarDestinations.contains(destinationId) || customResId == null
+
         if (shouldHide) {
-            supportActionBar?.hide()
-            // Evitar sombras si la barra se oculta
-            supportActionBar?.elevation = 0f
+            appBarLayout.visibility = View.GONE
         } else {
-            supportActionBar?.show()
-            supportActionBar?.setDisplayShowTitleEnabled(true)
-            // Usamos getString() para obtener el texto traducido
-            supportActionBar?.title = customResId?.let { getString(it) }
+            appBarLayout.visibility = View.VISIBLE
+            toolbar.title = customResId?.let { getString(it) }
         }
     }
 

@@ -13,7 +13,6 @@
     <fragment
         android:id="@+id/mainMenuFragment"
         android:name="com.example.machapp.menu.MainMenuFragment"
-        android:label="fragment_main_menu"
         tools:layout="@layout/fragment_main_menu">
         <action
             android:id="@+id/action_mainMenuFragment_to_progressFragment"
@@ -59,6 +58,12 @@
         <action
             android:id="@+id/action_workOutFragment_to_addWorkOutFragment"
             app:destination="@id/addWorkOutFragment" />
+        <action
+            android:id="@+id/action_workOutFragment_to_communityWorkoutsFragment"
+            app:destination="@id/communityWorkoutsFragment" />
+        <action
+            android:id="@+id/action_workOutFragment_to_qrScannerFragment"
+            app:destination="@id/qrScannerFragment" />
     </fragment>
     <fragment
         android:id="@+id/progressFragment"
@@ -122,4 +127,18 @@
         android:id="@+id/addWorkOutFragment"
         android:name="com.example.machapp.workout.AddWorkOutFragment"
         android:label="Añadir rutina" />
+    <fragment
+        android:id="@+id/communityWorkoutsFragment"
+        android:name="com.example.machapp.workout.CommunityWorkoutsFragment"
+        android:label="@string/community_routines_title"
+        tools:layout="@layout/fragment_community_workouts">
+        <action
+            android:id="@+id/action_communityWorkoutsFragment_to_workOutDetailsFragment"
+            app:destination="@id/workOutDetailsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/qrScannerFragment"
+        android:name="com.example.machapp.workout.QrScannerFragment"
+        android:label="@string/qr_scan_title"
+        tools:layout="@layout/fragment_qr_scanner" />
 </navigation>

@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
@@ -42,6 +43,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private lateinit var groupedAdapter: DayGroupedExerciseAdapter
     private lateinit var efabSelectRoutine: ExtendedFloatingActionButton
+    private lateinit var tvOwnerInfo: android.widget.TextView
 
     private var overflowAnchor: View? = null
 
@@ -71,14 +73,13 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
         val rv = view.findViewById<RecyclerView>(R.id.rvExercises)
         efabSelectRoutine = view.findViewById(R.id.efabSelectRoutine)
+        tvOwnerInfo = view.findViewById(R.id.tvOwnerInfo)
 
         groupedAdapter = DayGroupedExerciseAdapter()
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = groupedAdapter
 
         viewModel.grouped.observe(viewLifecycleOwner) {
-            // Aseguramos que al presentar grupos, las filas internas estén ordenadas
-            // con lo más nuevo a la izquierda. El adaptador gestiona la presentación.
             groupedAdapter.submit(it)
             groupedAdapter.ensureNewestToLeft()
         }
@@ -86,6 +87,11 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         // Orden de días por código
         val orderedDayCodes = resources.getStringArray(R.array.day_codes)
         viewModel.loadForWorkout(workOut.id, orderedDayCodes)
+
+        // Cargar y mostrar información del propietario si no es tuya
+        if (!isOwner && workOut.userId.isNotEmpty()) {
+            loadOwnerInfo(workOut.userId)
+        }
 
         lifecycleScope.launch {
             if (currentUserId != null) {
@@ -106,7 +112,18 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             selectRoutine()
         }
 
+        view.findViewById<FloatingActionButton>(R.id.fabShareQr).setOnClickListener {
+            showQrDialog()
+        }
+
         attachMenu()
+    }
+
+    private fun showQrDialog() {
+        QrDisplayDialogFragment.newInstance(
+            workoutId = workOut.id,
+            workoutName = workOut.workOutName
+        ).show(parentFragmentManager, "qr_dialog")
     }
 
     private fun attachMenu() {
@@ -155,17 +172,34 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
     private fun showActionsPopup(anchor: View) {
         val popup = PopupMenu(requireContext(), anchor, Gravity.END)
-        popup.menu.clear()
+        popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+        val menu = popup.menu
+
+        val itemPublish = menu.findItem(R.id.action_publish_routine)
+        val itemSave = menu.findItem(R.id.action_save_routine)
+        val itemEdit = menu.findItem(R.id.action_edit_routine)
+        val itemDelete = menu.findItem(R.id.action_delete_routine)
+
         if (isOwner) {
-            popup.menuInflater.inflate(R.menu.menu_workout_actions, popup.menu)
+            // Acciones para el dueño
+            itemSave.isVisible = false
+            itemEdit.isVisible = true
+            itemDelete.isVisible = true
+            itemPublish.isVisible = true
+
+            val publishTitle = if (workOut.isPublic) getString(R.string.menu_action_unpublish_routine) else getString(R.string.menu_action_publish_routine)
+            itemPublish.title = publishTitle
         } else {
-            // Inflate a small menu with the "save" action
-            popup.menu.add(0, R.id.action_save_routine, 0, getString(R.string.menu_action_save_routine))
-            // Set icon/title appropriately using existing strings resources if needed
+            // Acciones para visitante
+            itemSave.isVisible = true
+            itemEdit.isVisible = false
+            itemDelete.isVisible = false
+            itemPublish.isVisible = false
         }
 
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_publish_routine -> { togglePublishStatus(); true }
                 R.id.action_edit_routine -> { onEdit(); true }
                 R.id.action_delete_routine -> { confirmDelete(); true }
                 R.id.action_save_routine -> { saveRoutineCopy(); true }
@@ -173,6 +207,20 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             }
         }
         popup.show()
+    }
+
+    private fun togglePublishStatus() {
+        val newStatus = !workOut.isPublic
+        db.collection("workOuts").document(workOut.id)
+            .update("isPublic", newStatus)
+            .addOnSuccessListener {
+                workOut = workOut.copy(isPublic = newStatus)
+                val msgId = if (newStatus) R.string.workout_msg_published else R.string.workout_msg_unpublished
+                Toast.makeText(requireContext(), getString(msgId), Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(requireContext(), "Error updating status", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun onEdit() {
@@ -199,8 +247,8 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             return
         }
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                try {
+            try {
+                withContext(Dispatchers.IO) {
                     // 1. Borrar ejercicios asociados
                     val exercisesSnap = db.collection("exercises")
                         .whereEqualTo("workoutId", workOut.id)
@@ -216,13 +264,15 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
 
                     // Ejecutar batch
                     batch.commit().await()
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
+                // Esto se ejecuta DESPUÉS de que la eliminación termine exitosamente
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(requireContext(), getString(R.string.workout_msg_error_delete), Toast.LENGTH_SHORT).show()
             }
         }
-        Toast.makeText(requireContext(), getString(R.string.workout_msg_deleted), Toast.LENGTH_SHORT).show()
-        findNavController().popBackStack()
     }
 
     private fun saveRoutineCopy() {
@@ -285,7 +335,6 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 try {
-                    // Actualizar campo activeWorkOutId en Firestore
                     db.collection("users").document(userId)
                         .update("activeWorkOutId", workOut.id)
                         .await()
@@ -319,6 +368,27 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             efabSelectRoutine.backgroundTintList =
                 ColorStateList.valueOf("#F44336".toColorInt()) // Rojo
             efabSelectRoutine.setTextColor(Color.WHITE)
+        }
+    }
+
+    private fun loadOwnerInfo(userId: String) {
+        lifecycleScope.launch {
+            val user = withContext(Dispatchers.IO) {
+                try {
+                    val doc = db.collection("users").document(userId).get().await()
+                    doc.toObject(User::class.java)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    null
+                }
+            }
+
+            user?.let {
+                tvOwnerInfo.text = getString(R.string.workout_owner_label, "@${it.username}")
+                tvOwnerInfo.visibility = View.VISIBLE
+            } ?: run {
+                tvOwnerInfo.visibility = View.GONE
+            }
         }
     }
 }

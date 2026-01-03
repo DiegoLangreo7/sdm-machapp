@@ -19,7 +19,7 @@ class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
 
     private val profileViewModel: ProfileViewModel by activityViewModels {
         val app = (requireActivity().application as MachApp)
-        ProfileViewModelFactory(app.sessionManager)
+        ProfileViewModelFactory(app.sessionManager, app.applicationContext)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

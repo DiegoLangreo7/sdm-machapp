@@ -11,11 +11,14 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.MachApp
 import com.example.machapp.R
+import com.example.machapp.util.toHardnessCode
+import com.example.machapp.util.toHardnessLabel
+import com.example.machapp.util.toTypeCode
+import com.example.machapp.util.toTypeLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
-import com.example.machapp.i18n.I18nMaps
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
@@ -31,6 +34,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private lateinit var spLevel: Spinner
     private lateinit var spType: Spinner
     private lateinit var rvExercises: RecyclerView
+    private lateinit var tvExercisesError: TextView
     private lateinit var btnAddExercise: Button
     private lateinit var btnSave: Button
 
@@ -53,6 +57,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         spLevel = view.findViewById(R.id.spLevel)
         spType = view.findViewById(R.id.spType)
         rvExercises = view.findViewById(R.id.rvExercises)
+        tvExercisesError = view.findViewById(R.id.tvExercisesError)
         btnAddExercise = view.findViewById(R.id.btnAddExercise)
         btnSave = view.findViewById(R.id.btnSave)
 
@@ -68,10 +73,18 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             resources.getStringArray(R.array.workout_type_labels)
         )
 
-        adapter = TempExerciseAdapter(tempExercises) { pos ->
-            tempExercises.removeAt(pos)
-            adapter.notifyItemRemoved(pos)
-        }
+        adapter = TempExerciseAdapter(tempExercises,
+            onRemove = { pos ->
+                tempExercises.removeAt(pos)
+                adapter.notifyItemRemoved(pos)
+            },
+            onEdit = { pos ->
+                // Abrir el diálogo en modo edición
+                val exerciseToEdit = tempExercises[pos]
+                AddExerciseDialogFragment.newInstance(exerciseToEdit, pos)
+                    .show(childFragmentManager, "edit_exercise_dialog")
+            }
+        )
         rvExercises.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
         rvExercises.adapter = adapter
 
@@ -81,22 +94,34 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
         }
 
         btnAddExercise.setOnClickListener {
-            AddExerciseDialogFragment().show(childFragmentManager, "add_exercise_dialog")
+            AddExerciseDialogFragment.newInstance().show(childFragmentManager, "add_exercise_dialog")
         }
 
         // Recoge datos estructurados del diálogo
         childFragmentManager.setFragmentResultListener(AddExerciseDialogFragment.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
-            tempExercises.add(
-                TempExerciseItem(
-                    name = bundle.getString("name").orEmpty(),
-                    sets = bundle.getInt("sets"),
-                    repsPerSet = bundle.getInt("repsPerSet"),
-                    restSeconds = bundle.getInt("restSeconds"),
-                    photoUri = bundle.getString("photoUri"),
-                    dayCode = bundle.getString("dayCode").orEmpty()
-                )
+            val position = bundle.getInt("position", -1)
+            val dayCodes = bundle.getStringArrayList("dayCodes") ?: emptyList()
+
+            val exerciseItem = TempExerciseItem(
+                name = bundle.getString("name").orEmpty(),
+                exerciseType = bundle.getString("exerciseType") ?: "REPS",
+                sets = bundle.getInt("sets"),
+                repsPerSet = bundle.getInt("repsPerSet"),
+                restSeconds = bundle.getInt("restSeconds"),
+                durationMinutes = bundle.getInt("durationMinutes"),
+                photoUri = bundle.getString("photoUri"),
+                dayCodes = dayCodes
             )
-            adapter.notifyItemInserted(tempExercises.lastIndex)
+
+            if (position >= 0) {
+                // Modo edición: actualizar ejercicio existente
+                tempExercises[position] = exerciseItem
+                adapter.notifyItemChanged(position)
+            } else {
+                // Modo creación: agregar nuevo ejercicio
+                tempExercises.add(exerciseItem)
+                adapter.notifyItemInserted(tempExercises.lastIndex)
+            }
         }
 
         detectEditMode()
@@ -168,19 +193,27 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
             etImageUrl.setText(w.imagenUrl)
             if (w.imagenUrl.isNotEmpty()) ivRoutinePreview.load(w.imagenUrl) else ivRoutinePreview.setImageDrawable(null)
             // Seleccionamos por LABEL usando los códigos
-            spLevel.setSelectionByText(I18nMaps.hardnessLabel(requireContext(), w.hardnessLevelCode))
-            spType.setSelectionByText(I18nMaps.typeLabel(requireContext(), w.workoutTypeCode))
+            spLevel.setSelectionByText(w.hardnessLevelCode.toHardnessLabel(requireContext()))
+            spType.setSelectionByText(w.workoutTypeCode.toTypeLabel(requireContext()))
 
             tempExercises.clear()
-            ex.forEach { e ->
+            // Agrupar ejercicios por nombre y características (mismo ejercicio, diferentes días)
+            val groupedExercises = ex.groupBy {
+                "${it.title}|${it.exerciseType}|${it.sets}|${it.repsPerSet}|${it.restSeconds}|${it.durationMinutes}|${it.imagenUrl}"
+            }
+
+            groupedExercises.forEach { (_, exercises) ->
+                val firstExercise = exercises.first()
                 tempExercises.add(
                     TempExerciseItem(
-                        name = e.title,
-                        sets = e.sets,
-                        repsPerSet = e.repsPerSet,
-                        restSeconds = e.restSeconds,
-                        photoUri = e.imagenUrl,
-                        dayCode = e.dayCode
+                        name = firstExercise.title,
+                        exerciseType = firstExercise.exerciseType,
+                        sets = firstExercise.sets,
+                        repsPerSet = firstExercise.repsPerSet,
+                        restSeconds = firstExercise.restSeconds,
+                        durationMinutes = firstExercise.durationMinutes,
+                        photoUri = firstExercise.imagenUrl,
+                        dayCodes = exercises.map { it.dayCode }.filter { it.isNotEmpty() }
                     )
                 )
             }
@@ -192,15 +225,31 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
     private fun validateForm(): Boolean {
         val name = etName.text.toString().trim()
         val minutes = etTime.text.toString().trim().toDoubleOrNull()
+
         tilName.error = if (name.isEmpty()) getString(R.string.add_workout_error_required) else null
         tilTime.error = if (minutes == null) getString(R.string.add_workout_error_numbers_only) else null
-        return name.isNotEmpty() && minutes != null
+
+        var isValid = name.isNotEmpty() && minutes != null
+
+        // Validar que haya al menos un ejercicio - mostrar error en el TextView específico
+        if (tempExercises.isEmpty()) {
+            tvExercisesError.text = getString(R.string.add_workout_error_no_exercises)
+            tvExercisesError.visibility = View.VISIBLE
+            isValid = false
+        } else {
+            tvExercisesError.visibility = View.GONE
+        }
+
+        return isValid
     }
 
     private fun save() { if (editingWorkOutId == null) saveNew() else updateExisting(editingWorkOutId!!) }
 
-    private fun selectedHardnessCode(): String = I18nMaps.hardnessCodeFromLabel(requireContext(), spLevel.selectedItem?.toString().orEmpty())
-    private fun selectedTypeCode(): String = I18nMaps.typeCodeFromLabel(requireContext(), spType.selectedItem?.toString().orEmpty())
+    private fun selectedHardnessCode(): String =
+        spLevel.selectedItem?.toString().orEmpty().toHardnessCode(requireContext())
+
+    private fun selectedTypeCode(): String =
+        spType.selectedItem?.toString().orEmpty().toTypeCode(requireContext())
 
     private fun saveNew() {
         val app = requireActivity().application as MachApp
@@ -238,7 +287,7 @@ class AddWorkOutFragment : Fragment(R.layout.fragment_add_workout) {
                     val current = currentDoc.toObject(WorkOut::class.java)
                     if (current?.userId != me) return@withContext
 
-                    // Borrar ejercicios antiguos antes de re-insertar
+                    // Borrar ejercicios antiguos antes de reinsertar
                     val oldEx = db.collection("exercises").whereEqualTo("workoutId", id).get().await()
                     val batch = db.batch()
                     for (doc in oldEx.documents) {

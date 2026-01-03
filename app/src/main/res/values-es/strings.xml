@@ -53,6 +53,18 @@
     <string name="change_email_password_hint">Contraseña actual</string>
     <string name="change_email_button_save">Guardar nuevo correo</string>
 
+    <!-- change email messages -->
+    <string name="change_email_processing">Procesando...</string>
+    <string name="change_email_fill_all_fields">Rellena todos los campos</string>
+    <string name="change_email_invalid_format">El formato del email no es válido.</string>
+    <string name="change_email_wrong_password">La contraseña es incorrecta</string>
+    <string name="change_email_already_taken">Ese email ya está en uso</string>
+    <string name="change_email_recent_login_required">Por seguridad, vuelve a iniciar sesión.</string>
+    <string name="change_email_error_unknown">Error al actualizar</string>
+    <string name="change_email_verification_title">Verificación requerida</string>
+    <string name="change_email_verification_message">Para completar el cambio, hemos enviado un enlace de confirmación a tu nuevo correo. Por favor, revísalo.</string>
+    <string name="change_email_verification_ok">Entendido</string>
+
     <!-- change password -->
     <string name="change_password_title">Cambiar contraseña</string>
     <string name="change_password_current_label">Contraseña actual</string>
@@ -62,6 +74,35 @@
     <string name="change_password_confirm_label">Confirmar nueva contraseña</string>
     <string name="change_password_confirm_hint">Repetir contraseña nueva</string>
     <string name="change_password_button_save">Guardar nueva contraseña</string>
+
+    <!-- change password messages -->
+    <string name="change_password_processing">Procesando...</string>
+    <string name="change_password_fill_all_fields">Rellena todos los campos</string>
+    <string name="change_password_mismatch">Las nuevas contraseñas no coinciden</string>
+    <string name="change_password_success">Contraseña actualizada</string>
+    <string name="change_password_same_password">La nueva contraseña no puede ser igual a la anterior</string>
+
+    <!-- edit profile messages -->
+    <string name="edit_profile_processing">Procesando...</string>
+    <string name="edit_profile_fill_all_fields">Los campos no pueden estar vacíos</string>
+    <string name="edit_profile_success">Perfil actualizado</string>
+    <string name="edit_profile_error">Error al actualizar</string>
+    <string name="edit_profile_session_error">Error: Sesión no válida</string>
+    <string name="edit_profile_image_error">Error al guardar la imagen</string>
+
+    <!-- login messages -->
+    <string name="login_processing">Procesando...</string>
+    <string name="login_fill_all_fields">Por favor rellena todos los campos</string>
+    <string name="login_success">Inicio de sesión exitoso</string>
+    <string name="login_invalid_credentials">Email o contraseña incorrectos</string>
+    <string name="login_error_unknown">Error desconocido</string>
+
+    <!-- signup messages -->
+    <string name="signup_processing">Procesando...</string>
+    <string name="signup_fill_all_fields">Por favor rellena todos los campos</string>
+    <string name="signup_success">Usuario registrado</string>
+    <string name="signup_email_exists">El email ya está en uso</string>
+    <string name="signup_error_unknown">Error de registro</string>
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Nombre de la rutina</string>
@@ -83,38 +124,52 @@
     <string name="add_workout_error_no_permission">No tienes permisos para editar</string>
     <string name="add_workout_error_required">Obligatorio</string>
     <string name="add_workout_error_numbers_only">Solo números</string>
+    <string name="add_workout_error_no_exercises">Debes añadir al menos un ejercicio para crear una rutina</string>
     <string name="add_workout_toast_saved">Rutina guardada</string>
     <string name="add_workout_toast_changes_saved">Cambios guardados</string>
     <string name="exercise_keyword_rest">descanso</string>
 
-    <!-- item add workout -->
+    <!-- item add rutina -->
     <string name="workout_create_custom">Crear rutina personalizada</string>
 
     <!-- progress -->
-    <string name="progress_title_weight">Peso</string>
-    <string name="progress_preview_weight_change">Últimos 30 días -0.0%</string>
-    <string name="progress_title_measurements">Medidas</string>
-    <string name="progress_hint_current_weight">Peso actual</string>
-    <string name="progress_hint_height">Altura</string>
-    <string name="progress_title_status">Estado</string>
-    <string name="progress_label_bmi">IMC</string>
-
-    <string name="progress_preview_bmi_label">Normal</string>
-    <string name="progress_weight_format_kg">%1$s kg</string>
-    <string name="progress_weight_empty">- kg</string>
-    <string name="progress_weight_change_label">Últimos 30 días</string>
-    <string name="progress_weight_change_with_value">Últimos 30 días: %1$s</string>
-    <string name="progress_bmi_empty">-</string>
+    <!-- PANTALLA DE PROGRESO -->
+    <string name="progress_weight_title">Peso Actual</string>
+    <string name="progress_total_label">Progreso Total</string>
+    <string name="progress_healthy_range_label">Rango Saludable</string>
+    <string name="progress_log_weight_button">Registrar Peso</string>
+    <string name="progress_bmi_title">Índice de Masa Corporal</string>
+    <string name="progress_bmi_description_normal">Tienes un peso normal. ¡Sigue así!</string>
+    <string name="progress_height_title">Altura</string>
+    <string name="progress_height_hint">Altura en cm</string>
     <string name="progress_chart_label_weight">Peso</string>
 
-    <string name="progress_bmi_label_add_data">Añade peso y altura</string>
-    <string name="progress_bmi_label_underweight">Bajo peso</string>
-    <string name="progress_bmi_label_normal">Normal</string>
-    <string name="progress_bmi_label_overweight">Sobrepeso</string>
-    <string name="progress_bmi_label_obese">Obesidad</string>
+    <!-- MENSAJES Y DIÁLOGOS -->
+    <string name="error_invalid_height">Altura inválida</string>
+    <string name="error_invalid_weight">Peso inválido</string>
+    <string name="dialog_weight_hint">Peso en kg</string>
+    <string name="msg_save_success">Guardado correctamente</string>
+    <!-- %1$s se sustituye dinámicamente por el estado (ej. Sobrepeso) -->
+    <string name="bmi_description_generic">Tu IMC indica %1$s. Consulta con un especialista.</string>
+
+    <string name="dialog_weight_confirmation_title">⚠️ Cambio de Peso Inusual</string>
+    <string name="dialog_weight_confirmation_message">Has introducido un peso de %1$s kg, pero tu peso anterior era %2$s kg. Esto representa un cambio de %3$s%%.\n\n¿Estás seguro de que el peso introducido es correcto?</string>
+    <string name="dialog_weight_confirm_yes">Sí, es correcto</string>
+    <string name="dialog_weight_confirm_no">No, corregir</string>
+
+    <!-- ESTADOS IMC -->
+    <string name="bmi_status_underweight">Bajo Peso</string>
+    <string name="bmi_status_normal">Peso Normal</string>
+    <string name="bmi_status_overweight">Sobrepeso</string>
+    <string name="bmi_status_obesity">Obesidad</string>
+
+    <!-- calendar -->
+    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
+    <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>
+    <string name="calendar_header_inactive">Sin rutina activa (toca para elegir una)</string>
 
     <!-- headers -->
-    <string name="activity_title_workouts">Entrenamientos</string>
+    <string name="activity_title_workouts">Rutinas</string>
     <string name="activity_title_profile">Mi perfil</string>
     <string name="activity_title_progress">Mi Progreso</string>
     <string name="activity_title_calendar">Calendario</string>
@@ -125,11 +180,6 @@
     <string name="menu_action_delete_routine">Eliminar rutina</string>
     <string name="menu_action_activate_routine">Activar rutina</string>
     <string name="menu_action_save_routine">Guardar rutina</string>
-
-    <!-- calendar -->
-    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
-    <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>
-    <string name="calendar_header_inactive">Sin rutina activa (toca para elegir una)</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Rutinas</string>
@@ -149,11 +199,30 @@
     <string name="add_exercise_hint_sets">Series</string>
     <string name="add_exercise_hint_reps">Reps</string>
     <string name="add_exercise_hint_day">Día de la semana</string>
+    <string name="add_exercise_hint_days">Días de la semana</string>
+    <string name="add_exercise_error_days">Selecciona al menos un día</string>
     <string name="add_exercise_error_sets">Introduce un número de series válido</string>
     <string name="add_exercise_error_reps">Introduce un número de repeticiones válido</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_save">Guardar</string>
     <string name="add_exercise_hint_rest">Descanso</string>
+    <string name="add_exercise_hint_type">Tipo de ejercicio</string>
+    <string name="add_exercise_hint_duration">Duración</string>
+    <string name="add_exercise_error_duration">Introduce duración válida</string>
+    <string name="exercise_type_reps">Series y repeticiones</string>
+    <string name="exercise_type_time">Actividades</string>
+    <string name="add_exercise_button_save">Guardar</string>
+    <string name="add_exercise_button_edit">Editar</string>
+    <string name="add_exercise_title_add">Añadir ejercicio</string>
+    <string name="add_exercise_title_edit">Editar ejercicio</string>
+
+    <string name="day_short_mon">L</string>
+    <string name="day_short_tue">M</string>
+    <string name="day_short_wed">X</string>
+    <string name="day_short_thu">J</string>
+    <string name="day_short_fri">V</string>
+    <string name="day_short_sat">S</string>
+    <string name="day_short_sun">D</string>
 
     <string name="format_minutes">%1$d min</string>
     <string name="format_seconds">%1$d s</string>
@@ -169,17 +238,50 @@
 
     <string name="workout_msg_no_permission">No tienes permisos</string>
     <string name="workout_msg_deleted">Rutina eliminada</string>
+    <string name="workout_msg_error_delete">Error al eliminar la rutina</string>
     <string name="workout_msg_login_required">Debes iniciar sesión para activar una rutina.</string>
     <string name="workout_msg_activated">Rutina activada</string>
     <string name="workout_msg_activation_error">No se pudo activar la rutina</string>
 
-    <string name="workout_section_my_workouts">Mis rutinas</string>
+    <string name="workout_owner_label">Creado por: %1$s</string>
+
+    <string name="workout_see_all_community">Ver todo</string>
+    <string name="workout_filter_by">Filtrar por</string>
+    <string name="workout_filter_type">Tipo</string>
+    <string name="workout_filter_difficulty">Dificultad</string>
+    <string name="workout_filter_all">Todas</string>
+    <string name="workout_community_title">Rutinas de la comunidad</string>
     <string name="workout_section_community">Rutinas de la comunidad</string>
 
+    <string name="workout_section_my_workouts">Mis rutinas</string>
+
+    <string name="section_icon_desc">Icono de sección</string>
+
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
+    <string name="routine_select_action">Seleccionar rutina</string>
+    <string name="community_routines_title">Rutinas de la comunidad</string>
+    <string name="community_routines_subtitle">Descubre y descarga rutinas de otros usuarios</string>
 
-    <string name="exercise_image">Imagen del ejercicio</string>
-    <string name="mark_as_done">Marcar como realizado</string>
 
+    <!-- workout actions -->
+    <string name="menu_action_publish_routine">Publicar rutina</string>
+    <string name="menu_action_unpublish_routine">Despublicar rutina</string>
+    <string name="workout_msg_published">Rutina publicada</string>
+    <string name="workout_msg_unpublished">Rutina despublicada</string>
 
+    <!-- QR Sharing -->
+    <string name="qr_share_title">Compartir rutina</string>
+    <string name="qr_share_subtitle">Escanea este código para copiar la rutina</string>
+    <string name="qr_scan_title">Escanear rutina</string>
+    <string name="qr_scan_instruction">Apunta la cámara al código QR</string>
+    <string name="qr_scan_button">Escanear QR</string>
+    <string name="qr_share_button">Compartir QR</string>
+    <string name="qr_copying_routine">Copiando rutina…</string>
+    <string name="qr_copy_success">¡Rutina añadida a tu colección!</string>
+    <string name="qr_copy_error">Error al copiar la rutina</string>
+    <string name="qr_routine_not_found">No se encontró la rutina</string>
+    <string name="qr_invalid_code">Código QR no válido</string>
+    <string name="qr_camera_permission_required">Se necesita permiso de cámara para escanear</string>
+    <string name="qr_already_owned">Esta rutina ya es tuya</string>
+    <string name="qr_close">Cerrar</string>
 </resources>

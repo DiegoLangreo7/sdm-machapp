@@ -8,7 +8,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
+import com.example.machapp.util.toHardnessLabel
+import com.example.machapp.util.toTypeLabel
 
 class WorkOutAdapter(
     private val onClickEntrenamiento: (WorkOut) -> Unit
@@ -32,20 +33,31 @@ class WorkOutAdapter(
                 val pos = bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) onClickEntrenamiento(lista[pos])
             }
+
+            // Ajustar el ancho dinámicamente para mostrar aproximadamente el 85% de la pantalla
+            // dejando visible un 15% de la siguiente tarjeta
+            v.post {
+                val displayMetrics = v.context.resources.displayMetrics
+                val screenWidth = displayMetrics.widthPixels
+                // Calculamos el ancho como 85% del ancho de pantalla
+                val cardWidth = (screenWidth * 0.85).toInt()
+                val layoutParams = v.layoutParams
+                layoutParams.width = cardWidth
+                v.layoutParams = layoutParams
+            }
         }
 
         fun bind(w: WorkOut) {
             tvNombre.text = w.workOutName
-            val mins = itemView.context.getString(R.string.format_minutes, w.timeInMinutes.toInt())
-            val hardness = I18nMaps.hardnessLabel(itemView.context, w.hardnessLevelCode)
-            val type = I18nMaps.typeLabel(itemView.context, w.workoutTypeCode)
+            val hardness = w.hardnessLevelCode.toHardnessLabel(itemView.context)
+            val type = w.workoutTypeCode.toTypeLabel(itemView.context)
             tvDetalle.text = itemView.context.getString(
                 R.string.format_workout_details,
-                mins,
+                type,
                 hardness,
-                type
+                "${w.timeInMinutes.toInt()} min"
             )
-            imgPortada.load(w.imagenUrl){
+            imgPortada.load(w.imagenUrl) {
                 crossfade(true)
             }
         }

@@ -12,16 +12,19 @@ import com.example.machapp.R
 
 data class TempExerciseItem(
     val name: String,
-    val sets: Int,
-    val repsPerSet: Int,
-    val restSeconds: Int,
+    val exerciseType: String = "REPS", // "REPS" o "TIME"
+    val sets: Int = 0,
+    val repsPerSet: Int = 0,
+    val restSeconds: Int = 0,
+    val durationMinutes: Int = 0, // Solo para tipo TIME
     val photoUri: String?,
-    val dayCode: String
+    val dayCodes: List<String> = emptyList() // Cambiado de dayCode a dayCodes para soportar múltiples días
 )
 
 class TempExerciseAdapter(
     private val items: MutableList<TempExerciseItem>,
-    private val onRemove: (Int) -> Unit
+    private val onRemove: (Int) -> Unit,
+    private val onEdit: (Int) -> Unit
 ) : RecyclerView.Adapter<TempExerciseAdapter.VH>() {
 
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -34,9 +37,14 @@ class TempExerciseAdapter(
         fun bind(item: TempExerciseItem) {
             tvName.text = item.name
 
-            tvReps.text = "${item.sets}x${item.repsPerSet}"
-
-            tvRest.text = "${item.restSeconds}s"
+            // Mostrar información según el tipo de ejercicio
+            if (item.exerciseType == "TIME") {
+                tvReps.text = "${item.durationMinutes} min"
+                tvRest.text = "" // No mostramos descanso para ejercicios de tiempo
+            } else {
+                tvReps.text = "${item.sets}x${item.repsPerSet}"
+                tvRest.text = "${item.restSeconds}s"
+            }
 
             if (!item.photoUri.isNullOrEmpty()) {
                 iv.load(item.photoUri) {
@@ -45,6 +53,14 @@ class TempExerciseAdapter(
             } else {
                 // Si no hay URL, ponemos un icono por defecto
                 iv.load(android.R.drawable.ic_menu_gallery)
+            }
+
+            // Click en el item para editar
+            itemView.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    onEdit(pos)
+                }
             }
 
             btnRemove.setOnClickListener {
