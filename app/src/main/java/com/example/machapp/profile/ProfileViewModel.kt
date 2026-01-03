@@ -16,6 +16,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import com.example.machapp.services.StepCounterService
+import kotlinx.coroutines.delay
 
 enum class UpdateResult {
     SUCCESS,
@@ -28,7 +33,8 @@ enum class UpdateResult {
 }
 
 class ProfileViewModel(
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val appContext: Context
 ) : ViewModel() {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
@@ -75,11 +81,48 @@ class ProfileViewModel(
     }
 
     fun logout() {
-        auth.signOut()
-        sessionManager.clear()
-        userCache = null
-        _currentUser.postValue(null)
-        _profileImageUri.postValue(null)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                Log.d("ProfileViewModel", "═══════════════════════════════════")
+                Log.d("ProfileViewModel", "🚪 Iniciando logout...")
+
+                // PASO 1: Detener el servicio de pasos
+                Log.d("ProfileViewModel", "📍 Paso 1: Deteniendo servicio de pasos")
+                stopStepCounterService()
+
+                // PASO 2: Esperar un poco para que el servicio se detenga
+                delay(500)
+
+                // PASO 3: Limpiar sesión (esto hará que validateSession detecte null)
+                Log.d("ProfileViewModel", "📍 Paso 2: Limpiando sesión")
+                sessionManager.clear()
+
+                // PASO 4: Cerrar sesión de Firebase Auth
+                Log.d("ProfileViewModel", "📍 Paso 3: Cerrando sesión de Firebase")
+                auth.signOut()
+
+                // PASO 5: Limpiar datos locales
+                userCache = null
+                _currentUser.postValue(null)
+                _profileImageUri.postValue(null)
+
+                Log.d("ProfileViewModel", "✅ Logout completado")
+                Log.d("ProfileViewModel", "═══════════════════════════════════")
+            } catch (e: Exception) {
+                Log.e("ProfileViewModel", "❌ Error durante logout", e)
+            }
+        }
+    }
+
+    private fun stopStepCounterService() {
+        try {
+            val intent = Intent(appContext, StepCounterService::class.java)
+            intent.action = StepCounterService.ACTION_STOP
+            appContext.stopService(intent)
+            Log.d("ProfileViewModel", "Servicio de pasos detenido")
+        } catch (e: Exception) {
+            Log.e("ProfileViewModel", "Error al detener servicio de pasos", e)
+        }
     }
 
     fun updateProfileImage(uri: String) {
@@ -194,12 +237,13 @@ class ProfileViewModel(
 }
 
 class ProfileViewModelFactory(
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val appContext: Context
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-            return ProfileViewModel(sessionManager) as T
+            return ProfileViewModel(sessionManager, appContext) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

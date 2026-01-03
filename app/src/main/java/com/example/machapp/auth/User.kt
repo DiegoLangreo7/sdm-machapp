@@ -7,5 +7,7 @@ data class User(
     val username: String = "",
     val email: String = "",
     val heightCm: Double? = null,
-    val activeWorkOutId : String? = null
+    val activeWorkOutId : String? = null,
+    val stepsToday: Int = 0,
+    val lastStepDate: String = ""
 )

@@ -134,27 +134,34 @@
     <string name="workout_create_custom">Create custom workout</string>
 
     <!-- progress -->
-    <string name="progress_title_weight">Weight</string>
-    <string name="progress_preview_weight_change">Last 30 days -0.0%</string>
-    <string name="progress_title_measurements">Measurements</string>
-    <string name="progress_hint_current_weight">Current weight</string>
-    <string name="progress_hint_height">Height</string>
-    <string name="progress_title_status">Status</string>
-    <string name="progress_label_bmi">BMI</string>
-
-    <string name="progress_preview_bmi_label">Normal</string>
-    <string name="progress_weight_format_kg">%1$s kg</string>
-    <string name="progress_weight_empty">- kg</string>
-    <string name="progress_weight_change_label">Last 30 days</string>
-    <string name="progress_weight_change_with_value">Last 30 days: %1$s</string>
-    <string name="progress_bmi_empty">-</string>
+    <!-- PROGRESS SCREEN -->
+    <string name="progress_weight_title">Current Weight</string>
+    <string name="progress_total_label">Total Progress</string>
+    <string name="progress_healthy_range_label">Healthy Range</string>
+    <string name="progress_log_weight_button">Log Weight</string>
+    <string name="progress_bmi_title">Body Mass Index</string>
+    <string name="progress_bmi_description_normal">You have a normal weight. Keep it up!</string>
+    <string name="progress_height_title">Height</string>
+    <string name="progress_height_hint">Height in cm</string>
     <string name="progress_chart_label_weight">Weight</string>
 
-    <string name="progress_bmi_label_add_data">Add weight and height</string>
-    <string name="progress_bmi_label_underweight">Underweight</string>
-    <string name="progress_bmi_label_normal">Normal</string>
-    <string name="progress_bmi_label_overweight">Overweight</string>
-    <string name="progress_bmi_label_obese">Obese</string>
+    <!-- MESSAGES & DIALOGS -->
+    <string name="error_invalid_height">Invalid height</string>
+    <string name="error_invalid_weight">Invalid weight</string>
+    <string name="dialog_weight_hint">Weight in kg</string>
+    <string name="msg_save_success">Saved successfully</string>
+    <string name="bmi_description_generic">Your BMI indicates %1$s. Consult a specialist.</string>
+
+    <string name="dialog_weight_confirmation_title">⚠️ Unusual Weight Change</string>
+    <string name="dialog_weight_confirmation_message">You entered a weight of %1$s kg, but your previous weight was %2$s kg. This represents a change of %3$s%%.\n\nAre you sure the weight you entered is correct?</string>
+    <string name="dialog_weight_confirm_yes">Yes, that is correct</string>
+    <string name="dialog_weight_confirm_no">No, correct</string>
+
+    <!-- BMI STATUS -->
+    <string name="bmi_status_underweight">Underweight</string>
+    <string name="bmi_status_normal">Normal Weight</string>
+    <string name="bmi_status_overweight">Overweight</string>
+    <string name="bmi_status_obesity">Obesity</string>
 
     <!-- calendar -->
     <string name="calendar_login_prompt">Log in to see your routine on the calendar.</string>
