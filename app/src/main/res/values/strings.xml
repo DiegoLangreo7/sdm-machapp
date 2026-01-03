@@ -53,6 +53,18 @@
     <string name="change_email_password_hint">Current password</string>
     <string name="change_email_button_save">Save new email</string>
 
+    <!-- change email messages -->
+    <string name="change_email_processing">Processing...</string>
+    <string name="change_email_fill_all_fields">Fill in all fields</string>
+    <string name="change_email_invalid_format">The email format is not valid.</string>
+    <string name="change_email_wrong_password">The password is incorrect</string>
+    <string name="change_email_already_taken">That email is already in use</string>
+    <string name="change_email_recent_login_required">For security, please log in again.</string>
+    <string name="change_email_error_unknown">Error updating</string>
+    <string name="change_email_verification_title">Verification required</string>
+    <string name="change_email_verification_message">To complete the change, we have sent a confirmation link to your new email. Please check it.</string>
+    <string name="change_email_verification_ok">Got it</string>
+
     <!-- change password -->
     <string name="change_password_title">Change password</string>
     <string name="change_password_current_label">Current password</string>
@@ -62,6 +74,36 @@
     <string name="change_password_confirm_label">Confirm new password</string>
     <string name="change_password_confirm_hint">Repeat new password</string>
     <string name="change_password_button_save">Save new password</string>
+
+    <!-- change password messages -->
+    <string name="change_password_processing">Processing...</string>
+    <string name="change_password_fill_all_fields">Fill in all fields</string>
+    <string name="change_password_mismatch">The new passwords do not match</string>
+    <string name="change_password_success">Password updated</string>
+    <string name="change_password_same_password">The new password cannot be the same as the previous one</string>
+
+    <!-- edit profile messages -->
+    <string name="edit_profile_processing">Processing...</string>
+    <string name="edit_profile_fill_all_fields">Fields cannot be empty</string>
+    <string name="edit_profile_success">Profile updated</string>
+    <string name="edit_profile_error">Error updating</string>
+    <string name="edit_profile_session_error">Error: Invalid session</string>
+    <string name="edit_profile_image_error">Error saving image</string>
+
+    <!-- login messages -->
+    <string name="login_processing">Processing...</string>
+    <string name="login_fill_all_fields">Please fill in all fields</string>
+    <string name="login_success">Login successful</string>
+    <string name="login_invalid_credentials">Email or password incorrect</string>
+    <string name="login_error_unknown">Unknown error</string>
+
+    <!-- signup messages -->
+    <string name="signup_processing">Processing...</string>
+    <string name="signup_fill_all_fields">Please fill in all fields</string>
+    <string name="signup_success">User registered</string>
+    <string name="signup_email_exists">The email is already in use</string>
+    <string name="signup_error_unknown">Registration error</string>
+
 
     <!-- form add/edit workout -->
     <string name="routine_form_hint_name">Workout name</string>
@@ -138,6 +180,8 @@
     <string name="menu_action_delete_routine">Delete workout</string>
     <string name="menu_action_activate_routine">Activate workout</string>
     <string name="menu_action_save_routine">Save workout</string>
+    <string name="menu_action_publish_routine">Publish routine</string>
+    <string name="menu_action_unpublish_routine">Unpublish routine</string>
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Workouts</string>
@@ -196,9 +240,12 @@
 
     <string name="workout_msg_no_permission">You do not have permission</string>
     <string name="workout_msg_deleted">Workout deleted</string>
+    <string name="workout_msg_error_delete">Error deleting workout</string>
     <string name="workout_msg_login_required">You must log in to activate a workout.</string>
     <string name="workout_msg_activated">Workout activated</string>
     <string name="workout_msg_activation_error">Could not activate workout</string>
+    <string name="workout_msg_published">Routine published</string>
+    <string name="workout_msg_unpublished">Routine unpublished</string>
 
     <string name="workout_owner_label">Created by: %1$s</string>
 
@@ -212,6 +259,7 @@
 
     <string name="workout_section_my_workouts">My Workouts</string>
 
+    <string name="section_icon_desc">Section icon</string>
 
     <string name="exercise_meta_format">%1$dx%2$d • %3$s %4$ds</string>
     <string name="routine_select_action">Select workout</string>

@@ -40,37 +40,26 @@ class SignUpFragment : Fragment() {
         viewModel.authResult.observe(viewLifecycleOwner) { result ->
             when (result) {
                 AuthResult.SUCCESS -> {
-                    Toast.makeText(context, "Usuario registrado", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.signup_success, Toast.LENGTH_SHORT).show()
                     findNavController().navigate(R.id.action_signUpFragment_to_mainMenuFragment)
                 }
                 AuthResult.FAIL_EMAIL_EXISTS -> {
-                    Toast.makeText(context, "El email ya está en uso.", Toast.LENGTH_SHORT).show()
+                    binding.emailInputLayout.error = getString(R.string.signup_email_exists)
                 }
                 else -> {
-                    Toast.makeText(context, "Error de registro.", Toast.LENGTH_SHORT).show()
+                    binding.emailInputLayout.error = getString(R.string.signup_error_unknown)
                 }
             }
         }
 
         binding.signUpButton.setOnClickListener {
+            clearErrors()
+
             val email = binding.emailEditText.text.toString().trim()
             val password = binding.passwordEditText.text.toString().trim()
             val username = binding.usernameEditText.text.toString().trim()
 
-            if (email.isEmpty() || password.isEmpty() || username.isEmpty()) {
-                Toast.makeText(context, "Por favor, rellena todos los campos.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (!ValidationUtils.isValidEmail(email)) {
-                Toast.makeText(context, "El formato del email no es válido.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val passwordErrors = ValidationUtils.getPasswordErrors(password)
-            if (passwordErrors.isNotEmpty()) {
-                // Muestra el primer error de la lista
-                Toast.makeText(context, passwordErrors.first(), Toast.LENGTH_LONG).show()
+            if (!validateFields(email, password, username)) {
                 return@setOnClickListener
             }
 
@@ -82,6 +71,42 @@ class SignUpFragment : Fragment() {
         binding.signInPrompt.setOnClickListener {
             findNavController().navigate(R.id.action_signUpFragment_to_logInFragment)
         }
+    }
+
+    private fun clearErrors() {
+        binding.usernameInputLayout.error = null
+        binding.emailInputLayout.error = null
+        binding.passwordInputLayout.error = null
+    }
+
+    private fun validateFields(email: String, password: String, username: String): Boolean {
+        var isValid = true
+
+        if (username.isEmpty()) {
+            binding.usernameInputLayout.error = getString(R.string.add_workout_error_required)
+            isValid = false
+        }
+
+        if (email.isEmpty()) {
+            binding.emailInputLayout.error = getString(R.string.add_workout_error_required)
+            isValid = false
+        } else if (!ValidationUtils.isValidEmail(email)) {
+            binding.emailInputLayout.error = getString(R.string.change_email_invalid_format)
+            isValid = false
+        }
+
+        if (password.isEmpty()) {
+            binding.passwordInputLayout.error = getString(R.string.add_workout_error_required)
+            isValid = false
+        } else {
+            val passwordErrors = ValidationUtils.getPasswordErrors(password)
+            if (passwordErrors.isNotEmpty()) {
+                binding.passwordInputLayout.error = passwordErrors.first()
+                isValid = false
+            }
+        }
+
+        return isValid
     }
 
     override fun onDestroyView() {

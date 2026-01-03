@@ -1,24 +1,23 @@
 package com.example.machapp.workout
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
-import com.example.machapp.i18n.I18nMaps
+import com.example.machapp.util.toTypeLabel
 
 class WorkOutFragment : Fragment() {
 
     private lateinit var recyclerVertical: RecyclerView
     private lateinit var groupAdapter: WorkOutGroupAdapter
 
-    // Usamos la Factory simple, el ViewModel ya tiene la lógica dentro
     private val viewModel: WorkOutViewModel by viewModels {
         val app = (requireActivity().application as MachApp)
         WorkOutModelFactory(app.sessionManager)
@@ -33,7 +32,6 @@ class WorkOutFragment : Fragment() {
         recyclerVertical = view.findViewById(R.id.recyclerTypeWorkOut)
         recyclerVertical.layoutManager = LinearLayoutManager(requireContext())
 
-        // Título visible para la sección del usuario (traducido)
         val userSectionTitle = getString(R.string.workout_section_my_workouts)
         val communitySectionTitle = getString(R.string.workout_section_community)
 
@@ -51,7 +49,6 @@ class WorkOutFragment : Fragment() {
         recyclerVertical.adapter = groupAdapter
 
         viewModel.groups.observe(viewLifecycleOwner) { rawMap ->
-            // TRADUCIMOS las claves antes de enviarlas al Adapter
             val translatedMap = translateKeys(rawMap)
             groupAdapter.submitGroups(translatedMap)
         }
@@ -81,7 +78,7 @@ class WorkOutFragment : Fragment() {
 
                 // Secciones de Tipos
                 else -> {
-                    if (typeCodes.contains(key)) I18nMaps.typeLabel(ctx, key) else key
+                    if (typeCodes.contains(key)) key.toTypeLabel(ctx) else key
                 }
             }
             newMap[translatedKey] = list
