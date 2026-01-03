@@ -281,4 +281,6 @@
     <string name="qr_camera_permission_required">Camera permission required to scan</string>
     <string name="qr_already_owned">This routine is already yours</string>
     <string name="qr_close">Close</string>
+    <string name="exercise_image">Exercise image</string>
+    <string name="mark_as_done">Mark as done</string>
 </resources>

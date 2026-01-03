@@ -11,54 +11,37 @@ class CalendarViewModel : ViewModel() {
 
     private val firestore = FirebaseFirestore.getInstance()
 
-    // Rutina activa
-    private val _activeWorkoutId = MutableLiveData<String?>(null)
-    val activeWorkoutId: LiveData<String?> = _activeWorkoutId
-
-    private val _activeWorkoutName = MutableLiveData<String?>(null)
-    val activeWorkoutName: LiveData<String?> = _activeWorkoutName
+    private val _exercises = MutableLiveData<List<Exercise>>(emptyList())
+    val exercises: LiveData<List<Exercise>> = _exercises
 
     private val _activeWorkout = MutableLiveData<WorkOut?>()
     val activeWorkout: LiveData<WorkOut?> = _activeWorkout
 
-    // Ejercicios de la rutina activa
-    private val _exercises = MutableLiveData<List<Exercise>>(emptyList())
-    val exercises: LiveData<List<Exercise>> = _exercises
-
-    // Estado done (fecha + ejercicio)
     private val _doneMap = MutableLiveData<Map<String, Boolean>>(emptyMap())
     val doneMap: LiveData<Map<String, Boolean>> = _doneMap
-
-    private var lastRequestedDoneDateKey: String? = null
 
     fun loadForUser(userId: String) {
         firestore.collection("users")
             .document(userId)
             .get()
             .addOnSuccessListener { userDoc ->
-                val activeId = userDoc.getString("activeWorkOutId")
-                _activeWorkoutId.value = activeId
-
-                if (activeId.isNullOrBlank()) {
-                    _activeWorkoutName.value = null
+                val workoutId = userDoc.getString("activeWorkOutId")
+                if (workoutId.isNullOrEmpty()) {
                     _activeWorkout.value = null
                     _exercises.value = emptyList()
                     return@addOnSuccessListener
                 }
 
-                // 🔹 Cargar WorkOut completo (PARCELABLE)
                 firestore.collection("workOuts")
-                    .document(activeId)
+                    .document(workoutId)
                     .get()
-                    .addOnSuccessListener { woDoc ->
-                        val workout = woDoc.toObject(WorkOut::class.java)
-                        _activeWorkout.value = workout
-                        _activeWorkoutName.value = workout?.workOutName
+                    .addOnSuccessListener {
+                        _activeWorkout.value =
+                            it.toObject(WorkOut::class.java)
                     }
 
-                // Ejercicios de la rutina
                 firestore.collection("exercises")
-                    .whereEqualTo("workoutId", activeId)
+                    .whereEqualTo("workoutId", workoutId)
                     .get()
                     .addOnSuccessListener { query ->
                         val list = query.documents.mapNotNull { doc ->
@@ -68,58 +51,45 @@ class CalendarViewModel : ViewModel() {
                         }
                         _exercises.value = list
                     }
-                    .addOnFailureListener {
-                        _exercises.value = emptyList()
-                    }
-            }
-            .addOnFailureListener {
-                _activeWorkoutId.value = null
-                _activeWorkoutName.value = null
-                _activeWorkout.value = null
-                _exercises.value = emptyList()
             }
     }
 
-    fun loadDoneStatus(userId: String, dateKey: String, exercises: List<Exercise>) {
-        lastRequestedDoneDateKey = dateKey
-        val base = (_doneMap.value ?: emptyMap()).toMutableMap()
-
-        exercises.forEach { ex ->
-            val docId = "${dateKey}_${ex.id}"
-            firestore.collection("users")
-                .document(userId)
-                .collection("exerciseStatus")
-                .document(docId)
-                .get()
-                .addOnSuccessListener { doc ->
-                    if (lastRequestedDoneDateKey != dateKey) return@addOnSuccessListener
-                    base[docId] = doc.getBoolean("done") == true
-                    _doneMap.value = base
+    fun loadDoneStatus(userId: String, dateKey: String) {
+        firestore.collection("users")
+            .document(userId)
+            .collection("exerciseStatus")
+            .whereEqualTo("date", dateKey)
+            .get()
+            .addOnSuccessListener { query ->
+                val map = query.documents.associate {
+                    it.id to (it.getBoolean("done") == true)
                 }
-        }
+                _doneMap.value = map
+            }
     }
 
     fun saveDoneStatus(
         userId: String,
         dateKey: String,
-        exercise: Exercise,
+        exerciseId: String,
         done: Boolean
     ) {
-        val docId = "${dateKey}_${exercise.id}"
-        val data = mapOf(
-            "exerciseId" to exercise.id,
-            "date" to dateKey,
-            "done" to done
-        )
+        val docId = "${dateKey}_${exerciseId}"
 
         firestore.collection("users")
             .document(userId)
             .collection("exerciseStatus")
             .document(docId)
-            .set(data)
+            .set(
+                mapOf(
+                    "exerciseId" to exerciseId,
+                    "date" to dateKey,
+                    "done" to done
+                )
+            )
 
-        val base = (_doneMap.value ?: emptyMap()).toMutableMap()
-        base[docId] = done
-        _doneMap.value = base
+        val current = _doneMap.value?.toMutableMap() ?: mutableMapOf()
+        current[docId] = done
+        _doneMap.value = current
     }
 }

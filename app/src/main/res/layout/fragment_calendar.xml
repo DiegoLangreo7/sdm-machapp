@@ -1,45 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendarRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".calendar.CalendarFragment">
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <LinearLayout
-        android:orientation="vertical"
-        android:padding="16dp"
+    <!-- Header: nombre de la rutina activa -->
+    <TextView
+        android:id="@+id/tvHeader"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:text="@string/calendar_header_inactive"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:paddingBottom="8dp"
+        android:clickable="true"
+        android:focusable="true" />
 
-        <CalendarView
-            android:id="@+id/calendarView"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0.65" />
+    <!-- Fecha seleccionada -->
+    <TextView
+        android:id="@+id/tvSelectedDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:paddingBottom="12dp" />
 
-        <TextView
-            android:id="@+id/tvHeader"
+    <!-- Scroll vertical de ejercicios -->
+    <ScrollView
+        android:id="@+id/svExercises"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <!-- Contenedor dinámico -->
+        <LinearLayout
+            android:id="@+id/llExercisesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:padding="12dp"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:drawableEnd="@drawable/ic_chevron_right"
-            android:drawablePadding="8dp"
-            android:drawableTint="?android:attr/textColorPrimary"
-            android:background="?attr/selectableItemBackground"
-            android:focusable="true"
-            android:clickable="true" />
+            android:orientation="vertical" />
 
+    </ScrollView>
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDayExercises"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0.35"
-            android:layout_marginTop="8dp"
-            tools:listitem="@layout/item_exercise" />
-
-    </LinearLayout>
-</FrameLayout>
+</LinearLayout>

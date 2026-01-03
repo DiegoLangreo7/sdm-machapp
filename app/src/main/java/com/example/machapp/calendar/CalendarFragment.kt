@@ -6,7 +6,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -32,8 +31,9 @@ class CalendarFragment : Fragment() {
     private lateinit var llExercisesContainer: LinearLayout
 
     private var selectedDayMillis: Long = System.currentTimeMillis()
-    private var currentExercises: List<Exercise> = emptyList()
     private var userId: String? = null
+    private var currentExercises: List<Exercise> = emptyList()
+
     private var activeWorkout: WorkOut? = null
 
     private var downX = 0f
@@ -41,16 +41,6 @@ class CalendarFragment : Fragment() {
     private val swipeThresholdPx = 120
 
     private val viewModel: CalendarViewModel by viewModels()
-
-    private val doneChangeListener = CompoundButton.OnCheckedChangeListener { button, checked ->
-        val tag = button.tag as? Pair<String, Exercise> ?: return@OnCheckedChangeListener
-        val ex = tag.second
-        val dk = dateKey(selectedDayMillis)
-
-        userId?.let { uid ->
-            viewModel.saveDoneStatus(uid, dk, ex, checked)
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -78,16 +68,11 @@ class CalendarFragment : Fragment() {
 
         userId?.let { viewModel.loadForUser(it) }
 
-        viewModel.activeWorkoutName.observe(viewLifecycleOwner) { name ->
-            tvHeader.text = name ?: getString(R.string.calendar_header_inactive)
+        viewModel.activeWorkout.observe(viewLifecycleOwner) {workout ->
+            activeWorkout = workout
+            tvHeader.text =
+                workout?.workOutName ?: getString(R.string.calendar_header_inactive)
         }
-
-        // 🔹 NUEVO: observar WorkOut completo
-        viewModel.activeWorkout.observe(viewLifecycleOwner) {
-            activeWorkout = it
-        }
-
-        // 🔹 NAVEGACIÓN DIRECTA CORRECTA
         tvHeader.setOnClickListener {
             val workout = activeWorkout ?: return@setOnClickListener
 
@@ -101,13 +86,80 @@ class CalendarFragment : Fragment() {
             )
         }
 
-        viewModel.exercises.observe(viewLifecycleOwner) { list ->
-            currentExercises = list ?: emptyList()
-            showExercisesForSelectedDay()
+        viewModel.exercises.observe(viewLifecycleOwner) {
+            currentExercises = it
+            refreshDay()
         }
 
         viewModel.doneMap.observe(viewLifecycleOwner) {
-            updateRenderedCheckboxes()
+            renderExercises()
+        }
+    }
+
+    private fun refreshDay() {
+        val dateKey = dateKey(selectedDayMillis)
+        userId?.let { viewModel.loadDoneStatus(it, dateKey) }
+        renderExercises()
+    }
+
+    private fun renderExercises() {
+        llExercisesContainer.removeAllViews()
+
+        val cal = Calendar.getInstance().apply { timeInMillis = selectedDayMillis }
+        val dayCode = when (cal.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> "MON"
+            Calendar.TUESDAY -> "TUE"
+            Calendar.WEDNESDAY -> "WED"
+            Calendar.THURSDAY -> "THU"
+            Calendar.FRIDAY -> "FRI"
+            Calendar.SATURDAY -> "SAT"
+            Calendar.SUNDAY -> "SUN"
+            else -> ""
+        }
+
+        val dateKey = dateKey(selectedDayMillis)
+        val inflater = LayoutInflater.from(requireContext())
+
+        currentExercises
+            .filter { it.dayCode.equals(dayCode, true) }
+            .forEach { ex ->
+                val item = inflater.inflate(
+                    R.layout.item_exercise_calendar,
+                    llExercisesContainer,
+                    false
+                )
+
+                val tvName = item.findViewById<TextView>(R.id.tvExerciseName)
+                val tvDesc = item.findViewById<TextView>(R.id.tvExerciseDescription)
+                val ivPhoto = item.findViewById<ImageView>(R.id.ivExercisePhoto)
+                val cbDone = item.findViewById<CheckBox>(R.id.cbDone)
+
+                tvName.text = ex.title
+                tvDesc.text = buildExerciseDescription(ex)
+
+                ivPhoto.load(ex.imagenUrl)
+
+                val key = "${dateKey}_${ex.id}"
+                cbDone.setOnCheckedChangeListener(null)
+                cbDone.isChecked = viewModel.doneMap.value?.get(key) == true
+                cbDone.setOnCheckedChangeListener { _, checked ->
+                    userId?.let {
+                        viewModel.saveDoneStatus(it, dateKey, ex.id, checked)
+                    }
+                }
+
+                llExercisesContainer.addView(item)
+            }
+    }
+
+    private fun buildExerciseDescription(exercise: Exercise): String {
+        return if (exercise.exerciseType == "TIME") {
+            "${exercise.durationMinutes} min"
+        } else {
+            val seriesPart = "${exercise.sets}x${exercise.repsPerSet}"
+            val restPart =
+                if (exercise.restSeconds > 0) " · descanso ${exercise.restSeconds} s" else ""
+            seriesPart + restPart
         }
     }
 
@@ -133,7 +185,7 @@ class CalendarFragment : Fragment() {
             add(Calendar.DAY_OF_YEAR, -1)
         }.timeInMillis
         updateSelectedDateLabel()
-        showExercisesForSelectedDay()
+        refreshDay()
     }
 
     private fun goToNextDay() {
@@ -142,80 +194,7 @@ class CalendarFragment : Fragment() {
             add(Calendar.DAY_OF_YEAR, 1)
         }.timeInMillis
         updateSelectedDateLabel()
-        showExercisesForSelectedDay()
-    }
-
-    private fun showExercisesForSelectedDay() {
-        val cal = Calendar.getInstance().apply { timeInMillis = selectedDayMillis }
-        val dayCode = when (cal.get(Calendar.DAY_OF_WEEK)) {
-            Calendar.MONDAY -> "MON"
-            Calendar.TUESDAY -> "TUE"
-            Calendar.WEDNESDAY -> "WED"
-            Calendar.THURSDAY -> "THU"
-            Calendar.FRIDAY -> "FRI"
-            Calendar.SATURDAY -> "SAT"
-            Calendar.SUNDAY -> "SUN"
-            else -> ""
-        }
-
-        val exercisesForDay = currentExercises.filter {
-            it.dayCode.equals(dayCode, true)
-        }
-
-        val dk = dateKey(selectedDayMillis)
-        userId?.let { viewModel.loadDoneStatus(it, dk, exercisesForDay) }
-
-        renderExercises(exercisesForDay, dk)
-    }
-
-    private fun renderExercises(exercises: List<Exercise>, dateKey: String) {
-        llExercisesContainer.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-
-        exercises.forEach { ex ->
-            val item = inflater.inflate(R.layout.item_exercise_calendar, llExercisesContainer, false)
-
-            val tvName = item.findViewById<TextView>(R.id.tvExerciseName)
-            val tvDesc = item.findViewById<TextView>(R.id.tvExerciseDescription)
-            val ivPhoto = item.findViewById<ImageView>(R.id.ivExercisePhoto)
-            val cbDone = item.findViewById<CheckBox>(R.id.cbDone)
-
-            tvName.text = ex.title
-            tvDesc.text = buildExerciseDescription(ex)
-
-            ivPhoto.load(ex.imagenUrl)
-
-            val key = "${dateKey}_${ex.id}"
-            cbDone.tag = Pair(key, ex)
-
-            cbDone.setOnCheckedChangeListener(null)
-            cbDone.isChecked = viewModel.doneMap.value?.get(key) == true
-            cbDone.setOnCheckedChangeListener(doneChangeListener)
-
-            item.setOnClickListener {
-                cbDone.isChecked = !cbDone.isChecked
-            }
-
-            llExercisesContainer.addView(item)
-        }
-    }
-
-    private fun updateRenderedCheckboxes() {
-        val map = viewModel.doneMap.value ?: return
-        for (i in 0 until llExercisesContainer.childCount) {
-            val item = llExercisesContainer.getChildAt(i)
-            val cb = item.findViewById<CheckBox>(R.id.cbDone) ?: continue
-            val tag = cb.tag as? Pair<String, Exercise> ?: continue
-            cb.setOnCheckedChangeListener(null)
-            cb.isChecked = map[tag.first] == true
-            cb.setOnCheckedChangeListener(doneChangeListener)
-        }
-    }
-
-    private fun buildExerciseDescription(ex: Exercise): String {
-        val seriesPart = "${ex.sets}x${ex.repsPerSet}"
-        val restPart = if (ex.restSeconds > 0) " · descanso ${ex.restSeconds} s" else ""
-        return seriesPart + restPart
+        refreshDay()
     }
 
     private fun updateSelectedDateLabel() {

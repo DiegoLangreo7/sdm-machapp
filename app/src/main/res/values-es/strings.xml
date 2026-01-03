@@ -284,4 +284,6 @@
     <string name="qr_camera_permission_required">Se necesita permiso de cámara para escanear</string>
     <string name="qr_already_owned">Esta rutina ya es tuya</string>
     <string name="qr_close">Cerrar</string>
+    <string name="exercise_image">Imagen del ejercicio</string>
+    <string name="mark_as_done">Marcar como hecho</string>
 </resources>
