@@ -40,20 +40,19 @@ class ExerciseChallengeAdapter(
 
         private val ivPhoto: ImageView = itemView.findViewById(R.id.ivExercisePhoto)
         private val tvName: TextView = itemView.findViewById(R.id.tvExerciseName)
+        private val tvDescription: TextView = itemView.findViewById(R.id.tvExerciseDescription)
         private val cbDone: CheckBox = itemView.findViewById(R.id.cbDone)
 
         fun bind(exercise: Exercise) {
-            // Nombre
             tvName.text = exercise.title
+            tvDescription.text = buildExerciseDescription(exercise)
 
-            // Imagen (Coil)
             ivPhoto.load(exercise.imagenUrl) {
                 crossfade(true)
                 placeholder(R.drawable.baseline_home_24)
                 error(R.drawable.baseline_home_24)
             }
 
-            // Estado del check (evita rebotes por reciclado)
             cbDone.setOnCheckedChangeListener(null)
             cbDone.isChecked = isDone(exercise)
 
@@ -61,10 +60,15 @@ class ExerciseChallengeAdapter(
                 onDoneChanged(exercise, checked)
             }
 
-            // Tap en item alterna el check
             itemView.setOnClickListener {
                 cbDone.isChecked = !cbDone.isChecked
             }
         }
+    }
+
+    private fun buildExerciseDescription(exercise: Exercise): String {
+        val seriesPart = "${exercise.sets}x${exercise.repsPerSet}"
+        val restPart = if (exercise.restSeconds > 0) " · descanso ${exercise.restSeconds} s" else ""
+        return seriesPart + restPart
     }
 }

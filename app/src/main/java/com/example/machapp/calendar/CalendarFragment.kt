@@ -1,12 +1,12 @@
 package com.example.machapp.calendar
 
 import android.os.Bundle
-import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -31,21 +31,25 @@ class CalendarFragment : Fragment() {
     private lateinit var svExercises: ScrollView
     private lateinit var llExercisesContainer: LinearLayout
 
-    private var allExercises: List<Exercise> = emptyList()
-    private var activeRoutine: WorkOut? = null
-
     private var selectedDayMillis: Long = System.currentTimeMillis()
+    private var currentExercises: List<Exercise> = emptyList()
+    private var userId: String? = null
+    private var activeWorkout: WorkOut? = null
 
-    // Estado "realizado" por día + ejercicio (memoria)
-    private val doneMap: MutableMap<String, Boolean> = mutableMapOf()
-
-    // Swipe manual
     private var downX = 0f
     private var downY = 0f
     private val swipeThresholdPx = 120
 
-    private val viewModel: CalendarViewModel by viewModels {
-        CalendarViewModelFactory()
+    private val viewModel: CalendarViewModel by viewModels()
+
+    private val doneChangeListener = CompoundButton.OnCheckedChangeListener { button, checked ->
+        val tag = button.tag as? Pair<String, Exercise> ?: return@OnCheckedChangeListener
+        val ex = tag.second
+        val dk = dateKey(selectedDayMillis)
+
+        userId?.let { uid ->
+            viewModel.saveDoneStatus(uid, dk, ex, checked)
+        }
     }
 
     override fun onCreateView(
@@ -62,44 +66,49 @@ class CalendarFragment : Fragment() {
         svExercises = view.findViewById(R.id.svExercises)
         llExercisesContainer = view.findViewById(R.id.llExercisesContainer)
 
-        tvHeader.setOnClickListener { onHeaderClick() }
+        val app = requireActivity().application as MachApp
+        userId = app.sessionManager.getUserId()
 
-        // Swipe sobre el ScrollView (devolvemos false para permitir scroll vertical)
+        updateSelectedDateLabel()
+
         svExercises.setOnTouchListener { _, event ->
             handleSwipe(event)
             false
         }
 
-        val app = requireActivity().application as MachApp
-        val userId = app.sessionManager.getUserId()
+        userId?.let { viewModel.loadForUser(it) }
 
-        if (userId.isNullOrEmpty()) {
-            tvHeader.text = getString(R.string.calendar_login_prompt)
-            renderExercises(emptyList())
-            return
+        viewModel.activeWorkoutName.observe(viewLifecycleOwner) { name ->
+            tvHeader.text = name ?: getString(R.string.calendar_header_inactive)
         }
 
-        updateSelectedDateLabel()
-        showExercisesForMillis(selectedDayMillis)
+        // 🔹 NUEVO: observar WorkOut completo
+        viewModel.activeWorkout.observe(viewLifecycleOwner) {
+            activeWorkout = it
+        }
+
+        // 🔹 NAVEGACIÓN DIRECTA CORRECTA
+        tvHeader.setOnClickListener {
+            val workout = activeWorkout ?: return@setOnClickListener
+
+            val args = Bundle().apply {
+                putParcelable("arg_workout", workout)
+            }
+
+            findNavController().navigate(
+                R.id.workOutDetailsFragment,
+                args
+            )
+        }
 
         viewModel.exercises.observe(viewLifecycleOwner) { list ->
-            allExercises = list
-            showExercisesForMillis(selectedDayMillis)
+            currentExercises = list ?: emptyList()
+            showExercisesForSelectedDay()
         }
 
-        viewModel.activeRoutine.observe(viewLifecycleOwner) { routine ->
-            activeRoutine = routine
-            updateHeader()
+        viewModel.doneMap.observe(viewLifecycleOwner) {
+            updateRenderedCheckboxes()
         }
-
-        viewModel.errorMessage.observe(viewLifecycleOwner) { msg ->
-            if (msg != null) {
-                tvHeader.text = msg
-                renderExercises(emptyList())
-            }
-        }
-
-        viewModel.loadForUser(userId)
     }
 
     private fun handleSwipe(event: MotionEvent) {
@@ -111,14 +120,8 @@ class CalendarFragment : Fragment() {
             MotionEvent.ACTION_UP -> {
                 val diffX = event.x - downX
                 val diffY = event.y - downY
-
-                // Detectar swipe horizontal claro (no confundir con scroll vertical)
                 if (abs(diffX) > abs(diffY) && abs(diffX) > swipeThresholdPx) {
-                    if (diffX < 0) {
-                        goToNextDay()
-                    } else {
-                        goToPreviousDay()
-                    }
+                    if (diffX < 0) goToNextDay() else goToPreviousDay()
                 }
             }
         }
@@ -129,9 +132,8 @@ class CalendarFragment : Fragment() {
             timeInMillis = selectedDayMillis
             add(Calendar.DAY_OF_YEAR, -1)
         }.timeInMillis
-
         updateSelectedDateLabel()
-        showExercisesForMillis(selectedDayMillis)
+        showExercisesForSelectedDay()
     }
 
     private fun goToNextDay() {
@@ -139,19 +141,12 @@ class CalendarFragment : Fragment() {
             timeInMillis = selectedDayMillis
             add(Calendar.DAY_OF_YEAR, 1)
         }.timeInMillis
-
         updateSelectedDateLabel()
-        showExercisesForMillis(selectedDayMillis)
+        showExercisesForSelectedDay()
     }
 
-    private fun updateSelectedDateLabel() {
-        // Localizado según idioma del dispositivo
-        val sdf = SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault())
-        tvSelectedDate.text = sdf.format(selectedDayMillis)
-    }
-
-    private fun showExercisesForMillis(millis: Long) {
-        val cal = Calendar.getInstance().apply { timeInMillis = millis }
+    private fun showExercisesForSelectedDay() {
+        val cal = Calendar.getInstance().apply { timeInMillis = selectedDayMillis }
         val dayCode = when (cal.get(Calendar.DAY_OF_WEEK)) {
             Calendar.MONDAY -> "MON"
             Calendar.TUESDAY -> "TUE"
@@ -163,40 +158,39 @@ class CalendarFragment : Fragment() {
             else -> ""
         }
 
-        val exercisesForDay = allExercises.filter { it.dayCode.equals(dayCode, true) }
-        updateHeader()
-        renderExercises(exercisesForDay)
+        val exercisesForDay = currentExercises.filter {
+            it.dayCode.equals(dayCode, true)
+        }
+
+        val dk = dateKey(selectedDayMillis)
+        userId?.let { viewModel.loadDoneStatus(it, dk, exercisesForDay) }
+
+        renderExercises(exercisesForDay, dk)
     }
 
-    private fun renderExercises(exercises: List<Exercise>) {
+    private fun renderExercises(exercises: List<Exercise>, dateKey: String) {
         llExercisesContainer.removeAllViews()
-
         val inflater = LayoutInflater.from(requireContext())
 
-        for (ex in exercises) {
+        exercises.forEach { ex ->
             val item = inflater.inflate(R.layout.item_exercise_calendar, llExercisesContainer, false)
 
-            val ivPhoto = item.findViewById<ImageView>(R.id.ivExercisePhoto)
             val tvName = item.findViewById<TextView>(R.id.tvExerciseName)
+            val tvDesc = item.findViewById<TextView>(R.id.tvExerciseDescription)
+            val ivPhoto = item.findViewById<ImageView>(R.id.ivExercisePhoto)
             val cbDone = item.findViewById<CheckBox>(R.id.cbDone)
 
             tvName.text = ex.title
+            tvDesc.text = buildExerciseDescription(ex)
 
-            ivPhoto.load(ex.imagenUrl) {
-                crossfade(true)
-                placeholder(R.drawable.baseline_home_24)
-                error(R.drawable.baseline_home_24)
-            }
+            ivPhoto.load(ex.imagenUrl)
 
-            // Estado "done" por día + ejercicio
-            val key = doneKeyFor(ex, selectedDayMillis)
+            val key = "${dateKey}_${ex.id}"
+            cbDone.tag = Pair(key, ex)
+
             cbDone.setOnCheckedChangeListener(null)
-            cbDone.isChecked = doneMap[key] == true
-
-            cbDone.setOnCheckedChangeListener { _, checked ->
-                doneMap[key] = checked
-                // Aquí podréis persistir (Firestore/DataStore) si lo necesitáis
-            }
+            cbDone.isChecked = viewModel.doneMap.value?.get(key) == true
+            cbDone.setOnCheckedChangeListener(doneChangeListener)
 
             item.setOnClickListener {
                 cbDone.isChecked = !cbDone.isChecked
@@ -206,22 +200,29 @@ class CalendarFragment : Fragment() {
         }
     }
 
-    private fun updateHeader() {
-        tvHeader.text = activeRoutine?.workOutName ?: getString(R.string.calendar_header_inactive)
+    private fun updateRenderedCheckboxes() {
+        val map = viewModel.doneMap.value ?: return
+        for (i in 0 until llExercisesContainer.childCount) {
+            val item = llExercisesContainer.getChildAt(i)
+            val cb = item.findViewById<CheckBox>(R.id.cbDone) ?: continue
+            val tag = cb.tag as? Pair<String, Exercise> ?: continue
+            cb.setOnCheckedChangeListener(null)
+            cb.isChecked = map[tag.first] == true
+            cb.setOnCheckedChangeListener(doneChangeListener)
+        }
     }
 
-    private fun onHeaderClick() {
-        val nav = findNavController()
-        activeRoutine?.let {
-            nav.navigate(
-                R.id.workOutDetailsFragment,
-                Bundle().apply { putParcelable("arg_workout", it as Parcelable) }
-            )
-        } ?: nav.navigate(R.id.workOutFragment)
+    private fun buildExerciseDescription(ex: Exercise): String {
+        val seriesPart = "${ex.sets}x${ex.repsPerSet}"
+        val restPart = if (ex.restSeconds > 0) " · descanso ${ex.restSeconds} s" else ""
+        return seriesPart + restPart
     }
 
-    private fun doneKeyFor(ex: Exercise, millis: Long): String {
-        val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(millis)
-        return "$dayKey:${ex.id}"
+    private fun updateSelectedDateLabel() {
+        val sdf = SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault())
+        tvSelectedDate.text = sdf.format(selectedDayMillis)
     }
+
+    private fun dateKey(millis: Long): String =
+        SimpleDateFormat("yyyyMMdd", Locale.US).format(millis)
 }
