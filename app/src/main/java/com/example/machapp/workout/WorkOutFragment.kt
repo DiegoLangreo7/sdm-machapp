@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.util.toTypeLabel
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class WorkOutFragment : Fragment() {
 
@@ -51,6 +52,10 @@ class WorkOutFragment : Fragment() {
         viewModel.groups.observe(viewLifecycleOwner) { rawMap ->
             val translatedMap = translateKeys(rawMap)
             groupAdapter.submitGroups(translatedMap)
+        }
+
+        view.findViewById<FloatingActionButton>(R.id.fabScanQr).setOnClickListener {
+            findNavController().navigate(R.id.action_workOutFragment_to_qrScannerFragment)
         }
 
         viewModel.loadWorkouts()

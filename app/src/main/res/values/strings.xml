@@ -265,4 +265,20 @@
     <string name="routine_select_action">Select workout</string>
     <string name="community_routines_title">Community Workouts</string>
     <string name="community_routines_subtitle">Discover and download workouts from other users</string>
+
+    <!-- QR Sharing -->
+    <string name="qr_share_title">Share Routine</string>
+    <string name="qr_share_subtitle">Scan this code to copy the routine</string>
+    <string name="qr_scan_title">Scan Routine</string>
+    <string name="qr_scan_instruction">Point the camera at the QR code</string>
+    <string name="qr_scan_button">Scan QR</string>
+    <string name="qr_share_button">Share QR</string>
+    <string name="qr_copying_routine">Copying routine…</string>
+    <string name="qr_copy_success">Routine added to your collection!</string>
+    <string name="qr_copy_error">Error copying routine</string>
+    <string name="qr_routine_not_found">Routine not found</string>
+    <string name="qr_invalid_code">Invalid QR code</string>
+    <string name="qr_camera_permission_required">Camera permission required to scan</string>
+    <string name="qr_already_owned">This routine is already yours</string>
+    <string name="qr_close">Close</string>
 </resources>

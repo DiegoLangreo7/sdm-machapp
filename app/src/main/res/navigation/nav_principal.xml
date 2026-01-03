@@ -61,6 +61,9 @@
         <action
             android:id="@+id/action_workOutFragment_to_communityWorkoutsFragment"
             app:destination="@id/communityWorkoutsFragment" />
+        <action
+            android:id="@+id/action_workOutFragment_to_qrScannerFragment"
+            app:destination="@id/qrScannerFragment" />
     </fragment>
     <fragment
         android:id="@+id/progressFragment"
@@ -133,4 +136,9 @@
             android:id="@+id/action_communityWorkoutsFragment_to_workOutDetailsFragment"
             app:destination="@id/workOutDetailsFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/qrScannerFragment"
+        android:name="com.example.machapp.workout.QrScannerFragment"
+        android:label="@string/qr_scan_title"
+        tools:layout="@layout/fragment_qr_scanner" />
 </navigation>
