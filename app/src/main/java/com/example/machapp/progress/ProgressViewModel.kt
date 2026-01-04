@@ -1,10 +1,12 @@
 package com.example.machapp.progress
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.machapp.R
 import com.example.machapp.data.SessionManager
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
@@ -13,7 +15,10 @@ import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.round
 
-class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel() {
+class ProgressViewModel(
+    private val sessionManager: SessionManager,
+    private val context: Context
+) : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
     private val currentUserId = sessionManager.getUserId()
@@ -51,27 +56,21 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
     private val _saveSuccess = MutableLiveData<Boolean>()
     val saveSuccess: LiveData<Boolean> = _saveSuccess
 
-    // Nuevo LiveData para pasos
     private val _stepCount = MutableLiveData<Int>()
     val stepCount: LiveData<Int> = _stepCount
 
-    // Nuevo LiveData para solicitar confirmación
     private val _requiresConfirmation = MutableLiveData<WeightConfirmationData?>()
     val requiresConfirmation: LiveData<WeightConfirmationData?> = _requiresConfirmation
 
-    // Constantes para validación
     companion object {
         private const val HOURS_24_IN_MILLIS = 24 * 60 * 60 * 1000L
-        private const val ABRUPT_CHANGE_THRESHOLD = 0.05 // 5% de cambio se considera brusco
+        private const val ABRUPT_CHANGE_THRESHOLD = 0.05
     }
 
     init {
         loadAllData()
     }
 
-    /**
-     * Actualiza el contador de pasos en la UI
-     */
     fun updateStepCount(steps: Int) {
         _stepCount.value = steps
     }
@@ -97,7 +96,7 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                 _userHeightCm.postValue(height)
             }
         } catch (e: Exception) {
-            _errorMessage.postValue("Error al cargar usuario: ${e.message}")
+            _errorMessage.postValue(context.getString(R.string.error_loading_user, e.message ?: ""))
         }
     }
 
@@ -117,13 +116,11 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
 
             val allHistoryRaw = snapshot.documents.mapNotNull { doc ->
                 val entry = doc.toObject(WeightEntry::class.java)
-                entry?.copy(id = doc.id) // Guardamos el ID del documento
+                entry?.copy(id = doc.id)
             }
 
-            // Ordenamos por timestamp en memoria
             val allHistory = allHistoryRaw.sortedBy { it.timestamp }
 
-            // Lógica de 30 días
             val calendar = Calendar.getInstance()
             calendar.add(Calendar.DAY_OF_YEAR, -30)
             val thirtyDaysAgo = calendar.timeInMillis
@@ -134,7 +131,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
             _weightHistory.postValue(historySince30Days)
             _latestWeight.postValue(latest)
 
-            // Cálculo Porcentual Mensual
             if (historySince30Days.size > 1) {
                 val firstMonth = historySince30Days.first().weightKg
                 val last = latest?.weightKg ?: 0.0
@@ -144,7 +140,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                 _weightChangePercent.postValue(0.0)
             }
 
-            // Cálculo Total Histórico
             if (allHistory.size > 1) {
                 val firstEver = allHistory.first().weightKg
                 val last = latest?.weightKg ?: 0.0
@@ -156,7 +151,7 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
             calculateBmi(_userHeightCm.value, latest?.weightKg)
 
         } catch (e: Exception) {
-            _errorMessage.postValue("Error historial: ${e.message}")
+            _errorMessage.postValue(context.getString(R.string.error_loading_history, e.message ?: ""))
             Log.e("ProgressViewModel", "Error loading weight", e)
         }
     }
@@ -175,18 +170,13 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                 calculateBmi(heightCm, _latestWeight.value?.weightKg)
                 _saveSuccess.postValue(true)
             } catch (e: Exception) {
-                _errorMessage.postValue("Error al guardar altura: ${e.message}")
+                _errorMessage.postValue(context.getString(R.string.error_saving_height, e.message ?: ""))
             } finally {
                 _isLoading.value = false
             }
         }
     }
 
-    /**
-     * Guarda un nuevo peso con validaciones:
-     * 1. Elimina entradas dentro de las últimas 24h
-     * 2. Solicita confirmación si el cambio es brusco (>5%) y NO está en 24h
-     */
     fun saveNewWeight(weightKg: Double, forceConfirm: Boolean = false) {
         if (currentUserId == null) return
 
@@ -195,7 +185,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
             try {
                 val currentTime = System.currentTimeMillis()
 
-                // Obtener todas las entradas del usuario
                 val snapshot = db.collection("weight_entries")
                     .whereEqualTo("userId", currentUserId)
                     .get()
@@ -206,22 +195,18 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                     entry?.copy(id = doc.id)
                 }.sortedBy { it.timestamp }
 
-                // 1. Buscar entradas en las últimas 24 horas
                 val entriesLast24h = allEntries.filter {
                     (currentTime - it.timestamp) <= HOURS_24_IN_MILLIS
                 }
 
-                // 2. Obtener la última entrada anterior a las 24h
                 val previousEntry = allEntries.filter {
                     (currentTime - it.timestamp) > HOURS_24_IN_MILLIS
                 }.lastOrNull()
 
-                // 3. Validar si el cambio es brusco (solo si NO hay entradas en 24h)
                 if (!forceConfirm && entriesLast24h.isEmpty() && previousEntry != null) {
                     val changePercent = abs((weightKg - previousEntry.weightKg) / previousEntry.weightKg)
 
                     if (changePercent > ABRUPT_CHANGE_THRESHOLD) {
-                        // Solicitar confirmación
                         val data = WeightConfirmationData(
                             newWeight = weightKg,
                             previousWeight = previousEntry.weightKg,
@@ -233,7 +218,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                     }
                 }
 
-                // 4. Eliminar todas las entradas de las últimas 24h
                 for (entry in entriesLast24h) {
                     if (entry.id.isNotEmpty()) {
                         db.collection("weight_entries")
@@ -244,7 +228,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                     }
                 }
 
-                // 5. Guardar la nueva entrada
                 val newEntryMap = hashMapOf(
                     "userId" to currentUserId,
                     "weightKg" to weightKg,
@@ -261,7 +244,7 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
                 _saveSuccess.postValue(true)
 
             } catch (e: Exception) {
-                _errorMessage.postValue("Error al guardar peso: ${e.message}")
+                _errorMessage.postValue(context.getString(R.string.error_saving_weight, e.message ?: ""))
                 Log.e("ProgressViewModel", "Error saving weight", e)
             } finally {
                 _isLoading.value = false
@@ -269,17 +252,11 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
         }
     }
 
-    /**
-     * Confirma y guarda un peso que previamente requirió confirmación
-     */
     fun confirmAndSaveWeight(weightKg: Double) {
         _requiresConfirmation.value = null
         saveNewWeight(weightKg, forceConfirm = true)
     }
 
-    /**
-     * Cancela la solicitud de confirmación
-     */
     fun cancelWeightConfirmation() {
         _requiresConfirmation.value = null
     }
@@ -298,10 +275,10 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
         _bmiValue.postValue(bmi)
 
         val status = when {
-            bmi < 18.5 -> "Bajo Peso"
-            bmi < 24.9 -> "Peso Normal"
-            bmi < 29.9 -> "Sobrepeso"
-            else -> "Obesidad"
+            bmi < 18.5 -> context.getString(R.string.bmi_status_underweight)
+            bmi < 24.9 -> context.getString(R.string.bmi_status_normal)
+            bmi < 29.9 -> context.getString(R.string.bmi_status_overweight)
+            else -> context.getString(R.string.bmi_status_obesity)
         }
         _bmiStatus.postValue(status)
 
@@ -311,7 +288,9 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
         val minStr = round(minIdealWeight * 10) / 10
         val maxStr = round(maxIdealWeight * 10) / 10
 
-        _idealWeightRange.postValue("$minStr - $maxStr kg")
+        _idealWeightRange.postValue(
+            context.getString(R.string.ideal_weight_range_format, minStr, maxStr)
+        )
     }
 
     fun clearMessages() {
@@ -320,9 +299,6 @@ class ProgressViewModel(private val sessionManager: SessionManager) : ViewModel(
     }
 }
 
-/**
- * Data class para almacenar información de confirmación de peso
- */
 data class WeightConfirmationData(
     val newWeight: Double,
     val previousWeight: Double,

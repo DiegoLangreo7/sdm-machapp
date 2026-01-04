@@ -171,6 +171,19 @@
     <string name="bmi_status_overweight">Sobrepeso</string>
     <string name="bmi_status_obesity">Obesidad</string>
 
+    <string name="ideal_weight_range_format">%1$.1f - %2$.1f kg</string>
+
+    <!-- ERRORES -->
+    <string name="error_loading_user">Error al cargar usuario: %1$s</string>
+    <string name="error_loading_history">Error en historial: %1$s</string>
+    <string name="error_saving_height">Error al guardar altura: %1$s</string>
+    <string name="error_saving_weight">Error al guardar peso: %1$s</string>
+
+    <!-- PASOS-->
+    <string name="progress_steps_title">Pasos</string>
+    <string name="progress_steps_today">pasos hoy</string>
+    <string name="progress_steps_icon_desc">Icono de pasos</string>
+
     <!-- calendar -->
     <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
     <string name="calendar_header_active">Rutina activa: %1$s (toca para ver detalles)</string>

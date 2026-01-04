@@ -31,7 +31,7 @@
                     android:id="@+id/tvPasosTitulo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pasos"
+                    android:text="@string/progress_steps_title"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
@@ -42,13 +42,12 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <!-- Usamos el icono que tienes en drawable -->
                     <ImageView
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/baseline_arrow_forward_24"
                         app:tint="?attr/colorPrimary"
-                        android:contentDescription="Icono pasos" />
+                        android:contentDescription="@string/progress_steps_icon_desc" />
 
                     <TextView
                         android:id="@+id/tvPasosValor"
@@ -64,7 +63,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="pasos hoy"
+                        android:text="@string/progress_steps_today"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -112,7 +111,6 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     tools:text="-2.5% este mes" />
 
-                <!-- Detalles adicionales (Progreso total y Rango Ideal) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -120,7 +118,6 @@
                     android:layout_marginTop="12dp"
                     android:baselineAligned="false">
 
-                    <!-- Progreso Total -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -141,7 +138,6 @@
                             android:textColor="?attr/colorOnSurface"/>
                     </LinearLayout>
 
-                    <!-- Rango Saludable -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
