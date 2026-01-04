@@ -12,6 +12,7 @@ import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentSignUpBinding
 import com.example.machapp.util.ValidationUtils
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 
 class SignUpFragment : Fragment() {
@@ -39,16 +40,16 @@ class SignUpFragment : Fragment() {
         // Observar el resultado del registro
         viewModel.authResult.observe(viewLifecycleOwner) { result ->
             when (result) {
-                AuthResult.SUCCESS -> {
-                    Toast.makeText(context, R.string.signup_success, Toast.LENGTH_SHORT).show()
-                    findNavController().navigate(R.id.action_signUpFragment_to_mainMenuFragment)
+                AuthResult.SUCCESS_VERIFICATION_SENT -> {
+                    showVerificationSentDialog()
                 }
                 AuthResult.FAIL_EMAIL_EXISTS -> {
                     binding.emailInputLayout.error = getString(R.string.signup_email_exists)
                 }
-                else -> {
+                AuthResult.FAIL_UNKNOWN -> {
                     binding.emailInputLayout.error = getString(R.string.signup_error_unknown)
                 }
+                else -> { }
             }
         }
 
@@ -107,6 +108,18 @@ class SignUpFragment : Fragment() {
         }
 
         return isValid
+    }
+
+    private fun showVerificationSentDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.signup_verification_title)
+            .setMessage(R.string.signup_verification_message)
+            .setPositiveButton(R.string.signup_verification_ok) { dialog, _ ->
+                dialog.dismiss()
+                findNavController().navigate(R.id.action_signUpFragment_to_logInFragment)
+            }
+            .setCancelable(false)
+            .show()
     }
 
     override fun onDestroyView() {

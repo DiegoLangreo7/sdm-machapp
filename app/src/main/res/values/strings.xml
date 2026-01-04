@@ -11,6 +11,11 @@
     <string name="login_hint_password">Password</string>
     <string name="login_button_login">Log In</string>
     <string name="login_prompt_signup">Don\'t have an account? Sign up</string>
+    <string name="login_verification_required_title">Email not verified</string>
+    <string name="login_verification_required_message">You must verify your email address before logging in. Check your inbox and click the verification link.</string>
+    <string name="login_verification_resend">Resend email</string>
+    <string name="login_verification_cancel">Cancel</string>
+    <string name="login_verification_resent">Verification email has been resent</string>
 
     <!--  sign up-->
     <string name="signup_title">Create Account</string>
@@ -18,6 +23,9 @@
     <string name="signup_hint_username">Username</string>
     <string name="signup_button_signup">Sign Up</string>
     <string name="signup_prompt_signin">Already have an account? Sign In</string>
+    <string name="signup_verification_title">Verify your email</string>
+    <string name="signup_verification_message">We\'ve sent a verification email to your email address. Please check your inbox (and spam) and confirm your email to log in.</string>
+    <string name="signup_verification_ok">Understood</string>
 
     <!-- main menu -->
     <string name="main_menu_welcome">Welcome...</string>

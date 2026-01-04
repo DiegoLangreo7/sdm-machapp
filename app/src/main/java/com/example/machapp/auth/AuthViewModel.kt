@@ -19,7 +19,9 @@ enum class AuthResult {
     SUCCESS,
     FAIL_EMAIL_EXISTS,
     FAIL_INVALID_CREDENTIALS,
-    FAIL_UNKNOWN
+    FAIL_UNKNOWN,
+    SUCCESS_VERIFICATION_SENT,
+    FAIL_EMAIL_NOT_VERIFIED
 }
 
 class AuthViewModel(
@@ -40,7 +42,14 @@ class AuthViewModel(
                 val firebaseUser = authResultTask.user
 
                 if (firebaseUser != null) {
-                    // Guardar el UID en el SessionManager (ahora acepta String)
+                    // Verificar si el email está confirmado
+                    if (!firebaseUser.isEmailVerified) {
+                        auth.signOut()  // Cerrar sesión si no está verificado
+                        _authResult.postValue(AuthResult.FAIL_EMAIL_NOT_VERIFIED)
+                        return@launch
+                    }
+
+                    // Guardar el UID en el SessionManager
                     sessionManager.saveUserId(firebaseUser.uid)
                     _authResult.postValue(AuthResult.SUCCESS)
                 } else {
@@ -65,7 +74,10 @@ class AuthViewModel(
                 if (firebaseUser != null) {
                     val uid = firebaseUser.uid
 
-                    // 2. Crear objeto User con el mismo ID que Auth
+                    // 2. Enviar email de verificación
+                    firebaseUser.sendEmailVerification().await()
+
+                    // 3. Crear objeto User con el mismo ID que Auth
                     val newUser = User(
                         id = uid,
                         fullName = fullName,
@@ -75,17 +87,36 @@ class AuthViewModel(
                         activeWorkOutId = null
                     )
 
-                    // 3. Guardar datos adicionales en Firestore (colección "users", documento UID)
+                    // 4. Guardar datos adicionales en Firestore
                     db.collection("users").document(uid).set(newUser).await()
 
-                    // 4. Guardar sesión local
-                    sessionManager.saveUserId(uid)
-                    _authResult.postValue(AuthResult.SUCCESS)
+                    // 5. Cerrar sesión - el usuario debe verificar su email primero
+                    auth.signOut()
+
+                    _authResult.postValue(AuthResult.SUCCESS_VERIFICATION_SENT)
                 } else {
                     _authResult.postValue(AuthResult.FAIL_UNKNOWN)
                 }
             } catch (e: FirebaseAuthUserCollisionException) {
                 _authResult.postValue(AuthResult.FAIL_EMAIL_EXISTS)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+            }
+        }
+    }
+
+    fun resendVerificationEmail(email: String, pass: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val authResultTask = auth.signInWithEmailAndPassword(email, pass).await()
+                val firebaseUser = authResultTask.user
+
+                if (firebaseUser != null && !firebaseUser.isEmailVerified) {
+                    firebaseUser.sendEmailVerification().await()
+                    auth.signOut()
+                    _authResult.postValue(AuthResult.SUCCESS_VERIFICATION_SENT)
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 _authResult.postValue(AuthResult.FAIL_UNKNOWN)
