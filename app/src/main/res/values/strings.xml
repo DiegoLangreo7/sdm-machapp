@@ -152,6 +152,7 @@
     <string name="progress_height_title">Height</string>
     <string name="progress_height_hint">Height in cm</string>
     <string name="progress_chart_label_weight">Weight</string>
+    <string name="progress_chart_label_percent_change">this month</string>
 
     <!-- MESSAGES & DIALOGS -->
     <string name="error_invalid_height">Invalid height</string>

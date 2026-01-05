@@ -151,6 +151,7 @@
     <string name="progress_height_title">Altura</string>
     <string name="progress_height_hint">Altura en cm</string>
     <string name="progress_chart_label_weight">Peso</string>
+    <string name="progress_chart_label_percent_change">este mes</string>
 
     <!-- MENSAJES Y DIÁLOGOS -->
     <string name="error_invalid_height">Altura inválida</string>

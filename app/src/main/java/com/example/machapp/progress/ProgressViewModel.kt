@@ -44,8 +44,8 @@ class ProgressViewModel(
     private val _bmiValue = MutableLiveData<Double?>()
     val bmiValue: LiveData<Double?> = _bmiValue
 
-    private val _bmiStatus = MutableLiveData<String?>()
-    val bmiStatus: LiveData<String?> = _bmiStatus
+    private val _bmiStatus = MutableLiveData<Int?>()
+    val bmiStatus: LiveData<Int?> = _bmiStatus
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
@@ -275,10 +275,10 @@ class ProgressViewModel(
         _bmiValue.postValue(bmi)
 
         val status = when {
-            bmi < 18.5 -> context.getString(R.string.bmi_status_underweight)
-            bmi < 24.9 -> context.getString(R.string.bmi_status_normal)
-            bmi < 29.9 -> context.getString(R.string.bmi_status_overweight)
-            else -> context.getString(R.string.bmi_status_obesity)
+            bmi < 18.5 -> R.string.bmi_status_underweight
+            bmi < 24.9 -> R.string.bmi_status_normal
+            bmi < 29.9 -> R.string.bmi_status_overweight
+            else -> R.string.bmi_status_obesity
         }
         _bmiStatus.postValue(status)
 
