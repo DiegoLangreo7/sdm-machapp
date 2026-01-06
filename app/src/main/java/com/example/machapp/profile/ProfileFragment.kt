@@ -1,15 +1,12 @@
 package com.example.machapp.profile
 
-import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import coil.load
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentProfileBinding
@@ -27,7 +24,7 @@ class ProfileFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -35,16 +32,6 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.profileImageUri.observe(viewLifecycleOwner) { uriString ->
-            if (uriString != null) {
-                binding.profileImage.load(Uri.parse(uriString)) {
-                    placeholder(R.drawable.baseline_account_circle_24)
-                    error(R.drawable.baseline_account_circle_24)
-                }
-            } else {
-                binding.profileImage.setImageResource(R.drawable.baseline_account_circle_24)
-            }
-        }
 
         viewModel.currentUser.observe(viewLifecycleOwner) { user ->
             if (user != null) {
@@ -54,7 +41,7 @@ class ProfileFragment : Fragment() {
                 if (isAdded) {
                     try {
                         findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
-                    } catch (e: Exception) { }
+                    } catch (_: Exception) { }
                 }
             }
         }
