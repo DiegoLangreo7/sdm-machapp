@@ -26,10 +26,6 @@ import java.util.Date
 import java.util.Locale
 
 // Imports necesarios para el sensor
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.content.Context
 import android.Manifest
 import android.content.Intent
@@ -47,7 +43,7 @@ class ProgressFragment : Fragment() {
     // Inyección manual del VM factory
     private val viewModel: ProgressViewModel by viewModels {
         val app = requireActivity().application as MachApp
-        ProgressViewModelFactory(app.sessionManager)
+        ProgressViewModelFactory(app.sessionManager, requireContext().applicationContext)
     }
 
     private val df = DecimalFormat("#.0")
@@ -262,7 +258,7 @@ class ProgressFragment : Fragment() {
         // Cambio porcentual (mes)
         viewModel.weightChangePercent.observe(viewLifecycleOwner) { percent ->
             val sign = if (percent > 0) "+" else ""
-            binding.tvPesoCambio.text = "$sign${df.format(percent)}% este mes"
+            binding.tvPesoCambio.text = "$sign${df.format(percent)}% " + getString(R.string.progress_chart_label_percent_change)
         }
 
         // Observar cambio total
@@ -297,29 +293,21 @@ class ProgressFragment : Fragment() {
             }
         }
 
-        viewModel.bmiStatus.observe(viewLifecycleOwner) { statusRaw ->
-            if (statusRaw != null) {
-                val statusText = when (statusRaw) {
-                    "Peso Normal" -> getString(R.string.bmi_status_normal)
-                    "Sobrepeso" -> getString(R.string.bmi_status_overweight)
-                    "Obesidad" -> getString(R.string.bmi_status_obesity)
-                    "Bajo Peso" -> getString(R.string.bmi_status_underweight)
-                    else -> statusRaw
-                }
-
+        viewModel.bmiStatus.observe(viewLifecycleOwner) { statusResId ->
+            if (statusResId != null) {
+                val statusText = getString(statusResId)
                 binding.tvIMCEstado.text = statusText
 
-                val color = when (statusRaw) {
-                    "Peso Normal" -> Color.parseColor("#4CAF50")
-                    "Sobrepeso" -> Color.parseColor("#FF9800")
-                    "Obesidad" -> Color.RED
+                val color = when (statusResId) {
+                    R.string.bmi_status_normal -> Color.parseColor("#4CAF50")
+                    R.string.bmi_status_overweight -> Color.parseColor("#FF9800")
+                    R.string.bmi_status_obesity -> Color.RED
                     else -> Color.BLUE
                 }
-
                 binding.tvIMCEstado.background.mutate().setTint(color)
 
-                binding.tvIMCDescripcion.text = when(statusRaw) {
-                    "Peso Normal" -> getString(R.string.progress_bmi_description_normal)
+                binding.tvIMCDescripcion.text = when (statusResId) {
+                    R.string.bmi_status_normal -> getString(R.string.progress_bmi_description_normal)
                     else -> getString(R.string.bmi_description_generic, statusText)
                 }
             }
@@ -458,11 +446,14 @@ class ProgressFragment : Fragment() {
     }
 }
 
-class ProgressViewModelFactory(private val sessionManager: com.example.machapp.data.SessionManager) : androidx.lifecycle.ViewModelProvider.Factory {
+class ProgressViewModelFactory(
+    private val sessionManager: com.example.machapp.data.SessionManager,
+    private val context: android.content.Context
+) : androidx.lifecycle.ViewModelProvider.Factory {
     override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(ProgressViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return ProgressViewModel(sessionManager) as T
+            return ProgressViewModel(sessionManager, context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

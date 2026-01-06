@@ -11,11 +11,16 @@ import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentLogInBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class LogInFragment : Fragment() {
 
     private var _binding: FragmentLogInBinding? = null
     private val binding get() = _binding!!
+
+    // Guardamos las credenciales para poder reenviar el email si es necesario
+    private var lastEmail: String = ""
+    private var lastPassword: String = ""
 
     // Inyectar el ViewModel
     private val viewModel: AuthViewModel by viewModels {
@@ -45,9 +50,16 @@ class LogInFragment : Fragment() {
                     binding.emailInputLayout.error = getString(R.string.login_invalid_credentials)
                     binding.passwordInputLayout.error = " "
                 }
-                else -> {
+                AuthResult.FAIL_EMAIL_NOT_VERIFIED -> {
+                    showEmailNotVerifiedDialog()
+                }
+                AuthResult.SUCCESS_VERIFICATION_SENT -> {
+                    Toast.makeText(context, R.string.login_verification_resent, Toast.LENGTH_LONG).show()
+                }
+                AuthResult.FAIL_UNKNOWN -> {
                     binding.emailInputLayout.error = getString(R.string.login_error_unknown)
                 }
+                else -> { }
             }
         }
 
@@ -60,6 +72,10 @@ class LogInFragment : Fragment() {
             if (!validateFields(email, password)) {
                 return@setOnClickListener
             }
+
+            // Guardar credenciales por si necesitamos reenviar verificación
+            lastEmail = email
+            lastPassword = password
 
             // --- Lógica de LOGIN REAL ---
             viewModel.login(email, password)
@@ -89,6 +105,24 @@ class LogInFragment : Fragment() {
         }
 
         return isValid
+    }
+
+    private fun showEmailNotVerifiedDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.login_verification_required_title)
+            .setMessage(R.string.login_verification_required_message)
+            .setPositiveButton(R.string.login_verification_resend) { dialog, _ ->
+                dialog.dismiss()
+                // Reenviar email de verificación
+                if (lastEmail.isNotEmpty() && lastPassword.isNotEmpty()) {
+                    viewModel.resendVerificationEmail(lastEmail, lastPassword)
+                }
+            }
+            .setNegativeButton(R.string.login_verification_cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setCancelable(true)
+            .show()
     }
 
     override fun onDestroyView() {
