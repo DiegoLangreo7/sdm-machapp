@@ -43,9 +43,6 @@ class ProfileViewModel(
     private val _currentUser = MutableLiveData<User?>()
     val currentUser: LiveData<User?> = _currentUser
 
-    private val _profileImageUri = MutableLiveData<String?>()
-    val profileImageUri: LiveData<String?> = _profileImageUri
-
     private val _updateResult = MutableLiveData<UpdateResult?>()
     val updateResult: LiveData<UpdateResult?> = _updateResult
 
@@ -62,9 +59,6 @@ class ProfileViewModel(
             userCache = null
             return
         }
-
-        val imageUri = sessionManager.getProfileImageUri(userId)
-        _profileImageUri.postValue(imageUri)
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -84,32 +78,31 @@ class ProfileViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 Log.d("ProfileViewModel", "═══════════════════════════════════")
-                Log.d("ProfileViewModel", "🚪 Iniciando logout...")
+                Log.d("ProfileViewModel", "Iniciando logout...")
 
                 // PASO 1: Detener el servicio de pasos
-                Log.d("ProfileViewModel", "📍 Paso 1: Deteniendo servicio de pasos")
+                Log.d("ProfileViewModel", "Paso 1: Deteniendo servicio de pasos")
                 stopStepCounterService()
 
                 // PASO 2: Esperar un poco para que el servicio se detenga
                 delay(500)
 
                 // PASO 3: Limpiar sesión (esto hará que validateSession detecte null)
-                Log.d("ProfileViewModel", "📍 Paso 2: Limpiando sesión")
+                Log.d("ProfileViewModel", "Paso 2: Limpiando sesión")
                 sessionManager.clear()
 
                 // PASO 4: Cerrar sesión de Firebase Auth
-                Log.d("ProfileViewModel", "📍 Paso 3: Cerrando sesión de Firebase")
+                Log.d("ProfileViewModel", "Paso 3: Cerrando sesión de Firebase")
                 auth.signOut()
 
                 // PASO 5: Limpiar datos locales
                 userCache = null
                 _currentUser.postValue(null)
-                _profileImageUri.postValue(null)
 
-                Log.d("ProfileViewModel", "✅ Logout completado")
+                Log.d("ProfileViewModel", "Logout completado")
                 Log.d("ProfileViewModel", "═══════════════════════════════════")
             } catch (e: Exception) {
-                Log.e("ProfileViewModel", "❌ Error durante logout", e)
+                Log.e("ProfileViewModel", "Error durante logout", e)
             }
         }
     }
@@ -125,13 +118,6 @@ class ProfileViewModel(
         }
     }
 
-    fun updateProfileImage(uri: String) {
-        val userId = sessionManager.getUserId()
-        if (!userId.isNullOrEmpty()) {
-            sessionManager.saveProfileImageUri(uri, userId)
-            _profileImageUri.postValue(uri)
-        }
-    }
 
     fun updateUserProfile(fullName: String, username: String) {
         val userId = sessionManager.getUserId() ?: return
@@ -177,7 +163,6 @@ class ProfileViewModel(
                 // 3. Actualizar Firestore inmediatamente
                 db.collection("users").document(userId).update("email", newEmail).await()
 
-                // Actualizar caché
                 val updatedUser = userCache?.copy(email = newEmail)
                 userCache = updatedUser
                 _currentUser.postValue(updatedUser)

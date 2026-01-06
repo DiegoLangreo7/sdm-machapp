@@ -19,5 +19,5 @@ data class Exercise(
     val durationMinutes: Int = 0,      // Solo para tipo TIME
     val imagenUrl: String = "",
     val workoutId: String = "",
-    val dayCode: String = ""           // p.ej. "MON","TUE","WED","THU","FRI","SAT","SUN"
-) : Parcelable
+    val dayCode: String = "")
+    : Parcelable
