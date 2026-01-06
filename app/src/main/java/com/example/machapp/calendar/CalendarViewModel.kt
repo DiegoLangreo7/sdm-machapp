@@ -20,6 +20,12 @@ class CalendarViewModel : ViewModel() {
     private val _doneMap = MutableLiveData<Map<String, Boolean>>(emptyMap())
     val doneMap: LiveData<Map<String, Boolean>> = _doneMap
 
+    private val _progressData = MutableLiveData<ProgressData>()
+    val progressData: LiveData<ProgressData> = _progressData
+
+    private var currentDayCode: String = ""
+    private var currentDateKey: String = ""
+
     fun loadForUser(userId: String) {
         firestore.collection("users")
             .document(userId)
@@ -55,6 +61,7 @@ class CalendarViewModel : ViewModel() {
     }
 
     fun loadDoneStatus(userId: String, dateKey: String) {
+        currentDateKey = dateKey
         firestore.collection("users")
             .document(userId)
             .collection("exerciseStatus")
@@ -65,6 +72,7 @@ class CalendarViewModel : ViewModel() {
                     it.id to (it.getBoolean("done") == true)
                 }
                 _doneMap.value = map
+                calculateProgress()
             }
     }
 
@@ -91,5 +99,42 @@ class CalendarViewModel : ViewModel() {
         val current = _doneMap.value?.toMutableMap() ?: mutableMapOf()
         current[docId] = done
         _doneMap.value = current
+        calculateProgress()
+    }
+
+    fun setCurrentDayCode(dayCode: String) {
+        currentDayCode = dayCode
+        calculateProgress()
+    }
+
+    private fun calculateProgress() {
+        val allExercises = _exercises.value ?: emptyList()
+        val doneMap = _doneMap.value ?: emptyMap()
+
+        // Filtrar solo los ejercicios del día actual
+        val todayExercises = allExercises.filter {
+            it.dayCode.equals(currentDayCode, ignoreCase = true)
+        }
+
+        val totalExercises = todayExercises.size
+        if (totalExercises == 0) {
+            _progressData.value = ProgressData(0, 0, 0, false)
+            return
+        }
+
+        val completedExercises = todayExercises.count { exercise ->
+            val key = "${currentDateKey}_${exercise.id}"
+            doneMap[key] == true
+        }
+
+        val progressPercentage = ((completedExercises.toFloat() / totalExercises) * 100).toInt()
+        val isCompleted = completedExercises == totalExercises
+
+        _progressData.value = ProgressData(
+            completedExercises = completedExercises,
+            totalExercises = totalExercises,
+            progressPercentage = progressPercentage,
+            isCompleted = isCompleted
+        )
     }
 }

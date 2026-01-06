@@ -23,6 +23,7 @@ class ExerciseChallengeAdapter(
         val tvDescription: TextView = view.findViewById(R.id.tvExerciseDescription)
         val ivImage: ImageView = view.findViewById(R.id.ivExercisePhoto)
         val cbDone: CheckBox = view.findViewById(R.id.cbDone)
+        val cardView: View = view.findViewById(R.id.cardExercise)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -48,6 +49,13 @@ class ExerciseChallengeAdapter(
         holder.cbDone.isChecked = doneMap[key] == true
         holder.cbDone.setOnCheckedChangeListener { _, checked ->
             onCheckedChanged(exercise, checked)
+        }
+
+        holder.cardView.setOnClickListener {
+            holder.cbDone.isChecked = !holder.cbDone.isChecked
+        }
+
+        holder.cbDone.setOnClickListener {
         }
     }
 

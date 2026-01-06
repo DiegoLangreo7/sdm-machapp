@@ -2,18 +2,18 @@ package com.example.machapp.calendar
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import coil.load
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.workout.Exercise
@@ -21,26 +21,33 @@ import com.example.machapp.workout.WorkOut
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import kotlin.math.abs
 
 class CalendarFragment : Fragment() {
 
-    private lateinit var tvHeader: TextView
+    private lateinit var headerContainer: LinearLayout
+    private lateinit var tvHeaderText: TextView
+    private lateinit var ivHeaderIcon: ImageView
     private lateinit var tvSelectedDate: TextView
-    private lateinit var svExercises: ScrollView
-    private lateinit var llExercisesContainer: LinearLayout
+    private lateinit var btnPrevDay: ImageButton
+    private lateinit var btnNextDay: ImageButton
+    private lateinit var rvExercises: RecyclerView
+    private lateinit var emptyStateView: LinearLayout
+    private lateinit var progressBar: ProgressBar
+    private lateinit var tvProgressLabel: TextView
+    private lateinit var ivDayCompleted: ImageView
+    private lateinit var progressContainer: LinearLayout
 
     private var selectedDayMillis: Long = System.currentTimeMillis()
     private var userId: String? = null
-    private var currentExercises: List<Exercise> = emptyList()
 
+    // Lista completa de ejercicios cargada
+    private var allExercises: List<Exercise> = emptyList()
     private var activeWorkout: WorkOut? = null
 
-    private var downX = 0f
-    private var downY = 0f
-    private val swipeThresholdPx = 120
-
     private val viewModel: CalendarViewModel by viewModels()
+
+    // Instancia del adapter (se recreará al cambiar fecha para simplificar actualización de keys)
+    private var adapter: ExerciseChallengeAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,62 +58,148 @@ class CalendarFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        tvHeader = view.findViewById(R.id.tvHeader)
+        // Bind Views
+        headerContainer = view.findViewById(R.id.tvHeader)
+        tvHeaderText = view.findViewById(R.id.tvHeaderText)
+        ivHeaderIcon = view.findViewById(R.id.ivHeaderIcon)
         tvSelectedDate = view.findViewById(R.id.tvSelectedDate)
-        svExercises = view.findViewById(R.id.svExercises)
-        llExercisesContainer = view.findViewById(R.id.llExercisesContainer)
+        btnPrevDay = view.findViewById(R.id.btnPrevDay)
+        btnNextDay = view.findViewById(R.id.btnNextDay)
+        rvExercises = view.findViewById(R.id.rvExercises)
+        emptyStateView = view.findViewById(R.id.emptyStateView)
+        progressBar = view.findViewById(R.id.progressBar)
+        tvProgressLabel = view.findViewById(R.id.tvProgressLabel)
+        ivDayCompleted = view.findViewById(R.id.ivDayCompleted)
+        progressContainer = view.findViewById(R.id.progressContainer)
+
+        // Setup RecyclerView
+        rvExercises.layoutManager = LinearLayoutManager(requireContext())
+        // Optimizaciones de RecyclerView
+        rvExercises.setHasFixedSize(true)
 
         val app = requireActivity().application as MachApp
         userId = app.sessionManager.getUserId()
 
         updateSelectedDateLabel()
 
-        svExercises.setOnTouchListener { _, event ->
-            handleSwipe(event)
-            false
+        // Navegación Fechas
+        btnPrevDay.setOnClickListener { changeDay(-1) }
+        btnNextDay.setOnClickListener { changeDay(1) }
+
+        headerContainer.setOnClickListener {
+            if (activeWorkout != null) {
+                // Si hay rutina activa, ir a los detalles
+                val args = Bundle().apply { putParcelable("arg_workout", activeWorkout) }
+                findNavController().navigate(R.id.workOutDetailsFragment, args)
+            } else {
+                // Si no hay rutina activa, ir al fragmento de rutinas para elegir una
+                findNavController().navigate(R.id.workOutFragment)
+            }
         }
 
         userId?.let { viewModel.loadForUser(it) }
 
-        viewModel.activeWorkout.observe(viewLifecycleOwner) {workout ->
+        observeViewModel()
+    }
+
+
+    private fun observeViewModel() {
+        viewModel.activeWorkout.observe(viewLifecycleOwner) { workout ->
             activeWorkout = workout
-            tvHeader.text =
-                workout?.workOutName ?: getString(R.string.calendar_header_inactive)
-        }
-        tvHeader.setOnClickListener {
-            val workout = activeWorkout ?: return@setOnClickListener
-
-            val args = Bundle().apply {
-                putParcelable("arg_workout", workout)
+            if (workout != null) {
+                tvHeaderText.text = getString(R.string.calendar_header_active, workout.workOutName)
+                ivHeaderIcon.visibility = View.VISIBLE
+            } else {
+                tvHeaderText.text = getString(R.string.calendar_header_inactive)
+                ivHeaderIcon.visibility = View.VISIBLE
             }
-
-            findNavController().navigate(
-                R.id.workOutDetailsFragment,
-                args
-            )
         }
 
         viewModel.exercises.observe(viewLifecycleOwner) {
-            currentExercises = it
-            refreshDay()
+            allExercises = it
+            refreshDayData()
         }
 
-        viewModel.doneMap.observe(viewLifecycleOwner) {
-            renderExercises()
+        viewModel.doneMap.observe(viewLifecycleOwner) { doneMap ->
+            if (adapter != null) {
+                setupAdapter(doneMap)
+            }
+        }
+
+        viewModel.progressData.observe(viewLifecycleOwner) { progressData ->
+            updateProgressUI(progressData)
         }
     }
 
-    private fun refreshDay() {
-        val dateKey = dateKey(selectedDayMillis)
-        userId?.let { viewModel.loadDoneStatus(it, dateKey) }
-        renderExercises()
-    }
-
-    private fun renderExercises() {
-        llExercisesContainer.removeAllViews()
-
+    private fun changeDay(offset: Int) {
         val cal = Calendar.getInstance().apply { timeInMillis = selectedDayMillis }
-        val dayCode = when (cal.get(Calendar.DAY_OF_WEEK)) {
+        cal.add(Calendar.DAY_OF_YEAR, offset)
+        selectedDayMillis = cal.timeInMillis
+
+        updateSelectedDateLabel()
+        refreshDayData()
+    }
+
+    private fun refreshDayData() {
+        val dateKey = dateKey(selectedDayMillis)
+        val dayCode = getDayCode(selectedDayMillis)
+
+        viewModel.setCurrentDayCode(dayCode)
+
+        userId?.let { viewModel.loadDoneStatus(it, dateKey) }
+
+        val todaysExercises = allExercises.filter { it.dayCode.equals(dayCode, true) }
+
+        updateUI(todaysExercises)
+    }
+
+    private fun updateUI(exercises: List<Exercise>) {
+        if (exercises.isEmpty()) {
+            rvExercises.visibility = View.GONE
+            emptyStateView.visibility = View.VISIBLE
+            progressContainer.visibility = View.GONE
+        } else {
+            rvExercises.visibility = View.VISIBLE
+            emptyStateView.visibility = View.GONE
+            progressContainer.visibility = View.VISIBLE
+            setupAdapter(viewModel.doneMap.value ?: emptyMap(), exercises)
+        }
+    }
+
+    private fun setupAdapter(doneMap: Map<String, Boolean>, exercisesList: List<Exercise>? = null) {
+        val currentList = exercisesList ?: (adapter?.let {
+            val dayCode = getDayCode(selectedDayMillis)
+            allExercises.filter { it.dayCode.equals(dayCode, true) }
+        } ?: emptyList())
+
+        if (currentList.isEmpty()) return
+
+        val dateKey = dateKey(selectedDayMillis)
+
+        // Guardar la posición actual del scroll antes de actualizar el adapter
+        val layoutManager = rvExercises.layoutManager as? LinearLayoutManager
+        val scrollPosition = layoutManager?.findFirstVisibleItemPosition() ?: 0
+        val scrollOffset = layoutManager?.findViewByPosition(scrollPosition)?.top ?: 0
+
+        adapter = ExerciseChallengeAdapter(
+            exercises = currentList,
+            dateKey = dateKey,
+            doneMap = doneMap,
+            onCheckedChanged = { exercise, isChecked ->
+                userId?.let { uid ->
+                    viewModel.saveDoneStatus(uid, dateKey, exercise.id, isChecked)
+                }
+            }
+        )
+        rvExercises.adapter = adapter
+
+        // Restaurar la posición del scroll después de actualizar el adapter
+        layoutManager?.scrollToPositionWithOffset(scrollPosition, scrollOffset)
+    }
+
+    private fun getDayCode(millis: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = millis }
+        return when (cal.get(Calendar.DAY_OF_WEEK)) {
             Calendar.MONDAY -> "MON"
             Calendar.TUESDAY -> "TUE"
             Calendar.WEDNESDAY -> "WED"
@@ -116,92 +209,30 @@ class CalendarFragment : Fragment() {
             Calendar.SUNDAY -> "SUN"
             else -> ""
         }
-
-        val dateKey = dateKey(selectedDayMillis)
-        val inflater = LayoutInflater.from(requireContext())
-
-        currentExercises
-            .filter { it.dayCode.equals(dayCode, true) }
-            .forEach { ex ->
-                val item = inflater.inflate(
-                    R.layout.item_exercise_calendar,
-                    llExercisesContainer,
-                    false
-                )
-
-                val tvName = item.findViewById<TextView>(R.id.tvExerciseName)
-                val tvDesc = item.findViewById<TextView>(R.id.tvExerciseDescription)
-                val ivPhoto = item.findViewById<ImageView>(R.id.ivExercisePhoto)
-                val cbDone = item.findViewById<CheckBox>(R.id.cbDone)
-
-                tvName.text = ex.title
-                tvDesc.text = buildExerciseDescription(ex)
-
-                ivPhoto.load(ex.imagenUrl)
-
-                val key = "${dateKey}_${ex.id}"
-                cbDone.setOnCheckedChangeListener(null)
-                cbDone.isChecked = viewModel.doneMap.value?.get(key) == true
-                cbDone.setOnCheckedChangeListener { _, checked ->
-                    userId?.let {
-                        viewModel.saveDoneStatus(it, dateKey, ex.id, checked)
-                    }
-                }
-
-                llExercisesContainer.addView(item)
-            }
-    }
-
-    private fun buildExerciseDescription(exercise: Exercise): String {
-        return if (exercise.exerciseType == "TIME") {
-            "${exercise.durationMinutes} min"
-        } else {
-            val seriesPart = "${exercise.sets}x${exercise.repsPerSet}"
-            val restPart =
-                if (exercise.restSeconds > 0) " · descanso ${exercise.restSeconds} s" else ""
-            seriesPart + restPart
-        }
-    }
-
-    private fun handleSwipe(event: MotionEvent) {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
-            }
-            MotionEvent.ACTION_UP -> {
-                val diffX = event.x - downX
-                val diffY = event.y - downY
-                if (abs(diffX) > abs(diffY) && abs(diffX) > swipeThresholdPx) {
-                    if (diffX < 0) goToNextDay() else goToPreviousDay()
-                }
-            }
-        }
-    }
-
-    private fun goToPreviousDay() {
-        selectedDayMillis = Calendar.getInstance().apply {
-            timeInMillis = selectedDayMillis
-            add(Calendar.DAY_OF_YEAR, -1)
-        }.timeInMillis
-        updateSelectedDateLabel()
-        refreshDay()
-    }
-
-    private fun goToNextDay() {
-        selectedDayMillis = Calendar.getInstance().apply {
-            timeInMillis = selectedDayMillis
-            add(Calendar.DAY_OF_YEAR, 1)
-        }.timeInMillis
-        updateSelectedDateLabel()
-        refreshDay()
     }
 
     private fun updateSelectedDateLabel() {
-        val sdf = SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault())
-        tvSelectedDate.text = sdf.format(selectedDayMillis)
+        val sdf = SimpleDateFormat("EEEE, dd MMM yyyy", Locale.getDefault())
+        val dateStr = sdf.format(selectedDayMillis)
+        tvSelectedDate.text = dateStr.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
     }
 
     private fun dateKey(millis: Long): String =
         SimpleDateFormat("yyyyMMdd", Locale.US).format(millis)
+
+    private fun updateProgressUI(progressData: ProgressData) {
+        // Actualizar la barra de progreso y el estado de completado del día
+        progressBar.progress = progressData.progressPercentage
+        tvProgressLabel.text = getString(
+            R.string.calendar_progress_format,
+            progressData.completedExercises,
+            progressData.totalExercises
+        )
+
+        if (progressData.isCompleted && progressData.totalExercises > 0) {
+            ivDayCompleted.visibility = View.VISIBLE
+        } else {
+            ivDayCompleted.visibility = View.GONE
+        }
+    }
 }

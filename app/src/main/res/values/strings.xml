@@ -187,8 +187,13 @@
 
     <!-- calendar -->
     <string name="calendar_login_prompt">Log in to see your routine on the calendar.</string>
-    <string name="calendar_header_active">Active workout: %1$s (tap to view details)</string>
-    <string name="calendar_header_inactive">No active workout (tap to choose one)</string>
+    <string name="calendar_header_active">Active workout: %1$s</string>
+    <string name="calendar_header_inactive">No active workout</string>
+    <string name="calendar_previous_day">Previous day</string>
+    <string name="calendar_next_day">Next day</string>
+    <string name="calendar_empty_state">Rest / No exercises</string>
+    <string name="calendar_progress_format">%1$d / %2$d exercises</string>
+    <string name="calendar_day_completed">Day completed!</string>
 
     <!-- headers -->
     <string name="activity_title_workouts">Workouts</string>

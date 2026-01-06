@@ -1,37 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardExercise"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
-    app:cardUseCompatPadding="true"
-    app:cardElevation="2dp">
+    android:layout_marginHorizontal="8dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/md_theme_outline"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/md_theme_surface"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="16dp">
 
-        <ImageView
-            android:id="@+id/ivExercisePhoto"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@android:color/darker_gray"
-            android:clipToOutline="true"
-            android:contentDescription="@string/exercise_image"
-            android:scaleType="centerCrop"
-            android:src="@android:drawable/ic_menu_gallery" />
+        <androidx.cardview.widget.CardView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="@color/md_theme_surfaceVariant">
 
-        <!-- Nombre + descripción -->
+            <ImageView
+                android:id="@+id/ivExercisePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/exercise_image"
+                android:scaleType="centerCrop"
+                android:src="@drawable/baseline_fitness_center_24" />
+        </androidx.cardview.widget.CardView>
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -41,27 +52,34 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="Push ups"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:text="Press de Banca Inclinado" />
 
             <TextView
                 android:id="@+id/tvExerciseDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp"
-                tools:text="3x12 · descanso 60 s" />
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="14sp"
+                tools:text="4 series x 12 reps · 60s descanso" />
         </LinearLayout>
 
         <CheckBox
             android:id="@+id/cbDone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/mark_as_done" />
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:contentDescription="@string/mark_as_done"
+            android:button="@drawable/custom_checkbox_selector"
+            android:background="@android:color/transparent" />
 
     </LinearLayout>
 
