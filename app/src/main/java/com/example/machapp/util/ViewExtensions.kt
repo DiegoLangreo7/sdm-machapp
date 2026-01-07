@@ -1,4 +1,4 @@
-package com.example.machapp // Asegúrate de que sea tu paquete
+package com.example.machapp.util
 
 import android.graphics.LinearGradient
 import android.graphics.Shader

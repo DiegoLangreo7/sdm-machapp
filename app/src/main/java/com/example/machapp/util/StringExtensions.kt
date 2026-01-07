@@ -48,10 +48,3 @@ fun String.toTypeCode(context: Context): String {
     return if (index >= 0) codes[index] else this.uppercase().replace(" ", "_")
 }
 
-fun String.toDayCode(context: Context): String {
-    val codes = context.resources.getStringArray(R.array.day_codes)
-    val labels = context.resources.getStringArray(R.array.day_labels)
-    val index = labels.indexOfFirst { it.equals(this, ignoreCase = true) }
-    return if (index >= 0) codes[index] else this.take(3).uppercase()
-}
-

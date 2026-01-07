@@ -191,8 +191,7 @@ class ProfileViewModel(
     }
 
     fun updatePassword(oldPassword: String, newPassword: String) {
-        val firebaseUser = auth.currentUser
-        if (firebaseUser == null) return
+        val firebaseUser = auth.currentUser ?: return
 
         if (oldPassword == newPassword) {
             viewModelScope.launch {

@@ -12,7 +12,7 @@ import com.example.machapp.MachApp
 import com.example.machapp.profile.ProfileViewModel
 import com.example.machapp.profile.ProfileViewModelFactory
 import com.example.machapp.R
-import com.example.machapp.setGradientText
+import com.example.machapp.util.setGradientText
 import kotlinx.coroutines.launch
 
 class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {

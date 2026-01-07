@@ -6,7 +6,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class Exercise(
     var id: String = "",
-    val title: String = "",            // NO normalizado (nombre libre)
+    val title: String = "",
     val exerciseType: String = "REPS", // "REPS" o "TIME"
     val sets: Int = 0,
     val repsPerSet: Int = 0,

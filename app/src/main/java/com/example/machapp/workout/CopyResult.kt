@@ -6,13 +6,13 @@ package com.example.machapp.workout
  */
 sealed class CopyResult {
     /** La rutina se copió exitosamente */
-    object Success : CopyResult()
+    data object Success : CopyResult()
 
     /** El usuario intentó copiar su propia rutina */
-    object AlreadyOwned : CopyResult()
+    data object AlreadyOwned : CopyResult()
 
     /** No se encontró la rutina en Firestore */
-    object NotFound : CopyResult()
+    data object NotFound : CopyResult()
 
     /** Ocurrió un error durante la copia */
     data class Error(val message: String) : CopyResult()

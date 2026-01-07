@@ -60,7 +60,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             if (Build.VERSION.SDK_INT >= 33) {
                 bundle.getParcelable("arg_workout", WorkOut::class.java)
             } else {
-                @Suppress("DEPRECATION") bundle.getParcelable<WorkOut>("arg_workout")
+                @Suppress("DEPRECATION") bundle.getParcelable("arg_workout")
             }
         } ?: run { findNavController().popBackStack(); return }
 

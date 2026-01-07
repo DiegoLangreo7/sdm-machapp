@@ -72,9 +72,9 @@ class WorkOutGroupAdapter(
         fun bind(tituloGrupo: String, entrenamientos: List<WorkOut>) {
             tvTituloGrupo.text = tituloGrupo
 
-            val iconRes = when {
-                tituloGrupo == userGroupKey -> R.drawable.baseline_folder_24
-                tituloGrupo == communityGroupKey -> R.drawable.baseline_people_24
+            val iconRes = when (tituloGrupo) {
+                userGroupKey -> R.drawable.baseline_folder_24
+                communityGroupKey -> R.drawable.baseline_people_24
                 else -> getSectionIcon(tituloGrupo)
             }
             ivSectionIcon.setImageResource(iconRes)

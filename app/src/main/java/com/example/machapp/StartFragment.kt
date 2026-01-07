@@ -4,8 +4,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.example.machapp.auth.AuthViewModel
-import com.example.machapp.data.SessionManager
 import com.google.firebase.auth.FirebaseAuth
 
 class StartFragment : Fragment(R.layout.fragment_empty) {

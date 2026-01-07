@@ -33,7 +33,7 @@ class CalendarViewModel : ViewModel() {
     fun loadForUser(userId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val userDoc = firestore.collection("users")
+                firestore.collection("users")
                     .document(userId)
                     .get()
                     .addOnSuccessListener { userDoc ->
