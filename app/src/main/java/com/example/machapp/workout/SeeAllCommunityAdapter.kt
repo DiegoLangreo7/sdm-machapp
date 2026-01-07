@@ -12,6 +12,10 @@ class SeeAllCommunityAdapter(
 
     private var visible: Boolean = false
 
+    companion object {
+        const val VIEW_TYPE_SEE_ALL = 1003
+    }
+
     fun setVisible(show: Boolean) {
         if (visible != show) {
             visible = show
@@ -20,6 +24,8 @@ class SeeAllCommunityAdapter(
     }
 
     override fun getItemCount(): Int = if (visible) 1 else 0
+
+    override fun getItemViewType(position: Int): Int = VIEW_TYPE_SEE_ALL
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SeeAllVH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_see_all_community, parent, false)
@@ -34,4 +40,3 @@ class SeeAllCommunityAdapter(
         }
     }
 }
-

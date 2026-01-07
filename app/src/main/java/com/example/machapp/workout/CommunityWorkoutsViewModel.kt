@@ -1,7 +1,5 @@
 package com.example.machapp.workout
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -10,6 +8,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class CommunityWorkoutsViewModel(
     private val sessionManager: SessionManager
@@ -18,9 +19,9 @@ class CommunityWorkoutsViewModel(
     private val db = FirebaseFirestore.getInstance()
     private val ADMIN_USER = "XcdFkJB1XfYoPyw4FaMqfK2rlp63"
 
-    private val _allWorkouts = MutableLiveData<List<WorkOut>>()
-    private val _filteredWorkouts = MutableLiveData<List<WorkOut>>()
-    val filteredWorkouts: LiveData<List<WorkOut>> = _filteredWorkouts
+    private val _allWorkouts = MutableStateFlow<List<WorkOut>>(emptyList())
+    private val _filteredWorkouts = MutableStateFlow<List<WorkOut>>(emptyList())
+    val filteredWorkouts: StateFlow<List<WorkOut>> = _filteredWorkouts.asStateFlow()
 
     private var typeFilter: String? = null
     private var difficultyFilter: String? = null
@@ -39,8 +40,8 @@ class CommunityWorkoutsViewModel(
                     it.userId != currentUserId && it.userId != ADMIN_USER && it.isPublic
                 }.sortedByDescending { it.id }
 
-                _allWorkouts.postValue(communityWorkouts)
-                _filteredWorkouts.postValue(communityWorkouts)
+                _allWorkouts.emit(communityWorkouts)
+                _filteredWorkouts.emit(communityWorkouts)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -58,19 +59,21 @@ class CommunityWorkoutsViewModel(
     }
 
     private fun applyFilters() {
-        val workouts = _allWorkouts.value ?: return
+        viewModelScope.launch {
+            val workouts = _allWorkouts.value
 
-        var filtered = workouts
+            var filtered = workouts
 
-        typeFilter?.let { type ->
-            filtered = filtered.filter { it.workoutTypeCode.equals(type, ignoreCase = true) }
+            typeFilter?.let { type ->
+                filtered = filtered.filter { it.workoutTypeCode.equals(type, ignoreCase = true) }
+            }
+
+            difficultyFilter?.let { difficulty ->
+                filtered = filtered.filter { it.hardnessLevelCode.equals(difficulty, ignoreCase = true) }
+            }
+
+            _filteredWorkouts.emit(filtered)
         }
-
-        difficultyFilter?.let { difficulty ->
-            filtered = filtered.filter { it.hardnessLevelCode.equals(difficulty, ignoreCase = true) }
-        }
-
-        _filteredWorkouts.postValue(filtered)
     }
 }
 

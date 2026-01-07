@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentProfileBinding
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
@@ -32,16 +34,18 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
-            if (user != null) {
-                binding.userName.text = user.fullName
-                binding.userNickname.text = "@${user.username}"
-            } else {
-                if (isAdded) {
-                    try {
-                        findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
-                    } catch (_: Exception) { }
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.currentUser.collect { user ->
+                if (user != null) {
+                    binding.userName.text = user.fullName
+                    binding.userNickname.text = "@${user.username}"
+                } else {
+                    if (isAdded) {
+                        try {
+                            findNavController().navigate(R.id.action_profileFragment_to_logInFragment)
+                        } catch (_: Exception) { }
+                    }
                 }
             }
         }

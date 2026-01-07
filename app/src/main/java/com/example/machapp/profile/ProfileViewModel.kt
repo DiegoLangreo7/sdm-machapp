@@ -1,7 +1,5 @@
 package com.example.machapp.profile
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -21,6 +19,12 @@ import android.content.Intent
 import android.util.Log
 import com.example.machapp.services.StepCounterService
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 enum class UpdateResult {
     SUCCESS,
@@ -40,22 +44,24 @@ class ProfileViewModel(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    private val _currentUser = MutableLiveData<User?>()
-    val currentUser: LiveData<User?> = _currentUser
+    private val _currentUser = MutableStateFlow<User?>(null)
+    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
-    private val _updateResult = MutableLiveData<UpdateResult?>()
-    val updateResult: LiveData<UpdateResult?> = _updateResult
+    private val _updateResult = MutableSharedFlow<UpdateResult>()
+    val updateResult: SharedFlow<UpdateResult> = _updateResult.asSharedFlow()
 
     private var userCache: User? = null
 
     // Variable para controlar el estado de carga (útil para bloquear botones)
-    private val _isLoading = MutableLiveData(false)
-    val isLoading: LiveData<Boolean> = _isLoading
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     fun loadCurrentUser() {
         val userId = sessionManager.getUserId()
         if (userId.isNullOrEmpty()) {
-            _currentUser.postValue(null)
+            viewModelScope.launch {
+                _currentUser.emit(null)
+            }
             userCache = null
             return
         }
@@ -67,7 +73,7 @@ class ProfileViewModel(
                 user?.id = document.id
 
                 userCache = user
-                _currentUser.postValue(user)
+                _currentUser.emit(user)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -97,7 +103,7 @@ class ProfileViewModel(
 
                 // PASO 5: Limpiar datos locales
                 userCache = null
-                _currentUser.postValue(null)
+                _currentUser.emit(null)
 
                 Log.d("ProfileViewModel", "Logout completado")
                 Log.d("ProfileViewModel", "═══════════════════════════════════")
@@ -122,8 +128,8 @@ class ProfileViewModel(
     fun updateUserProfile(fullName: String, username: String) {
         val userId = sessionManager.getUserId() ?: return
 
-        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
+            _isLoading.emit(true)
             try {
                 val updates = mapOf(
                     "fullName" to fullName,
@@ -133,13 +139,13 @@ class ProfileViewModel(
 
                 val updatedUser = userCache?.copy(fullName = fullName, username = username)
                 userCache = updatedUser
-                _currentUser.postValue(updatedUser)
-                _updateResult.postValue(UpdateResult.SUCCESS)
+                _currentUser.emit(updatedUser)
+                _updateResult.emit(UpdateResult.SUCCESS)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+                _updateResult.emit(UpdateResult.FAIL_UNKNOWN)
             } finally {
-                _isLoading.postValue(false)
+                _isLoading.emit(false)
             }
         }
     }
@@ -150,8 +156,8 @@ class ProfileViewModel(
 
         if (firebaseUser == null || userId == null) return
 
-        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
+            _isLoading.emit(true)
             try {
                 // 1. Re-autenticar al usuario
                 val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, password)
@@ -165,59 +171,56 @@ class ProfileViewModel(
 
                 val updatedUser = userCache?.copy(email = newEmail)
                 userCache = updatedUser
-                _currentUser.postValue(updatedUser)
+                _currentUser.emit(updatedUser)
 
-                _updateResult.postValue(UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT)
+                _updateResult.emit(UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT)
 
             } catch (e: FirebaseAuthInvalidCredentialsException) {
-                _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
+                _updateResult.emit(UpdateResult.FAIL_WRONG_PASSWORD)
             } catch (e: FirebaseAuthUserCollisionException) {
-                _updateResult.postValue(UpdateResult.FAIL_EMAIL_TAKEN)
+                _updateResult.emit(UpdateResult.FAIL_EMAIL_TAKEN)
             } catch (e: FirebaseAuthRecentLoginRequiredException) {
-                _updateResult.postValue(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
+                _updateResult.emit(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+                _updateResult.emit(UpdateResult.FAIL_UNKNOWN)
             } finally {
-                _isLoading.postValue(false)
+                _isLoading.emit(false)
             }
         }
     }
 
     fun updatePassword(oldPassword: String, newPassword: String) {
-        val firebaseUser = auth.currentUser
-        if (firebaseUser == null) return
+        val firebaseUser = auth.currentUser ?: return
 
         if (oldPassword == newPassword) {
-            _updateResult.postValue(UpdateResult.FAIL_PASSWORD_IS_SAME)
+            viewModelScope.launch {
+                _updateResult.emit(UpdateResult.FAIL_PASSWORD_IS_SAME)
+            }
             return
         }
 
-        _isLoading.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
+            _isLoading.emit(true)
             try {
                 val credential = EmailAuthProvider.getCredential(firebaseUser.email!!, oldPassword)
                 firebaseUser.reauthenticate(credential).await()
 
                 firebaseUser.updatePassword(newPassword).await()
 
-                _updateResult.postValue(UpdateResult.SUCCESS)
+                _updateResult.emit(UpdateResult.SUCCESS)
 
             } catch (e: FirebaseAuthInvalidCredentialsException) {
-                _updateResult.postValue(UpdateResult.FAIL_WRONG_PASSWORD)
+                _updateResult.emit(UpdateResult.FAIL_WRONG_PASSWORD)
             } catch (e: FirebaseAuthRecentLoginRequiredException) {
-                _updateResult.postValue(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
+                _updateResult.emit(UpdateResult.FAIL_RECENT_LOGIN_REQUIRED)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _updateResult.postValue(UpdateResult.FAIL_UNKNOWN)
+                _updateResult.emit(UpdateResult.FAIL_UNKNOWN)
             } finally {
-                _isLoading.postValue(false)
+                _isLoading.emit(false)
             }
         }
-    }
-
-    fun clearUpdateResult() {
-        _updateResult.postValue(null)
     }
 }
 

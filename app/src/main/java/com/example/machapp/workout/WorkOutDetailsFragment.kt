@@ -60,7 +60,7 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
             if (Build.VERSION.SDK_INT >= 33) {
                 bundle.getParcelable("arg_workout", WorkOut::class.java)
             } else {
-                @Suppress("DEPRECATION") bundle.getParcelable<WorkOut>("arg_workout")
+                @Suppress("DEPRECATION") bundle.getParcelable("arg_workout")
             }
         } ?: run { findNavController().popBackStack(); return }
 
@@ -79,9 +79,12 @@ class WorkOutDetailsFragment : Fragment(R.layout.fragment_work_out_details) {
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = groupedAdapter
 
-        viewModel.grouped.observe(viewLifecycleOwner) {
-            groupedAdapter.submit(it)
-            groupedAdapter.ensureNewestToLeft()
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.grouped.collect {
+                groupedAdapter.submit(it)
+                groupedAdapter.ensureNewestToLeft()
+            }
         }
 
         // Orden de días por código

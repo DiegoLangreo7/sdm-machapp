@@ -4,15 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentSignUpBinding
 import com.example.machapp.util.ValidationUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 
 class SignUpFragment : Fragment() {
@@ -37,19 +38,21 @@ class SignUpFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar el resultado del registro
-        viewModel.authResult.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                AuthResult.SUCCESS_VERIFICATION_SENT -> {
-                    showVerificationSentDialog()
+        // Observar el resultado del registro usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.authResult.collect { result ->
+                when (result) {
+                    AuthResult.SUCCESS_VERIFICATION_SENT -> {
+                        showVerificationSentDialog()
+                    }
+                    AuthResult.FAIL_EMAIL_EXISTS -> {
+                        binding.emailInputLayout.error = getString(R.string.signup_email_exists)
+                    }
+                    AuthResult.FAIL_UNKNOWN -> {
+                        binding.emailInputLayout.error = getString(R.string.signup_error_unknown)
+                    }
+                    else -> { }
                 }
-                AuthResult.FAIL_EMAIL_EXISTS -> {
-                    binding.emailInputLayout.error = getString(R.string.signup_email_exists)
-                }
-                AuthResult.FAIL_UNKNOWN -> {
-                    binding.emailInputLayout.error = getString(R.string.signup_error_unknown)
-                }
-                else -> { }
             }
         }
 

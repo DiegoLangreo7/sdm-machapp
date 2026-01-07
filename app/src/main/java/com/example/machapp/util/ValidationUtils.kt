@@ -11,7 +11,7 @@ object ValidationUtils {
      * Valida el formato del email usando el patrón estándar de Android.
      */
     fun isValidEmail(email: String): Boolean {
-        return !email.isEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches()
+        return email.isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
 
     /**

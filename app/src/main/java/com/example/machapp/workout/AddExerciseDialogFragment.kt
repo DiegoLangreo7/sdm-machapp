@@ -105,7 +105,6 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
             }
         }
 
-        // Esto hace que el diálogo suba cuando sale el teclado
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
         return dialog
     }
@@ -136,9 +135,7 @@ class AddExerciseDialogFragment : BottomSheetDialogFragment() {
         llRepsFields = view.findViewById(R.id.llRepsFields)
         tvTitle = view.findViewById(R.id.tvTitle)
 
-        // Inicialización correcta como LinearLayout
         chipGroupDays = view.findViewById(R.id.chipGroupDays)
-
         chipMon = view.findViewById(R.id.chipMon)
         chipTue = view.findViewById(R.id.chipTue)
         chipWed = view.findViewById(R.id.chipWed)

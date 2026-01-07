@@ -21,7 +21,6 @@ class WorkOutGroupAdapter(
 
     private val listaTitulosGrupo = mutableListOf<String>()
     private var mapaGrupos: Map<String, List<WorkOut>> = emptyMap()
-    private val poolReciclajeCompartido = RecyclerView.RecycledViewPool()
 
     fun submitGroups(newGroups: Map<String, List<WorkOut>>) {
         val gruposOrdenados = LinkedHashMap<String, List<WorkOut>>()
@@ -53,13 +52,18 @@ class WorkOutGroupAdapter(
         private val adapterWorkOut = WorkOutAdapter(onItemClick)
         private val adapterAnadir = AddWorkoutAdapter(onAddClick)
         private val adapterSeeAll = SeeAllCommunityAdapter(onSeeAllCommunityClick)
-        private val adapterCombinado = ConcatAdapter(adapterWorkOut, adapterAnadir, adapterSeeAll)
+
+        // Configurar ConcatAdapter con isolateViewTypes = true
+        private val config = ConcatAdapter.Config.Builder()
+            .setIsolateViewTypes(true)
+            .build()
+        private val adapterCombinado = ConcatAdapter(config, adapterWorkOut, adapterAnadir, adapterSeeAll)
 
         init {
             rvCarrusel.apply {
                 layoutManager = LinearLayoutManager(itemView.context, LinearLayoutManager.HORIZONTAL, false)
                 adapter = adapterCombinado
-                setRecycledViewPool(poolReciclajeCompartido)
+                // REMOVIDO: setRecycledViewPool - esto causaba el conflicto
                 setHasFixedSize(true)
                 itemAnimator = DefaultItemAnimator()
             }
@@ -68,9 +72,9 @@ class WorkOutGroupAdapter(
         fun bind(tituloGrupo: String, entrenamientos: List<WorkOut>) {
             tvTituloGrupo.text = tituloGrupo
 
-            val iconRes = when {
-                tituloGrupo == userGroupKey -> R.drawable.baseline_folder_24
-                tituloGrupo == communityGroupKey -> R.drawable.baseline_people_24
+            val iconRes = when (tituloGrupo) {
+                userGroupKey -> R.drawable.baseline_folder_24
+                communityGroupKey -> R.drawable.baseline_people_24
                 else -> getSectionIcon(tituloGrupo)
             }
             ivSectionIcon.setImageResource(iconRes)

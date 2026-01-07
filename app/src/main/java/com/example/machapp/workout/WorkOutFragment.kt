@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,6 +14,7 @@ import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.util.toTypeLabel
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 
 class WorkOutFragment : Fragment() {
 
@@ -49,9 +51,12 @@ class WorkOutFragment : Fragment() {
         )
         recyclerVertical.adapter = groupAdapter
 
-        viewModel.groups.observe(viewLifecycleOwner) { rawMap ->
-            val translatedMap = translateKeys(rawMap)
-            groupAdapter.submitGroups(translatedMap)
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.groups.collect { rawMap ->
+                val translatedMap = translateKeys(rawMap)
+                groupAdapter.submitGroups(translatedMap)
+            }
         }
 
         view.findViewById<FloatingActionButton>(R.id.fabScanQr).setOnClickListener {

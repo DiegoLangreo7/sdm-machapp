@@ -12,6 +12,10 @@ class AddWorkoutAdapter(
 
     private var visible: Boolean = false
 
+    companion object {
+        const val VIEW_TYPE_ADD = 1002
+    }
+
     fun setVisible(show: Boolean) {
         if (visible != show) {
             visible = show
@@ -20,6 +24,8 @@ class AddWorkoutAdapter(
     }
 
     override fun getItemCount(): Int = if (visible) 1 else 0
+
+    override fun getItemViewType(position: Int): Int = VIEW_TYPE_ADD
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AddVH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_add_workout, parent, false)

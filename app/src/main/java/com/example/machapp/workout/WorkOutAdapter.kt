@@ -17,6 +17,10 @@ class WorkOutAdapter(
 
     private val lista = mutableListOf<WorkOut>()
 
+    companion object {
+        const val VIEW_TYPE_WORKOUT = 1001
+    }
+
     fun submit(nuevos: List<WorkOut>) {
         lista.clear()
         lista.addAll(nuevos)
@@ -62,6 +66,8 @@ class WorkOutAdapter(
             }
         }
     }
+
+    override fun getItemViewType(position: Int): Int = VIEW_TYPE_WORKOUT
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorkOutViewHolder =
         WorkOutViewHolder(

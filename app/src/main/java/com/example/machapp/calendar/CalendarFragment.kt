@@ -11,6 +11,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +22,7 @@ import com.example.machapp.workout.WorkOut
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class CalendarFragment : Fragment() {
 
@@ -104,30 +106,39 @@ class CalendarFragment : Fragment() {
 
 
     private fun observeViewModel() {
-        viewModel.activeWorkout.observe(viewLifecycleOwner) { workout ->
-            activeWorkout = workout
-            if (workout != null) {
-                tvHeaderText.text = getString(R.string.calendar_header_active, workout.workOutName)
-                ivHeaderIcon.visibility = View.VISIBLE
-            } else {
-                tvHeaderText.text = getString(R.string.calendar_header_inactive)
-                ivHeaderIcon.visibility = View.VISIBLE
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.activeWorkout.collect { workout ->
+                activeWorkout = workout
+                if (workout != null) {
+                    tvHeaderText.text = getString(R.string.calendar_header_active, workout.workOutName)
+                    ivHeaderIcon.visibility = View.VISIBLE
+                } else {
+                    tvHeaderText.text = getString(R.string.calendar_header_inactive)
+                    ivHeaderIcon.visibility = View.VISIBLE
+                }
             }
         }
 
-        viewModel.exercises.observe(viewLifecycleOwner) {
-            allExercises = it
-            refreshDayData()
-        }
-
-        viewModel.doneMap.observe(viewLifecycleOwner) { doneMap ->
-            if (adapter != null) {
-                setupAdapter(doneMap)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.exercises.collect {
+                allExercises = it
+                refreshDayData()
             }
         }
 
-        viewModel.progressData.observe(viewLifecycleOwner) { progressData ->
-            updateProgressUI(progressData)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.doneMap.collect { doneMap ->
+                if (adapter != null) {
+                    setupAdapter(doneMap)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.progressData.collect { progressData ->
+                updateProgressUI(progressData)
+            }
         }
     }
 
@@ -162,7 +173,12 @@ class CalendarFragment : Fragment() {
             rvExercises.visibility = View.VISIBLE
             emptyStateView.visibility = View.GONE
             progressContainer.visibility = View.VISIBLE
-            setupAdapter(viewModel.doneMap.value ?: emptyMap(), exercises)
+
+            // Usar el valor actual de doneMap del viewModel
+            viewLifecycleOwner.lifecycleScope.launch {
+                val currentDoneMap = viewModel.doneMap.value
+                setupAdapter(currentDoneMap, exercises)
+            }
         }
     }
 

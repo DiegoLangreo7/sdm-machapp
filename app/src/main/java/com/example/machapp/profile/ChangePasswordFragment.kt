@@ -7,10 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentChangePasswordBinding
 import com.example.machapp.util.ValidationUtils
+import kotlinx.coroutines.launch
 
 class ChangePasswordFragment : Fragment() {
 
@@ -18,7 +21,10 @@ class ChangePasswordFragment : Fragment() {
     private val binding get() = _binding!!
 
     // Compartir ViewModel
-    private val viewModel: ProfileViewModel by activityViewModels()
+    private val viewModel: ProfileViewModel by activityViewModels {
+        val app = (requireActivity().application as MachApp)
+        ProfileViewModelFactory(app.sessionManager, app.applicationContext)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -31,41 +37,41 @@ class ChangePasswordFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar estado de carga
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            binding.saveNewPasswordButton.isEnabled = !isLoading
-            binding.saveNewPasswordButton.text = if (isLoading) {
-                getString(R.string.change_password_processing)
-            } else {
-                getString(R.string.change_password_button_save)
-            }
+        // Observar estado de carga usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.isLoading.collect { isLoading ->
+                binding.saveNewPasswordButton.isEnabled = !isLoading
+                binding.saveNewPasswordButton.text = if (isLoading) {
+                    getString(R.string.change_password_processing)
+                } else {
+                    getString(R.string.change_password_button_save)
+                }
 
-            binding.currentPasswordInputLayout.isEnabled = !isLoading
-            binding.newPasswordInputLayout.isEnabled = !isLoading
-            binding.confirmPasswordInputLayout.isEnabled = !isLoading
+                binding.currentPasswordInputLayout.isEnabled = !isLoading
+                binding.newPasswordInputLayout.isEnabled = !isLoading
+                binding.confirmPasswordInputLayout.isEnabled = !isLoading
+            }
         }
 
-        // Observar el resultado
-        viewModel.updateResult.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                UpdateResult.SUCCESS -> {
-                    Toast.makeText(context, R.string.change_password_success, Toast.LENGTH_SHORT).show()
-                    viewModel.clearUpdateResult()
-                    findNavController().popBackStack()
+        // Observar el resultado usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.updateResult.collect { result ->
+                when (result) {
+                    UpdateResult.SUCCESS -> {
+                        Toast.makeText(context, R.string.change_password_success, Toast.LENGTH_SHORT).show()
+                        findNavController().popBackStack()
+                    }
+                    UpdateResult.FAIL_WRONG_PASSWORD -> {
+                        binding.currentPasswordInputLayout.error = getString(R.string.change_email_wrong_password)
+                    }
+                    UpdateResult.FAIL_PASSWORD_IS_SAME -> {
+                        binding.newPasswordInputLayout.error = getString(R.string.change_password_same_password)
+                    }
+                    UpdateResult.FAIL_UNKNOWN -> {
+                        binding.newPasswordInputLayout.error = getString(R.string.change_email_error_unknown)
+                    }
+                    else -> { /* No hacer nada si es null */ }
                 }
-                UpdateResult.FAIL_WRONG_PASSWORD -> {
-                    binding.currentPasswordInputLayout.error = getString(R.string.change_email_wrong_password)
-                    viewModel.clearUpdateResult()
-                }
-                UpdateResult.FAIL_PASSWORD_IS_SAME -> {
-                    binding.newPasswordInputLayout.error = getString(R.string.change_password_same_password)
-                    viewModel.clearUpdateResult()
-                }
-                UpdateResult.FAIL_UNKNOWN -> {
-                    binding.newPasswordInputLayout.error = getString(R.string.change_email_error_unknown)
-                    viewModel.clearUpdateResult()
-                }
-                else -> { /* No hacer nada si es null */ }
             }
         }
 
@@ -123,7 +129,5 @@ class ChangePasswordFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        // Reseteamos el LiveData si el usuario sale sin guardar
-        viewModel.clearUpdateResult()
     }
 }
