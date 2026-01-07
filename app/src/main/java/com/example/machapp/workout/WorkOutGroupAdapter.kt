@@ -21,7 +21,6 @@ class WorkOutGroupAdapter(
 
     private val listaTitulosGrupo = mutableListOf<String>()
     private var mapaGrupos: Map<String, List<WorkOut>> = emptyMap()
-    private val poolReciclajeCompartido = RecyclerView.RecycledViewPool()
 
     fun submitGroups(newGroups: Map<String, List<WorkOut>>) {
         val gruposOrdenados = LinkedHashMap<String, List<WorkOut>>()
@@ -53,13 +52,18 @@ class WorkOutGroupAdapter(
         private val adapterWorkOut = WorkOutAdapter(onItemClick)
         private val adapterAnadir = AddWorkoutAdapter(onAddClick)
         private val adapterSeeAll = SeeAllCommunityAdapter(onSeeAllCommunityClick)
-        private val adapterCombinado = ConcatAdapter(adapterWorkOut, adapterAnadir, adapterSeeAll)
+
+        // Configurar ConcatAdapter con isolateViewTypes = true
+        private val config = ConcatAdapter.Config.Builder()
+            .setIsolateViewTypes(true)
+            .build()
+        private val adapterCombinado = ConcatAdapter(config, adapterWorkOut, adapterAnadir, adapterSeeAll)
 
         init {
             rvCarrusel.apply {
                 layoutManager = LinearLayoutManager(itemView.context, LinearLayoutManager.HORIZONTAL, false)
                 adapter = adapterCombinado
-                setRecycledViewPool(poolReciclajeCompartido)
+                // REMOVIDO: setRecycledViewPool - esto causaba el conflicto
                 setHasFixedSize(true)
                 itemAnimator = DefaultItemAnimator()
             }

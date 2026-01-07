@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentProgressBinding
@@ -34,6 +35,7 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.machapp.services.StepCounterService
+import kotlinx.coroutines.launch
 
 class ProgressFragment : Fragment() {
 
@@ -148,7 +150,7 @@ class ProgressFragment : Fragment() {
 
         val intent = Intent(requireContext(), StepCounterService::class.java)
         intent.action = StepCounterService.ACTION_START
-        intent.putExtra(StepCounterService.EXTRA_USER_ID, userId) // NUEVO: pasar userId
+        intent.putExtra(StepCounterService.EXTRA_USER_ID, userId)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             requireContext().startForegroundService(intent)
@@ -173,7 +175,7 @@ class ProgressFragment : Fragment() {
                     updateStepsFromPreferences()
                 }
             }
-        }, 0, 1000) // Actualizar cada 1 segundo
+        }, 0, 1000)
     }
 
     override fun onPause() {
@@ -196,7 +198,6 @@ class ProgressFragment : Fragment() {
             setPinchZoom(true)
             setDrawGridBackground(false)
 
-            // Estética eje X
             xAxis.position = XAxis.XAxisPosition.BOTTOM
             xAxis.setDrawGridLines(false)
             xAxis.textColor = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
@@ -207,14 +208,9 @@ class ProgressFragment : Fragment() {
                 }
             }
 
-            // Estética eje Y
             axisLeft.textColor = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
             axisRight.isEnabled = false
-
-            // Leyenda
             legend.isEnabled = false
-
-            // Animación
             animateX(1000)
         }
     }
@@ -239,104 +235,116 @@ class ProgressFragment : Fragment() {
     }
 
     private fun setupObservers() {
-        // Altura
-        viewModel.userHeightCm.observe(viewLifecycleOwner) { height ->
-            if (height != null) {
-                binding.etAltura.setText(height.toString())
-            }
-        }
-
-        // Peso actual
-        viewModel.latestWeight.observe(viewLifecycleOwner) { entry ->
-            if (entry != null) {
-                binding.tvPesoActual.text = "${df.format(entry.weightKg)} kg"
-            } else {
-                binding.tvPesoActual.text = "-- kg"
-            }
-        }
-
-        // Cambio porcentual (mes)
-        viewModel.weightChangePercent.observe(viewLifecycleOwner) { percent ->
-            val sign = if (percent > 0) "+" else ""
-            binding.tvPesoCambio.text = "$sign${df.format(percent)}% " + getString(R.string.progress_chart_label_percent_change)
-        }
-
-        // Observar cambio total
-        viewModel.totalWeightChange.observe(viewLifecycleOwner) { change ->
-            if (change == null || change == 0.0) {
-                binding.tvProgresoTotal.text = "-"
-                binding.tvProgresoTotal.setTextColor(Color.GRAY)
-            } else {
-                val prefix = if (change > 0) "+" else ""
-                binding.tvProgresoTotal.text = "$prefix${df.format(change)} kg"
-                val color = if (change > 0) Color.RED else Color.parseColor("#4CAF50")
-                binding.tvProgresoTotal.setTextColor(color)
-            }
-        }
-
-        // Observar rango ideal
-        viewModel.idealWeightRange.observe(viewLifecycleOwner) { rangeStr ->
-            binding.tvRangoSaludable.text = rangeStr ?: "-"
-        }
-
-        // Historial para gráfica
-        viewModel.weightHistory.observe(viewLifecycleOwner) { history ->
-            updateChart(history)
-        }
-
-        // IMC
-        viewModel.bmiValue.observe(viewLifecycleOwner) { bmi ->
-            if (bmi != null) {
-                binding.tvIMCValor.text = df.format(bmi)
-            } else {
-                binding.tvIMCValor.text = "--"
-            }
-        }
-
-        viewModel.bmiStatus.observe(viewLifecycleOwner) { statusResId ->
-            if (statusResId != null) {
-                val statusText = getString(statusResId)
-                binding.tvIMCEstado.text = statusText
-
-                val color = when (statusResId) {
-                    R.string.bmi_status_normal -> Color.parseColor("#4CAF50")
-                    R.string.bmi_status_overweight -> Color.parseColor("#FF9800")
-                    R.string.bmi_status_obesity -> Color.RED
-                    else -> Color.BLUE
-                }
-                binding.tvIMCEstado.background.mutate().setTint(color)
-
-                binding.tvIMCDescripcion.text = when (statusResId) {
-                    R.string.bmi_status_normal -> getString(R.string.progress_bmi_description_normal)
-                    else -> getString(R.string.bmi_description_generic, statusText)
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.userHeightCm.collect { height ->
+                if (height != null) {
+                    binding.etAltura.setText(height.toString())
                 }
             }
         }
 
-        // Observer para solicitud de confirmación de peso
-        viewModel.requiresConfirmation.observe(viewLifecycleOwner) { data ->
-            if (data != null) {
-                showWeightConfirmationDialog(data)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.latestWeight.collect { entry ->
+                if (entry != null) {
+                    binding.tvPesoActual.text = "${df.format(entry.weightKg)} kg"
+                } else {
+                    binding.tvPesoActual.text = "-- kg"
+                }
             }
         }
 
-        viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
-            if (error != null) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.weightChangePercent.collect { percent ->
+                val sign = if (percent > 0) "+" else ""
+                binding.tvPesoCambio.text = "$sign${df.format(percent)}% " + getString(R.string.progress_chart_label_percent_change)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.totalWeightChange.collect { change ->
+                if (change == null || change == 0.0) {
+                    binding.tvProgresoTotal.text = "-"
+                    binding.tvProgresoTotal.setTextColor(Color.GRAY)
+                } else {
+                    val prefix = if (change > 0) "+" else ""
+                    binding.tvProgresoTotal.text = "$prefix${df.format(change)} kg"
+                    val color = if (change > 0) Color.RED else Color.parseColor("#4CAF50")
+                    binding.tvProgresoTotal.setTextColor(color)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.idealWeightRange.collect { rangeStr ->
+                binding.tvRangoSaludable.text = rangeStr ?: "-"
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.weightHistory.collect { history ->
+                updateChart(history)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.bmiValue.collect { bmi ->
+                if (bmi != null) {
+                    binding.tvIMCValor.text = df.format(bmi)
+                } else {
+                    binding.tvIMCValor.text = "--"
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.bmiStatus.collect { statusResId ->
+                if (statusResId != null) {
+                    val statusText = getString(statusResId)
+                    binding.tvIMCEstado.text = statusText
+
+                    val color = when (statusResId) {
+                        R.string.bmi_status_normal -> Color.parseColor("#4CAF50")
+                        R.string.bmi_status_overweight -> Color.parseColor("#FF9800")
+                        R.string.bmi_status_obesity -> Color.RED
+                        else -> Color.BLUE
+                    }
+                    binding.tvIMCEstado.background.mutate().setTint(color)
+
+                    binding.tvIMCDescripcion.text = when (statusResId) {
+                        R.string.bmi_status_normal -> getString(R.string.progress_bmi_description_normal)
+                        else -> getString(R.string.bmi_description_generic, statusText)
+                    }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.requiresConfirmation.collect { data ->
+                if (data != null) {
+                    showWeightConfirmationDialog(data)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.errorMessage.collect { error ->
                 Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-                viewModel.clearMessages()
             }
         }
 
-        viewModel.saveSuccess.observe(viewLifecycleOwner) { success ->
-            if (success) {
-                Toast.makeText(context, getString(R.string.msg_save_success), Toast.LENGTH_SHORT).show()
-                viewModel.clearMessages()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.saveSuccess.collect { success ->
+                if (success) {
+                    Toast.makeText(context, getString(R.string.msg_save_success), Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
-        // Observador de Pasos
-        viewModel.stepCount.observe(viewLifecycleOwner) { steps ->
-            binding.tvPasosValor.text = steps.toString()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.stepCount.collect { steps ->
+                binding.tvPasosValor.text = steps.toString()
+            }
         }
     }
 
@@ -415,9 +423,6 @@ class ProgressFragment : Fragment() {
             .show()
     }
 
-    /**
-     * Muestra un diálogo de confirmación cuando se detecta un cambio de peso brusco
-     */
     private fun showWeightConfirmationDialog(data: WeightConfirmationData) {
         val message = getString(
             R.string.dialog_weight_confirmation_message,

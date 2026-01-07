@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter
 import android.widget.Spinner
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -16,6 +17,7 @@ import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.util.toHardnessLabel
 import com.example.machapp.util.toTypeLabel
+import kotlinx.coroutines.launch
 
 class CommunityWorkoutsFragment : Fragment() {
 
@@ -52,8 +54,11 @@ class CommunityWorkoutsFragment : Fragment() {
 
         setupFilters()
 
-        viewModel.filteredWorkouts.observe(viewLifecycleOwner) { workouts ->
-            adapter.submitList(workouts)
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.filteredWorkouts.collect { workouts ->
+                adapter.submitList(workouts)
+            }
         }
 
         viewModel.loadCommunityWorkouts()

@@ -2,8 +2,6 @@ package com.example.machapp.progress
 
 import android.content.Context
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.machapp.R
@@ -14,6 +12,12 @@ import kotlinx.coroutines.tasks.await
 import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.round
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 class ProgressViewModel(
     private val sessionManager: SessionManager,
@@ -23,44 +27,44 @@ class ProgressViewModel(
     private val db = FirebaseFirestore.getInstance()
     private val currentUserId = sessionManager.getUserId()
 
-    private val _userHeightCm = MutableLiveData<Double?>()
-    val userHeightCm: LiveData<Double?> = _userHeightCm
+    private val _userHeightCm = MutableStateFlow<Double?>(null)
+    val userHeightCm: StateFlow<Double?> = _userHeightCm.asStateFlow()
 
-    private val _latestWeight = MutableLiveData<WeightEntry?>()
-    val latestWeight: LiveData<WeightEntry?> = _latestWeight
+    private val _latestWeight = MutableStateFlow<WeightEntry?>(null)
+    val latestWeight: StateFlow<WeightEntry?> = _latestWeight.asStateFlow()
 
-    private val _weightChangePercent = MutableLiveData<Double>()
-    val weightChangePercent: LiveData<Double> = _weightChangePercent
+    private val _weightChangePercent = MutableStateFlow(0.0)
+    val weightChangePercent: StateFlow<Double> = _weightChangePercent.asStateFlow()
 
-    private val _weightHistory = MutableLiveData<List<WeightEntry>>()
-    val weightHistory: LiveData<List<WeightEntry>> = _weightHistory
+    private val _weightHistory = MutableStateFlow<List<WeightEntry>>(emptyList())
+    val weightHistory: StateFlow<List<WeightEntry>> = _weightHistory.asStateFlow()
 
-    private val _totalWeightChange = MutableLiveData<Double?>()
-    val totalWeightChange: LiveData<Double?> = _totalWeightChange
+    private val _totalWeightChange = MutableStateFlow<Double?>(null)
+    val totalWeightChange: StateFlow<Double?> = _totalWeightChange.asStateFlow()
 
-    private val _idealWeightRange = MutableLiveData<String?>()
-    val idealWeightRange: LiveData<String?> = _idealWeightRange
+    private val _idealWeightRange = MutableStateFlow<String?>(null)
+    val idealWeightRange: StateFlow<String?> = _idealWeightRange.asStateFlow()
 
-    private val _bmiValue = MutableLiveData<Double?>()
-    val bmiValue: LiveData<Double?> = _bmiValue
+    private val _bmiValue = MutableStateFlow<Double?>(null)
+    val bmiValue: StateFlow<Double?> = _bmiValue.asStateFlow()
 
-    private val _bmiStatus = MutableLiveData<Int?>()
-    val bmiStatus: LiveData<Int?> = _bmiStatus
+    private val _bmiStatus = MutableStateFlow<Int?>(null)
+    val bmiStatus: StateFlow<Int?> = _bmiStatus.asStateFlow()
 
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _errorMessage = MutableLiveData<String?>()
-    val errorMessage: LiveData<String?> = _errorMessage
+    private val _errorMessage = MutableSharedFlow<String>()
+    val errorMessage: SharedFlow<String> = _errorMessage.asSharedFlow()
 
-    private val _saveSuccess = MutableLiveData<Boolean>()
-    val saveSuccess: LiveData<Boolean> = _saveSuccess
+    private val _saveSuccess = MutableSharedFlow<Boolean>()
+    val saveSuccess: SharedFlow<Boolean> = _saveSuccess.asSharedFlow()
 
-    private val _stepCount = MutableLiveData<Int>()
-    val stepCount: LiveData<Int> = _stepCount
+    private val _stepCount = MutableStateFlow(0)
+    val stepCount: StateFlow<Int> = _stepCount.asStateFlow()
 
-    private val _requiresConfirmation = MutableLiveData<WeightConfirmationData?>()
-    val requiresConfirmation: LiveData<WeightConfirmationData?> = _requiresConfirmation
+    private val _requiresConfirmation = MutableStateFlow<WeightConfirmationData?>(null)
+    val requiresConfirmation: StateFlow<WeightConfirmationData?> = _requiresConfirmation.asStateFlow()
 
     companion object {
         private const val HOURS_24_IN_MILLIS = 24 * 60 * 60 * 1000L
@@ -72,15 +76,17 @@ class ProgressViewModel(
     }
 
     fun updateStepCount(steps: Int) {
-        _stepCount.value = steps
+        viewModelScope.launch {
+            _stepCount.emit(steps)
+        }
     }
 
     fun loadAllData() {
         viewModelScope.launch {
-            _isLoading.value = true
+            _isLoading.emit(true)
             loadUserData()
             loadWeightData()
-            _isLoading.value = false
+            _isLoading.emit(false)
         }
     }
 
@@ -93,10 +99,10 @@ class ProgressViewModel(
             val doc = db.collection("users").document(currentUserId).get().await()
             if (doc.exists()) {
                 val height = doc.getDouble("heightCm")
-                _userHeightCm.postValue(height)
+                _userHeightCm.emit(height)
             }
         } catch (e: Exception) {
-            _errorMessage.postValue(context.getString(R.string.error_loading_user, e.message ?: ""))
+            _errorMessage.emit(context.getString(R.string.error_loading_user, e.message ?: ""))
         }
     }
 
@@ -128,30 +134,30 @@ class ProgressViewModel(
             val historySince30Days = allHistory.filter { it.timestamp >= thirtyDaysAgo }
             val latest = allHistory.lastOrNull()
 
-            _weightHistory.postValue(historySince30Days)
-            _latestWeight.postValue(latest)
+            _weightHistory.emit(historySince30Days)
+            _latestWeight.emit(latest)
 
             if (historySince30Days.size > 1) {
                 val firstMonth = historySince30Days.first().weightKg
                 val last = latest?.weightKg ?: 0.0
                 val change = ((last - firstMonth) / firstMonth) * 100
-                _weightChangePercent.postValue(change)
+                _weightChangePercent.emit(change)
             } else {
-                _weightChangePercent.postValue(0.0)
+                _weightChangePercent.emit(0.0)
             }
 
             if (allHistory.size > 1) {
                 val firstEver = allHistory.first().weightKg
                 val last = latest?.weightKg ?: 0.0
-                _totalWeightChange.postValue(last - firstEver)
+                _totalWeightChange.emit(last - firstEver)
             } else {
-                _totalWeightChange.postValue(0.0)
+                _totalWeightChange.emit(0.0)
             }
 
             calculateBmi(_userHeightCm.value, latest?.weightKg)
 
         } catch (e: Exception) {
-            _errorMessage.postValue(context.getString(R.string.error_loading_history, e.message ?: ""))
+            _errorMessage.emit(context.getString(R.string.error_loading_history, e.message ?: ""))
             Log.e("ProgressViewModel", "Error loading weight", e)
         }
     }
@@ -159,20 +165,20 @@ class ProgressViewModel(
     fun saveHeight(heightCm: Double) {
         if (currentUserId == null) return
         viewModelScope.launch {
-            _isLoading.value = true
+            _isLoading.emit(true)
             try {
                 val updateMap = hashMapOf<String, Any>("heightCm" to heightCm)
                 db.collection("users").document(currentUserId)
                     .set(updateMap, com.google.firebase.firestore.SetOptions.merge())
                     .await()
 
-                _userHeightCm.postValue(heightCm)
+                _userHeightCm.emit(heightCm)
                 calculateBmi(heightCm, _latestWeight.value?.weightKg)
-                _saveSuccess.postValue(true)
+                _saveSuccess.emit(true)
             } catch (e: Exception) {
-                _errorMessage.postValue(context.getString(R.string.error_saving_height, e.message ?: ""))
+                _errorMessage.emit(context.getString(R.string.error_saving_height, e.message ?: ""))
             } finally {
-                _isLoading.value = false
+                _isLoading.emit(false)
             }
         }
     }
@@ -181,7 +187,7 @@ class ProgressViewModel(
         if (currentUserId == null) return
 
         viewModelScope.launch {
-            _isLoading.value = true
+            _isLoading.emit(true)
             try {
                 val currentTime = System.currentTimeMillis()
 
@@ -212,8 +218,8 @@ class ProgressViewModel(
                             previousWeight = previousEntry.weightKg,
                             changePercent = changePercent * 100
                         )
-                        _requiresConfirmation.postValue(data)
-                        _isLoading.value = false
+                        _requiresConfirmation.emit(data)
+                        _isLoading.emit(false)
                         return@launch
                     }
                 }
@@ -241,38 +247,42 @@ class ProgressViewModel(
                 Log.d("ProgressViewModel", "Nueva entrada guardada: $weightKg kg")
 
                 loadWeightData()
-                _saveSuccess.postValue(true)
+                _saveSuccess.emit(true)
 
             } catch (e: Exception) {
-                _errorMessage.postValue(context.getString(R.string.error_saving_weight, e.message ?: ""))
+                _errorMessage.emit(context.getString(R.string.error_saving_weight, e.message ?: ""))
                 Log.e("ProgressViewModel", "Error saving weight", e)
             } finally {
-                _isLoading.value = false
+                _isLoading.emit(false)
             }
         }
     }
 
     fun confirmAndSaveWeight(weightKg: Double) {
-        _requiresConfirmation.value = null
+        viewModelScope.launch {
+            _requiresConfirmation.emit(null)
+        }
         saveNewWeight(weightKg, forceConfirm = true)
     }
 
     fun cancelWeightConfirmation() {
-        _requiresConfirmation.value = null
+        viewModelScope.launch {
+            _requiresConfirmation.emit(null)
+        }
     }
 
-    private fun calculateBmi(heightCm: Double?, weightKg: Double?) {
+    private suspend fun calculateBmi(heightCm: Double?, weightKg: Double?) {
         if (heightCm == null || weightKg == null || heightCm == 0.0) {
-            _bmiValue.postValue(null)
-            _bmiStatus.postValue(null)
-            _idealWeightRange.postValue(null)
+            _bmiValue.emit(null)
+            _bmiStatus.emit(null)
+            _idealWeightRange.emit(null)
             return
         }
 
         val heightM = heightCm / 100.0
         val bmi = weightKg / (heightM * heightM)
 
-        _bmiValue.postValue(bmi)
+        _bmiValue.emit(bmi)
 
         val status = when {
             bmi < 18.5 -> R.string.bmi_status_underweight
@@ -280,7 +290,7 @@ class ProgressViewModel(
             bmi < 29.9 -> R.string.bmi_status_overweight
             else -> R.string.bmi_status_obesity
         }
-        _bmiStatus.postValue(status)
+        _bmiStatus.emit(status)
 
         val minIdealWeight = 18.5 * (heightM * heightM)
         val maxIdealWeight = 24.9 * (heightM * heightM)
@@ -288,14 +298,9 @@ class ProgressViewModel(
         val minStr = round(minIdealWeight * 10) / 10
         val maxStr = round(maxIdealWeight * 10) / 10
 
-        _idealWeightRange.postValue(
+        _idealWeightRange.emit(
             context.getString(R.string.ideal_weight_range_format, minStr, maxStr)
         )
-    }
-
-    fun clearMessages() {
-        _errorMessage.value = null
-        _saveSuccess.value = false
     }
 }
 

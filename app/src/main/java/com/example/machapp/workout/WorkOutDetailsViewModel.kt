@@ -1,20 +1,21 @@
 package com.example.machapp.workout
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class WorkOutDetailsViewModel : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
 
-    private val _grouped = MutableLiveData<List<DayExerciseItem>>(emptyList())
-    val grouped: LiveData<List<DayExerciseItem>> = _grouped
+    private val _grouped = MutableStateFlow<List<DayExerciseItem>>(emptyList())
+    val grouped: StateFlow<List<DayExerciseItem>> = _grouped.asStateFlow()
 
     fun loadForWorkout(workoutId: String, orderedDayCodes: Array<String>) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -39,7 +40,7 @@ class WorkOutDetailsViewModel : ViewModel() {
                         dayItems.forEach { result += DayExerciseItem.ExerciseRow(it) }
                     }
                 }
-                _grouped.postValue(result)
+                _grouped.emit(result)
             } catch (e: Exception) {
                 e.printStackTrace()
             }

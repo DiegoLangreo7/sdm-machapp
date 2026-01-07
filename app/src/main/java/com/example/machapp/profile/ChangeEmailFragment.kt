@@ -6,18 +6,24 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentChangeEmailBinding
 import com.example.machapp.util.ValidationUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class ChangeEmailFragment : Fragment() {
 
     private var _binding: FragmentChangeEmailBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: ProfileViewModel by activityViewModels()
+    private val viewModel: ProfileViewModel by activityViewModels {
+        val app = (requireActivity().application as MachApp)
+        ProfileViewModelFactory(app.sessionManager, app.applicationContext)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -30,43 +36,42 @@ class ChangeEmailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar estado de carga para bloquear UI (cambiando texto del botón)
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            binding.saveNewEmailButton.isEnabled = !isLoading
-            binding.saveNewEmailButton.text = if (isLoading) {
-                getString(R.string.change_email_processing)
-            } else {
-                getString(R.string.change_email_button_save)
-            }
+        // Observar estado de carga usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.isLoading.collect { isLoading ->
+                binding.saveNewEmailButton.isEnabled = !isLoading
+                binding.saveNewEmailButton.text = if (isLoading) {
+                    getString(R.string.change_email_processing)
+                } else {
+                    getString(R.string.change_email_button_save)
+                }
 
-            // Bloqueamos los inputs también
-            binding.newEmailInputLayout.isEnabled = !isLoading
-            binding.passwordConfirmInputLayout.isEnabled = !isLoading
+                // Bloqueamos los inputs también
+                binding.newEmailInputLayout.isEnabled = !isLoading
+                binding.passwordConfirmInputLayout.isEnabled = !isLoading
+            }
         }
 
-        viewModel.updateResult.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT -> {
-                    showVerificationSentDialog()
-                    viewModel.clearUpdateResult()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.updateResult.collect { result ->
+                when (result) {
+                    UpdateResult.SUCCESS_EMAIL_VERIFICATION_SENT -> {
+                        showVerificationSentDialog()
+                    }
+                    UpdateResult.FAIL_WRONG_PASSWORD -> {
+                        binding.passwordConfirmInputLayout.error = getString(R.string.change_email_wrong_password)
+                    }
+                    UpdateResult.FAIL_EMAIL_TAKEN -> {
+                        binding.newEmailInputLayout.error = getString(R.string.change_email_already_taken)
+                    }
+                    UpdateResult.FAIL_RECENT_LOGIN_REQUIRED -> {
+                        binding.passwordConfirmInputLayout.error = getString(R.string.change_email_recent_login_required)
+                    }
+                    UpdateResult.FAIL_UNKNOWN -> {
+                        binding.newEmailInputLayout.error = getString(R.string.change_email_error_unknown)
+                    }
+                    else -> { }
                 }
-                UpdateResult.FAIL_WRONG_PASSWORD -> {
-                    binding.passwordConfirmInputLayout.error = getString(R.string.change_email_wrong_password)
-                    viewModel.clearUpdateResult()
-                }
-                UpdateResult.FAIL_EMAIL_TAKEN -> {
-                    binding.newEmailInputLayout.error = getString(R.string.change_email_already_taken)
-                    viewModel.clearUpdateResult()
-                }
-                UpdateResult.FAIL_RECENT_LOGIN_REQUIRED -> {
-                    binding.passwordConfirmInputLayout.error = getString(R.string.change_email_recent_login_required)
-                    viewModel.clearUpdateResult()
-                }
-                UpdateResult.FAIL_UNKNOWN -> {
-                    binding.newEmailInputLayout.error = getString(R.string.change_email_error_unknown)
-                    viewModel.clearUpdateResult()
-                }
-                else -> { }
             }
         }
 
@@ -127,6 +132,5 @@ class ChangeEmailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        viewModel.clearUpdateResult()
     }
 }

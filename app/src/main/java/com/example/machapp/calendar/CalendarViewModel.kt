@@ -1,79 +1,102 @@
 package com.example.machapp.calendar
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.WorkOut
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class CalendarViewModel : ViewModel() {
 
     private val firestore = FirebaseFirestore.getInstance()
 
-    private val _exercises = MutableLiveData<List<Exercise>>(emptyList())
-    val exercises: LiveData<List<Exercise>> = _exercises
+    private val _exercises = MutableStateFlow<List<Exercise>>(emptyList())
+    val exercises: StateFlow<List<Exercise>> = _exercises.asStateFlow()
 
-    private val _activeWorkout = MutableLiveData<WorkOut?>()
-    val activeWorkout: LiveData<WorkOut?> = _activeWorkout
+    private val _activeWorkout = MutableStateFlow<WorkOut?>(null)
+    val activeWorkout: StateFlow<WorkOut?> = _activeWorkout.asStateFlow()
 
-    private val _doneMap = MutableLiveData<Map<String, Boolean>>(emptyMap())
-    val doneMap: LiveData<Map<String, Boolean>> = _doneMap
+    private val _doneMap = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    val doneMap: StateFlow<Map<String, Boolean>> = _doneMap.asStateFlow()
 
-    private val _progressData = MutableLiveData<ProgressData>()
-    val progressData: LiveData<ProgressData> = _progressData
+    private val _progressData = MutableStateFlow(ProgressData(0, 0, 0, false))
+    val progressData: StateFlow<ProgressData> = _progressData.asStateFlow()
 
     private var currentDayCode: String = ""
     private var currentDateKey: String = ""
 
     fun loadForUser(userId: String) {
-        firestore.collection("users")
-            .document(userId)
-            .get()
-            .addOnSuccessListener { userDoc ->
-                val workoutId = userDoc.getString("activeWorkOutId")
-                if (workoutId.isNullOrEmpty()) {
-                    _activeWorkout.value = null
-                    _exercises.value = emptyList()
-                    return@addOnSuccessListener
-                }
-
-                firestore.collection("workOuts")
-                    .document(workoutId)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val userDoc = firestore.collection("users")
+                    .document(userId)
                     .get()
-                    .addOnSuccessListener {
-                        _activeWorkout.value =
-                            it.toObject(WorkOut::class.java)
-                    }
-
-                firestore.collection("exercises")
-                    .whereEqualTo("workoutId", workoutId)
-                    .get()
-                    .addOnSuccessListener { query ->
-                        val list = query.documents.mapNotNull { doc ->
-                            doc.toObject(Exercise::class.java)?.apply {
-                                id = doc.id
+                    .addOnSuccessListener { userDoc ->
+                        val workoutId = userDoc.getString("activeWorkOutId")
+                        if (workoutId.isNullOrEmpty()) {
+                            viewModelScope.launch {
+                                _activeWorkout.emit(null)
+                                _exercises.emit(emptyList())
                             }
+                            return@addOnSuccessListener
                         }
-                        _exercises.value = list
+
+                        firestore.collection("workOuts")
+                            .document(workoutId)
+                            .get()
+                            .addOnSuccessListener {
+                                viewModelScope.launch {
+                                    _activeWorkout.emit(it.toObject(WorkOut::class.java))
+                                }
+                            }
+
+                        firestore.collection("exercises")
+                            .whereEqualTo("workoutId", workoutId)
+                            .get()
+                            .addOnSuccessListener { query ->
+                                val list = query.documents.mapNotNull { doc ->
+                                    doc.toObject(Exercise::class.java)?.apply {
+                                        id = doc.id
+                                    }
+                                }
+                                viewModelScope.launch {
+                                    _exercises.emit(list)
+                                }
+                            }
                     }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
+        }
     }
 
     fun loadDoneStatus(userId: String, dateKey: String) {
         currentDateKey = dateKey
-        firestore.collection("users")
-            .document(userId)
-            .collection("exerciseStatus")
-            .whereEqualTo("date", dateKey)
-            .get()
-            .addOnSuccessListener { query ->
-                val map = query.documents.associate {
-                    it.id to (it.getBoolean("done") == true)
-                }
-                _doneMap.value = map
-                calculateProgress()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                firestore.collection("users")
+                    .document(userId)
+                    .collection("exerciseStatus")
+                    .whereEqualTo("date", dateKey)
+                    .get()
+                    .addOnSuccessListener { query ->
+                        val map = query.documents.associate {
+                            it.id to (it.getBoolean("done") == true)
+                        }
+                        viewModelScope.launch {
+                            _doneMap.emit(map)
+                            calculateProgress()
+                        }
+                    }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
+        }
     }
 
     fun saveDoneStatus(
@@ -84,32 +107,40 @@ class CalendarViewModel : ViewModel() {
     ) {
         val docId = "${dateKey}_${exerciseId}"
 
-        firestore.collection("users")
-            .document(userId)
-            .collection("exerciseStatus")
-            .document(docId)
-            .set(
-                mapOf(
-                    "exerciseId" to exerciseId,
-                    "date" to dateKey,
-                    "done" to done
-                )
-            )
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                firestore.collection("users")
+                    .document(userId)
+                    .collection("exerciseStatus")
+                    .document(docId)
+                    .set(
+                        mapOf(
+                            "exerciseId" to exerciseId,
+                            "date" to dateKey,
+                            "done" to done
+                        )
+                    )
 
-        val current = _doneMap.value?.toMutableMap() ?: mutableMapOf()
-        current[docId] = done
-        _doneMap.value = current
-        calculateProgress()
+                val current = _doneMap.value.toMutableMap()
+                current[docId] = done
+                _doneMap.emit(current)
+                calculateProgress()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     fun setCurrentDayCode(dayCode: String) {
         currentDayCode = dayCode
-        calculateProgress()
+        viewModelScope.launch {
+            calculateProgress()
+        }
     }
 
-    private fun calculateProgress() {
-        val allExercises = _exercises.value ?: emptyList()
-        val doneMap = _doneMap.value ?: emptyMap()
+    private suspend fun calculateProgress() {
+        val allExercises = _exercises.value
+        val doneMap = _doneMap.value
 
         // Filtrar solo los ejercicios del día actual
         val todayExercises = allExercises.filter {
@@ -118,7 +149,7 @@ class CalendarViewModel : ViewModel() {
 
         val totalExercises = todayExercises.size
         if (totalExercises == 0) {
-            _progressData.value = ProgressData(0, 0, 0, false)
+            _progressData.emit(ProgressData(0, 0, 0, false))
             return
         }
 
@@ -130,11 +161,13 @@ class CalendarViewModel : ViewModel() {
         val progressPercentage = ((completedExercises.toFloat() / totalExercises) * 100).toInt()
         val isCompleted = completedExercises == totalExercises
 
-        _progressData.value = ProgressData(
-            completedExercises = completedExercises,
-            totalExercises = totalExercises,
-            progressPercentage = progressPercentage,
-            isCompleted = isCompleted
+        _progressData.emit(
+            ProgressData(
+                completedExercises = completedExercises,
+                totalExercises = totalExercises,
+                progressPercentage = progressPercentage,
+                isCompleted = isCompleted
+            )
         )
     }
 }

@@ -1,7 +1,5 @@
 package com.example.machapp.workout
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.machapp.data.SessionManager
@@ -9,6 +7,12 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 class WorkOutViewModel(
     private val sessionManager: SessionManager
@@ -28,11 +32,11 @@ class WorkOutViewModel(
         "LOSE_WEIGHT", "GAIN_MUSCLE", "WELFARE", "ENDURANCE", "STRENGTH"
     )
 
-    private val _grupos = MutableLiveData<Map<String, List<WorkOut>>>()
-    val groups: LiveData<Map<String, List<WorkOut>>> = _grupos
+    private val _groups = MutableStateFlow<Map<String, List<WorkOut>>>(emptyMap())
+    val groups: StateFlow<Map<String, List<WorkOut>>> = _groups.asStateFlow()
 
-    private val _copyResult = MutableLiveData<CopyResult?>()
-    val copyResult: LiveData<CopyResult?> = _copyResult
+    private val _copyResult = MutableSharedFlow<CopyResult>()
+    val copyResult: SharedFlow<CopyResult> = _copyResult.asSharedFlow()
 
     fun loadWorkouts() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -47,7 +51,7 @@ class WorkOutViewModel(
                 }
 
                 val agrupado = groupWorkouts(todos)
-                _grupos.postValue(agrupado)
+                _groups.emit(agrupado)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -97,26 +101,26 @@ class WorkOutViewModel(
             try {
                 val currentUserId = sessionManager.getUserId()
                 if (currentUserId.isNullOrEmpty()) {
-                    _copyResult.postValue(CopyResult.Error("Usuario no autenticado"))
+                    _copyResult.emit(CopyResult.Error("Usuario no autenticado"))
                     return@launch
                 }
 
                 // 1. Obtener el workout original
                 val workoutDoc = db.collection("workOuts").document(workoutId).get().await()
                 if (!workoutDoc.exists()) {
-                    _copyResult.postValue(CopyResult.NotFound)
+                    _copyResult.emit(CopyResult.NotFound)
                     return@launch
                 }
 
                 val originalWorkout = workoutDoc.toObject(WorkOut::class.java)
                 if (originalWorkout == null) {
-                    _copyResult.postValue(CopyResult.NotFound)
+                    _copyResult.emit(CopyResult.NotFound)
                     return@launch
                 }
 
                 // 2. Verificar que no sea del mismo usuario
                 if (originalWorkout.userId == currentUserId) {
-                    _copyResult.postValue(CopyResult.AlreadyOwned)
+                    _copyResult.emit(CopyResult.AlreadyOwned)
                     return@launch
                 }
 
@@ -158,22 +162,15 @@ class WorkOutViewModel(
                     }
                 }
 
-                _copyResult.postValue(CopyResult.Success)
+                _copyResult.emit(CopyResult.Success)
 
                 // Recargar las rutinas para mostrar la nueva
                 loadWorkouts()
 
             } catch (e: Exception) {
                 e.printStackTrace()
-                _copyResult.postValue(CopyResult.Error(e.message ?: "Error desconocido"))
+                _copyResult.emit(CopyResult.Error(e.message ?: "Error desconocido"))
             }
         }
-    }
-
-    /**
-     * Limpia el resultado de la copia para evitar que se procese múltiples veces.
-     */
-    fun clearCopyResult() {
-        _copyResult.value = null
     }
 }

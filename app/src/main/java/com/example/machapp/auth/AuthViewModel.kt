@@ -1,7 +1,5 @@
 package com.example.machapp.auth
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,6 +11,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 // Enum para comunicar resultados
 enum class AuthResult {
@@ -31,8 +32,8 @@ class AuthViewModel(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    private val _authResult = MutableLiveData<AuthResult>()
-    val authResult: LiveData<AuthResult> = _authResult
+    private val _authResult = MutableSharedFlow<AuthResult>()
+    val authResult: SharedFlow<AuthResult> = _authResult.asSharedFlow()
 
     fun login(email: String, pass: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -45,21 +46,21 @@ class AuthViewModel(
                     // Verificar si el email está confirmado
                     if (!firebaseUser.isEmailVerified) {
                         auth.signOut()  // Cerrar sesión si no está verificado
-                        _authResult.postValue(AuthResult.FAIL_EMAIL_NOT_VERIFIED)
+                        _authResult.emit(AuthResult.FAIL_EMAIL_NOT_VERIFIED)
                         return@launch
                     }
 
                     // Guardar el UID en el SessionManager
                     sessionManager.saveUserId(firebaseUser.uid)
-                    _authResult.postValue(AuthResult.SUCCESS)
+                    _authResult.emit(AuthResult.SUCCESS)
                 } else {
-                    _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+                    _authResult.emit(AuthResult.FAIL_UNKNOWN)
                 }
             } catch (e: FirebaseAuthInvalidCredentialsException){
-                _authResult.postValue(AuthResult.FAIL_INVALID_CREDENTIALS)
+                _authResult.emit(AuthResult.FAIL_INVALID_CREDENTIALS)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+                _authResult.emit(AuthResult.FAIL_UNKNOWN)
             }
         }
     }
@@ -93,15 +94,15 @@ class AuthViewModel(
                     // 5. Cerrar sesión - el usuario debe verificar su email primero
                     auth.signOut()
 
-                    _authResult.postValue(AuthResult.SUCCESS_VERIFICATION_SENT)
+                    _authResult.emit(AuthResult.SUCCESS_VERIFICATION_SENT)
                 } else {
-                    _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+                    _authResult.emit(AuthResult.FAIL_UNKNOWN)
                 }
             } catch (e: FirebaseAuthUserCollisionException) {
-                _authResult.postValue(AuthResult.FAIL_EMAIL_EXISTS)
+                _authResult.emit(AuthResult.FAIL_EMAIL_EXISTS)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+                _authResult.emit(AuthResult.FAIL_UNKNOWN)
             }
         }
     }
@@ -115,11 +116,11 @@ class AuthViewModel(
                 if (firebaseUser != null && !firebaseUser.isEmailVerified) {
                     firebaseUser.sendEmailVerification().await()
                     auth.signOut()
-                    _authResult.postValue(AuthResult.SUCCESS_VERIFICATION_SENT)
+                    _authResult.emit(AuthResult.SUCCESS_VERIFICATION_SENT)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                _authResult.postValue(AuthResult.FAIL_UNKNOWN)
+                _authResult.emit(AuthResult.FAIL_UNKNOWN)
             }
         }
     }

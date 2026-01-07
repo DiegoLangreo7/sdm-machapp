@@ -6,14 +6,14 @@ import android.view.View
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.profile.ProfileViewModel
 import com.example.machapp.profile.ProfileViewModelFactory
 import com.example.machapp.R
-// Importamos la función de extensión que creamos.
-// Asegúrate de que el paquete sea correcto (donde pusiste ViewExtensions.kt)
 import com.example.machapp.setGradientText
+import kotlinx.coroutines.launch
 
 class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
 
@@ -34,14 +34,17 @@ class MainMenuFragment : Fragment(R.layout.fragment_main_menu) {
 
         tvWelcome.setGradientText(R.color.welcome_gradient_start, R.color.welcome_gradient_end)
 
-        profileViewModel.currentUser.observe(viewLifecycleOwner) { user ->
-            if (user != null) {
-                tvWelcome.text = getString(R.string.main_menu_greeting, user.fullName)
-            } else {
-                tvWelcome.text = getString(R.string.main_menu_welcome_preview)
-            }
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            profileViewModel.currentUser.collect { user ->
+                if (user != null) {
+                    tvWelcome.text = getString(R.string.main_menu_greeting, user.fullName)
+                } else {
+                    tvWelcome.text = getString(R.string.main_menu_welcome_preview)
+                }
 
-            tvWelcome.setGradientText(R.color.welcome_gradient_start, R.color.welcome_gradient_end)
+                tvWelcome.setGradientText(R.color.welcome_gradient_start, R.color.welcome_gradient_end)
+            }
         }
 
         profileViewModel.loadCurrentUser()

@@ -7,16 +7,22 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.example.machapp.MachApp
 import com.example.machapp.databinding.FragmentEditProfileBinding
 import com.example.machapp.R
+import kotlinx.coroutines.launch
 
 class EditProfileFragment : Fragment() {
 
     private var _binding: FragmentEditProfileBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: ProfileViewModel by activityViewModels()
+    private val viewModel: ProfileViewModel by activityViewModels {
+        val app = (requireActivity().application as MachApp)
+        ProfileViewModelFactory(app.sessionManager, app.applicationContext)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -29,21 +35,28 @@ class EditProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
-            if (user != null) {
-                binding.nameEditText.setText(user.fullName)
-                binding.nicknameEditText.setText(user.username)
+        // Observar usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.currentUser.collect { user ->
+                if (user != null) {
+                    binding.nameEditText.setText(user.fullName)
+                    binding.nicknameEditText.setText(user.username)
+                }
             }
         }
 
-        viewModel.updateResult.observe(viewLifecycleOwner) { result ->
-            if (result == UpdateResult.SUCCESS) {
-                Toast.makeText(context, R.string.edit_profile_success, Toast.LENGTH_SHORT).show()
-                viewModel.clearUpdateResult()
-                findNavController().popBackStack()
-            } else if (result != null) {
-                binding.nameInputLayout.error = getString(R.string.edit_profile_error)
-                viewModel.clearUpdateResult()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.updateResult.collect { result ->
+                when (result) {
+                    UpdateResult.SUCCESS -> {
+                        Toast.makeText(context, R.string.edit_profile_success, Toast.LENGTH_SHORT).show()
+                        findNavController().popBackStack()
+                    }
+                    UpdateResult.FAIL_UNKNOWN -> {
+                        binding.nameInputLayout.error = getString(R.string.edit_profile_error)
+                    }
+                    else -> { }
+                }
             }
         }
 

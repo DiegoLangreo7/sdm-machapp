@@ -7,11 +7,13 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
 import com.example.machapp.databinding.FragmentLogInBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class LogInFragment : Fragment() {
 
@@ -39,27 +41,29 @@ class LogInFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observar el resultado del login
-        viewModel.authResult.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                AuthResult.SUCCESS -> {
-                    Toast.makeText(context, R.string.login_success, Toast.LENGTH_SHORT).show()
-                    findNavController().navigate(R.id.action_logInFragment_to_mainMenuFragment)
+        // Observar el resultado del login usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.authResult.collect { result ->
+                when (result) {
+                    AuthResult.SUCCESS -> {
+                        Toast.makeText(context, R.string.login_success, Toast.LENGTH_SHORT).show()
+                        findNavController().navigate(R.id.action_logInFragment_to_mainMenuFragment)
+                    }
+                    AuthResult.FAIL_INVALID_CREDENTIALS -> {
+                        binding.emailInputLayout.error = getString(R.string.login_invalid_credentials)
+                        binding.passwordInputLayout.error = " "
+                    }
+                    AuthResult.FAIL_EMAIL_NOT_VERIFIED -> {
+                        showEmailNotVerifiedDialog()
+                    }
+                    AuthResult.SUCCESS_VERIFICATION_SENT -> {
+                        Toast.makeText(context, R.string.login_verification_resent, Toast.LENGTH_LONG).show()
+                    }
+                    AuthResult.FAIL_UNKNOWN -> {
+                        binding.emailInputLayout.error = getString(R.string.login_error_unknown)
+                    }
+                    else -> { }
                 }
-                AuthResult.FAIL_INVALID_CREDENTIALS -> {
-                    binding.emailInputLayout.error = getString(R.string.login_invalid_credentials)
-                    binding.passwordInputLayout.error = " "
-                }
-                AuthResult.FAIL_EMAIL_NOT_VERIFIED -> {
-                    showEmailNotVerifiedDialog()
-                }
-                AuthResult.SUCCESS_VERIFICATION_SENT -> {
-                    Toast.makeText(context, R.string.login_verification_resent, Toast.LENGTH_LONG).show()
-                }
-                AuthResult.FAIL_UNKNOWN -> {
-                    binding.emailInputLayout.error = getString(R.string.login_error_unknown)
-                }
-                else -> { }
             }
         }
 

@@ -16,6 +16,7 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.machapp.MachApp
 import com.example.machapp.R
@@ -25,6 +26,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlinx.coroutines.launch
 
 /**
  * Fragment que utiliza la cámara para escanear códigos QR de rutinas.
@@ -76,17 +78,17 @@ class QrScannerFragment : Fragment() {
 
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        // Observar resultado de la copia
-        viewModel.copyResult.observe(viewLifecycleOwner) { result ->
-            hideLoading()
-            result?.let {
-                when (it) {
+        // Observar resultado de la copia usando Flow
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.copyResult.collect { result ->
+                hideLoading()
+                when (result) {
                     is CopyResult.Success -> {
                         Toast.makeText(requireContext(), R.string.qr_copy_success, Toast.LENGTH_SHORT).show()
                         findNavController().popBackStack()
                     }
                     is CopyResult.Error -> {
-                        Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
                         isProcessing = false
                     }
                     is CopyResult.AlreadyOwned -> {
@@ -98,7 +100,6 @@ class QrScannerFragment : Fragment() {
                         isProcessing = false
                     }
                 }
-                viewModel.clearCopyResult()
             }
         }
 
