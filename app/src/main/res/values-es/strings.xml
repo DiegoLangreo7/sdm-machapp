@@ -28,13 +28,18 @@
     <string name="signup_verification_ok">Entendido</string>
 
     <!-- main menu -->
-    <string name="main_menu_welcome">Bienvenido...</string>
+    <string name="main_menu_welcome">Bienvenido…</string>
     <string name="main_menu_welcome_preview">Bienvenido, Usuario</string>
     <string name="main_menu_card_routines">Rutinas</string>
-    <string name="main_menu_card_calendar">Calendario</string>
+    <string name="main_menu_card_calendar">Agenda</string>
     <string name="main_menu_card_progress">Progreso</string>
     <string name="main_menu_card_account">Cuenta</string>
     <string name="main_menu_greeting">Bienvenido, %1$s</string>
+    <string name="main_menu_subtitle">¿Listo para superar tus metas?</string>
+    <string name="main_menu_workouts_desc">Crea, comparte y explora</string>
+    <string name="main_menu_calendar_desc">Tu plan del día</string>
+    <string name="main_menu_progress_desc">Sigue tu progreso diario</string>
+    <string name="main_menu_account_desc">Configuración de perfil</string>
 
     <!-- profile -->
     <string name="profile_title">Cuenta</string>
@@ -62,7 +67,7 @@
     <string name="change_email_button_save">Guardar nuevo correo</string>
 
     <!-- change email messages -->
-    <string name="change_email_processing">Procesando...</string>
+    <string name="change_email_processing">Procesando…</string>
     <string name="change_email_fill_all_fields">Rellena todos los campos</string>
     <string name="change_email_invalid_format">El formato del email no es válido.</string>
     <string name="change_email_wrong_password">La contraseña es incorrecta</string>
@@ -84,14 +89,14 @@
     <string name="change_password_button_save">Guardar nueva contraseña</string>
 
     <!-- change password messages -->
-    <string name="change_password_processing">Procesando...</string>
+    <string name="change_password_processing">Procesando…</string>
     <string name="change_password_fill_all_fields">Rellena todos los campos</string>
     <string name="change_password_mismatch">Las nuevas contraseñas no coinciden</string>
     <string name="change_password_success">Contraseña actualizada</string>
     <string name="change_password_same_password">La nueva contraseña no puede ser igual a la anterior</string>
 
     <!-- edit profile messages -->
-    <string name="edit_profile_processing">Procesando...</string>
+    <string name="edit_profile_processing">Procesando…</string>
     <string name="edit_profile_fill_all_fields">Los campos no pueden estar vacíos</string>
     <string name="edit_profile_success">Perfil actualizado</string>
     <string name="edit_profile_error">Error al actualizar</string>
@@ -99,14 +104,14 @@
     <string name="edit_profile_image_error">Error al guardar la imagen</string>
 
     <!-- login messages -->
-    <string name="login_processing">Procesando...</string>
+    <string name="login_processing">Procesando…</string>
     <string name="login_fill_all_fields">Por favor rellena todos los campos</string>
     <string name="login_success">Inicio de sesión exitoso</string>
     <string name="login_invalid_credentials">Email o contraseña incorrectos</string>
     <string name="login_error_unknown">Error desconocido</string>
 
     <!-- signup messages -->
-    <string name="signup_processing">Procesando...</string>
+    <string name="signup_processing">Procesando…</string>
     <string name="signup_fill_all_fields">Por favor rellena todos los campos</string>
     <string name="signup_success">Usuario registrado</string>
     <string name="signup_email_exists">El email ya está en uso</string>
@@ -161,7 +166,7 @@
     <!-- %1$s se sustituye dinámicamente por el estado (ej. Sobrepeso) -->
     <string name="bmi_description_generic">Tu IMC indica %1$s. Consulta con un especialista.</string>
 
-    <string name="dialog_weight_confirmation_title">⚠️ Cambio de Peso Inusual</string>
+    <string name="dialog_weight_confirmation_title">Cambio de Peso Inusual</string>
     <string name="dialog_weight_confirmation_message">Has introducido un peso de %1$s kg, pero tu peso anterior era %2$s kg. Esto representa un cambio de %3$s%%.\n\n¿Estás seguro de que el peso introducido es correcto?</string>
     <string name="dialog_weight_confirm_yes">Sí, es correcto</string>
     <string name="dialog_weight_confirm_no">No, corregir</string>
@@ -186,7 +191,7 @@
     <string name="progress_steps_icon_desc">Icono de pasos</string>
 
     <!-- calendar -->
-    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
+    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en la agenda.</string>
     <string name="calendar_header_active">Rutina activa: %1$s</string>
     <string name="calendar_header_inactive">Sin rutina activa</string>
     <string name="calendar_previous_day">Día anterior</string>
@@ -199,7 +204,7 @@
     <string name="activity_title_workouts">Rutinas</string>
     <string name="activity_title_profile">Mi perfil</string>
     <string name="activity_title_progress">Mi Progreso</string>
-    <string name="activity_title_calendar">Calendario</string>
+    <string name="activity_title_calendar">Agenda</string>
     <string name="activity_title_workout_details">Detalles</string>
 
     <!-- menu workout actions -->
@@ -210,7 +215,7 @@
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Rutinas</string>
-    <string name="bottom_nav_calendar">Calendario</string>
+    <string name="bottom_nav_calendar">Agenda</string>
     <string name="bottom_nav_menu">Menú</string>
     <string name="bottom_nav_progress">Progreso</string>
     <string name="bottom_nav_profile">Perfil</string>
