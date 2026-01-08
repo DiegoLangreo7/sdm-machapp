@@ -31,10 +31,15 @@
     <string name="main_menu_welcome">Bienvenido...</string>
     <string name="main_menu_welcome_preview">Bienvenido, Usuario</string>
     <string name="main_menu_card_routines">Rutinas</string>
-    <string name="main_menu_card_calendar">Calendario</string>
+    <string name="main_menu_card_calendar">Agenda</string>
     <string name="main_menu_card_progress">Progreso</string>
     <string name="main_menu_card_account">Cuenta</string>
     <string name="main_menu_greeting">Bienvenido, %1$s</string>
+    <string name="main_menu_subtitle">¿Listo para superar tus metas?</string>
+    <string name="main_menu_workouts_desc">Crea, comparte y explora</string>
+    <string name="main_menu_calendar_desc">Tu plan del día</string>
+    <string name="main_menu_progress_desc">Sigue tu progreso diario</string>
+    <string name="main_menu_account_desc">Configuración de perfil</string>
 
     <!-- profile -->
     <string name="profile_title">Cuenta</string>
@@ -186,7 +191,7 @@
     <string name="progress_steps_icon_desc">Icono de pasos</string>
 
     <!-- calendar -->
-    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en el calendario.</string>
+    <string name="calendar_login_prompt">Inicia sesión para ver tu rutina en la agenda.</string>
     <string name="calendar_header_active">Rutina activa: %1$s</string>
     <string name="calendar_header_inactive">Sin rutina activa</string>
     <string name="calendar_previous_day">Día anterior</string>
@@ -199,7 +204,7 @@
     <string name="activity_title_workouts">Rutinas</string>
     <string name="activity_title_profile">Mi perfil</string>
     <string name="activity_title_progress">Mi Progreso</string>
-    <string name="activity_title_calendar">Calendario</string>
+    <string name="activity_title_calendar">Agenda</string>
     <string name="activity_title_workout_details">Detalles</string>
 
     <!-- menu workout actions -->
@@ -210,7 +215,7 @@
 
     <!-- nav drawer -->
     <string name="bottom_nav_routines">Rutinas</string>
-    <string name="bottom_nav_calendar">Calendario</string>
+    <string name="bottom_nav_calendar">Agenda</string>
     <string name="bottom_nav_menu">Menú</string>
     <string name="bottom_nav_progress">Progreso</string>
     <string name="bottom_nav_profile">Perfil</string>
