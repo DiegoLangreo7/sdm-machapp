@@ -61,9 +61,19 @@ class EveningTrainingReminderWorker(
         if (hasPending) {
             sendNotification()
         }
-
+        reScheduleForTomorrow()
         return Result.success()
     }
+    private fun reScheduleForTomorrow() {
+        ReminderScheduler.schedule(
+            context = applicationContext,
+            uniqueName = "evening_training_reminder",
+            workerClass = EveningTrainingReminderWorker::class.java,
+            hour = 20,
+            minute = 0
+        )
+    }
+
 
     private fun sendNotification() {
         val notification = NotificationCompat.Builder(

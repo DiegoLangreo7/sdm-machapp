@@ -325,4 +325,8 @@
     <string name="notif_training_evening_text">
 Aún no has completado todos los ejercicios de hoy. ¡No seas vago!
 </string>
+    <string name="notif_training_completed_title">Entrenamiento completado</string>
+    <string name="notif_training_completed_text">
+Has completado todos los ejercicios de hoy. ¡Buen trabajo!
+</string>
 </resources>

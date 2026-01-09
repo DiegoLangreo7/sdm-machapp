@@ -33,7 +33,17 @@ class MorningTrainingReminderWorker(
                     as NotificationManager
 
         notificationManager.notify(1001, notification)
-
+        reScheduleForTomorrow()
         return Result.success()
+    }
+
+    private fun reScheduleForTomorrow() {
+        ReminderScheduler.schedule(
+            context = applicationContext,
+            uniqueName = "morning_training_reminder",
+            workerClass = MorningTrainingReminderWorker::class.java,
+            hour = 8,
+            minute = 0
+        )
     }
 }

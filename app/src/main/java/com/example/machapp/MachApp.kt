@@ -1,6 +1,5 @@
 package com.example.machapp
 
-import android.annotation.SuppressLint
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.machapp.calendar.EveningTrainingReminderWorker
 import com.example.machapp.calendar.MorningTrainingReminderWorker
+import com.example.machapp.calendar.ReminderScheduler
 import com.example.machapp.data.SessionManager
 import java.time.Duration
 import java.time.LocalDateTime
@@ -25,31 +25,22 @@ class MachApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createTrainingNotificationChannel()
-        scheduleMorningTrainingReminder()
-        scheduleEveningTrainingReminder()
-    }
-    private fun scheduleMorningTrainingReminder() {
+        // Arranque inicial
+        ReminderScheduler.schedule(
+            this,
+            "morning_training_reminder",
+            MorningTrainingReminderWorker::class.java,
+            8,
+            0
+        )
 
-        val now = LocalDateTime.now()
-        var nextRun = now.withHour(8).withMinute(0).withSecond(0)
-
-        if (now >= nextRun) {
-            nextRun = nextRun.plusDays(1)
-        }
-
-        val delay = Duration.between(now, nextRun).toMillis()
-
-        val workRequest =
-            OneTimeWorkRequestBuilder<MorningTrainingReminderWorker>()
-                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                .build()
-
-        WorkManager.getInstance(this)
-            .enqueueUniqueWork(
-                "morning_training_reminder",
-                ExistingWorkPolicy.REPLACE,
-                workRequest
-            )
+        ReminderScheduler.schedule(
+            this,
+            "evening_training_reminder",
+            EveningTrainingReminderWorker::class.java,
+            20,
+            0
+        )
     }
 
     private fun createTrainingNotificationChannel() {
@@ -67,33 +58,10 @@ class MachApp : Application() {
                 description = channelDescription
             }
             val notificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
             notificationManager.createNotificationChannel(channel)
         }
-    }
-    private fun scheduleEveningTrainingReminder() {
-
-        val now = LocalDateTime.now()
-        var nextRun = now.withHour(20).withMinute(0).withSecond(0)
-
-        if (now >= nextRun) {
-            nextRun = nextRun.plusDays(1)
-        }
-
-        val delay = Duration.between(now, nextRun).toMillis()
-
-        val request =
-            OneTimeWorkRequestBuilder<EveningTrainingReminderWorker>()
-                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                .build()
-
-        WorkManager.getInstance(this)
-            .enqueueUniqueWork(
-                "evening_training_reminder",
-                ExistingWorkPolicy.REPLACE,
-                request
-            )
     }
 
 

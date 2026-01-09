@@ -322,5 +322,11 @@
     <string name="notif_training_evening_text">
 You haven’t completed all today’s exercises yet.Don’t slack off!
 </string>
+    <string name="notif_training_completed_title">Workout completed</string>
+    <string name="notif_training_completed_text">
+You have completed all today’s exercises. Great job!
+</string>
+
+
 
 </resources>
