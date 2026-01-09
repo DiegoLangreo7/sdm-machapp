@@ -140,6 +140,12 @@ class CalendarFragment : Fragment() {
                 updateProgressUI(progressData)
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.dayCompletedEvent.collect {
+                TrainingNotificationHelper.showTrainingCompleted(requireContext())
+            }
+        }
+
     }
 
     private fun changeDay(offset: Int) {

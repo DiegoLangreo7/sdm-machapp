@@ -5,13 +5,29 @@ import androidx.lifecycle.viewModelScope
 import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.WorkOut
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class CalendarViewModel : ViewModel() {
+    //prueba de notificacion
+    private var alreadyNotifiedToday = false
+
+    // ======= NUEVO: evento para notificación (lo consume el Fragment) =======
+    private val _dayCompletedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val dayCompletedEvent: SharedFlow<Unit> = _dayCompletedEvent.asSharedFlow()
+
+    // Para evitar duplicados cuando se recalcula el progreso muchas veces
+    private var lastNotifiedDateKey: String? = null
+    // ======================================================================
 
     private val firestore = FirebaseFirestore.getInstance()
 
@@ -76,7 +92,17 @@ class CalendarViewModel : ViewModel() {
     }
 
     fun loadDoneStatus(userId: String, dateKey: String) {
+        // ======= NUEVO: si cambia el día seleccionado, resetea flags =======
+        val previousDateKey = currentDateKey
         currentDateKey = dateKey
+        if (previousDateKey != dateKey) {
+            alreadyNotifiedToday = false
+            if (lastNotifiedDateKey != dateKey) {
+                // mantenemos lastNotifiedDateKey tal cual; solo evita duplicados por día
+            }
+        }
+        // ===================================================================
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 firestore.collection("users")
@@ -169,5 +195,19 @@ class CalendarViewModel : ViewModel() {
                 isCompleted = isCompleted
             )
         )
+
+        // ================= NUEVO: disparo de “día completado” (solo HOY) =================
+        val todayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+        val isCalendarShowingToday = currentDateKey == todayKey
+
+        if (isCalendarShowingToday && isCompleted && totalExercises > 0) {
+            // Evitar duplicados por recalculo
+            if (!alreadyNotifiedToday && lastNotifiedDateKey != currentDateKey) {
+                alreadyNotifiedToday = true
+                lastNotifiedDateKey = currentDateKey
+                _dayCompletedEvent.tryEmit(Unit)
+            }
+        }
+        // ================================================================================
     }
 }
