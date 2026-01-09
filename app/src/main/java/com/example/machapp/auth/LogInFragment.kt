@@ -141,7 +141,6 @@ class LogInFragment : Fragment() {
 
     private fun showForgotPasswordDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_forgot_password, null)
-        val emailInput = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.dialogEmailInputLayout)
         val emailEditText = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.dialogEmailEditText)
 
         // Pre-rellenar con el email si ya lo escribió
