@@ -16,6 +16,13 @@
     <string name="login_verification_resend">Reenviar email</string>
     <string name="login_verification_cancel">Cancelar</string>
     <string name="login_verification_resent">Se ha reenviado el email de verificación</string>
+    <string name="login_forgot_password">¿Has olvidado tu contraseña?</string>
+    <string name="login_forgot_password_title">Recuperar contraseña</string>
+    <string name="login_forgot_password_message">Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.</string>
+    <string name="login_forgot_password_send">Enviar</string>
+    <string name="login_password_reset_sent">Se ha enviado un correo de recuperación. Revisa tu bandeja de entrada.</string>
+    <string name="login_user_not_found">No existe una cuenta con este correo electrónico.</string>
+    <string name="login_enter_email">Por favor, ingresa tu correo electrónico.</string>
 
     <!--  sign up-->
     <string name="signup_title">Crear Cuenta</string>

@@ -62,6 +62,12 @@ class LogInFragment : Fragment() {
                     AuthResult.FAIL_UNKNOWN -> {
                         binding.emailInputLayout.error = getString(R.string.login_error_unknown)
                     }
+                    AuthResult.SUCCESS_PASSWORD_RESET_SENT -> {
+                        Toast.makeText(context, R.string.login_password_reset_sent, Toast.LENGTH_LONG).show()
+                    }
+                    AuthResult.FAIL_USER_NOT_FOUND -> {
+                        Toast.makeText(context, R.string.login_user_not_found, Toast.LENGTH_SHORT).show()
+                    }
                     else -> { }
                 }
             }
@@ -87,6 +93,10 @@ class LogInFragment : Fragment() {
 
         binding.signUpPrompt.setOnClickListener {
             findNavController().navigate(R.id.action_logInFragment_to_signUpFragment)
+        }
+
+        binding.forgotPasswordPrompt.setOnClickListener {
+            showForgotPasswordDialog()
         }
     }
 
@@ -126,6 +136,33 @@ class LogInFragment : Fragment() {
                 dialog.dismiss()
             }
             .setCancelable(true)
+            .show()
+    }
+
+    private fun showForgotPasswordDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_forgot_password, null)
+        val emailInput = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.dialogEmailInputLayout)
+        val emailEditText = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.dialogEmailEditText)
+
+        // Pre-rellenar con el email si ya lo escribió
+        emailEditText.setText(binding.emailEditText.text.toString().trim())
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.login_forgot_password_title)
+            .setMessage(R.string.login_forgot_password_message)
+            .setView(dialogView)
+            .setPositiveButton(R.string.login_forgot_password_send) { dialog, _ ->
+                val email = emailEditText.text.toString().trim()
+                if (email.isEmpty()) {
+                    Toast.makeText(context, R.string.login_enter_email, Toast.LENGTH_SHORT).show()
+                } else {
+                    viewModel.sendPasswordResetEmail(email)
+                    dialog.dismiss()
+                }
+            }
+            .setNegativeButton(R.string.login_verification_cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
             .show()
     }
 
