@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         R.id.editProfileFragment to R.string.edit_profile_title,
         R.id.changePasswordFragment to R.string.change_password_title,
         R.id.changeEmailFragment to R.string.change_email_title,
+        R.id.changeNotificationFragment to R.string.notification_settings,
         R.id.addWorkOutFragment to R.string.add_workout_title_add,
         R.id.communityWorkoutsFragment to R.string.community_routines_title
     )
