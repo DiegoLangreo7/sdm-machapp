@@ -326,7 +326,9 @@ You haven’t completed all today’s exercises yet.Don’t slack off!
     <string name="notif_training_completed_text">
 You have completed all today’s exercises. Great job!
 </string>
-
+    <string name="notification_settings">Notification settings</string>
+    <string name="morning_notification">Change morning notification</string>
+    <string name="evening_notification">Change evening notification</string>
 
 
 </resources>

@@ -66,6 +66,13 @@ class ProfileFragment : Fragment() {
             findNavController().navigate(R.id.action_profileFragment_to_changePasswordFragment)
         }
 
+        binding.changeNotification.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_profileFragment_to_notificationSettingsFragment
+            )
+        }
+
+
     }
 
     override fun onDestroyView() {

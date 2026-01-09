@@ -329,4 +329,7 @@ Aún no has completado todos los ejercicios de hoy. ¡No seas vago!
     <string name="notif_training_completed_text">
 Has completado todos los ejercicios de hoy. ¡Buen trabajo!
 </string>
+    <string name="notification_settings">Ajustes de notificaciones</string>
+    <string name="morning_notification">Ajusta la notificación mañanera</string>
+    <string name="evening_notification">Ajusta la notificación de la tarde</string>
 </resources>

@@ -46,6 +46,11 @@
             app:destination="@id/logInFragment"
             app:popUpTo="@id/nav_principal"
             app:popUpToInclusive="true"/>
+        <action
+            android:id="@+id/action_profileFragment_to_notificationSettingsFragment"
+            app:destination="@id/changeNotificationFragment"
+            app:popUpTo="@id/nav_principal"
+            app:popUpToInclusive="true"/>
     </fragment>
     <fragment
         android:id="@+id/workOutFragment"
@@ -114,6 +119,11 @@
         android:name="com.example.machapp.profile.ChangeEmailFragment"
         android:label="fragment_change_email"
         tools:layout="@layout/fragment_change_email" />
+    <fragment
+        android:id="@+id/changeNotificationFragment"
+        android:name="com.example.machapp.profile.NotificationSettingsFragment"
+        android:label="fragment_notification_settings"
+        tools:layout="@layout/fragment_notification_settings"  />
     <fragment
         android:id="@+id/workOutDetailsFragment"
         android:name="com.example.machapp.workout.WorkOutDetailsFragment"
