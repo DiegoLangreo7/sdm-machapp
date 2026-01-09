@@ -18,6 +18,12 @@ import androidx.navigation.NavOptions
 import androidx.core.view.get
 import androidx.core.view.size
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var appBarConfig: AppBarConfiguration
@@ -35,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         R.id.editProfileFragment to R.string.edit_profile_title,
         R.id.changePasswordFragment to R.string.change_password_title,
         R.id.changeEmailFragment to R.string.change_email_title,
+        R.id.changeNotificationFragment to R.string.notification_settings,
         R.id.addWorkOutFragment to R.string.add_workout_title_add,
         R.id.communityWorkoutsFragment to R.string.community_routines_title
     )
@@ -45,6 +52,11 @@ class MainActivity : AppCompatActivity() {
         R.id.logInFragment,
         R.id.signUpFragment
     )
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,6 +128,8 @@ class MainActivity : AppCompatActivity() {
 
             // Mostrar/ocultar AppBar según destino y título
             applyActionBarVisibility(destination.id)
+            //Pedir permiso de las notificaciones
+            askNotificationPermissionIfNeeded()
         }
     }
 
@@ -136,4 +150,20 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp(appBarConfig) || super.onSupportNavigateUp()
     }
+    private fun askNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val permission = Manifest.permission.POST_NOTIFICATIONS
+            when {
+                ContextCompat.checkSelfPermission(
+                    this,
+                    permission
+                ) == PackageManager.PERMISSION_GRANTED -> {
+                }
+                else -> {
+                    requestNotificationPermissionLauncher.launch(permission)
+                }
+            }
+        }
+    }
+
 }

@@ -5,13 +5,25 @@ import androidx.lifecycle.viewModelScope
 import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.WorkOut
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class CalendarViewModel : ViewModel() {
+    //prueba de notificacion
+    private var alreadyNotifiedToday = false
+    private val _dayCompletedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val dayCompletedEvent: SharedFlow<Unit> = _dayCompletedEvent.asSharedFlow()
+
+    private var lastNotifiedDateKey: String? = null
 
     private val firestore = FirebaseFirestore.getInstance()
 
@@ -76,7 +88,14 @@ class CalendarViewModel : ViewModel() {
     }
 
     fun loadDoneStatus(userId: String, dateKey: String) {
+        val previousDateKey = currentDateKey
         currentDateKey = dateKey
+        if (previousDateKey != dateKey) {
+            alreadyNotifiedToday = false
+            if (lastNotifiedDateKey != dateKey) {
+            }
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 firestore.collection("users")
@@ -142,7 +161,6 @@ class CalendarViewModel : ViewModel() {
         val allExercises = _exercises.value
         val doneMap = _doneMap.value
 
-        // Filtrar solo los ejercicios del día actual
         val todayExercises = allExercises.filter {
             it.dayCode.equals(currentDayCode, ignoreCase = true)
         }
@@ -169,5 +187,16 @@ class CalendarViewModel : ViewModel() {
                 isCompleted = isCompleted
             )
         )
+
+        val todayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+        val isCalendarShowingToday = currentDateKey == todayKey
+
+        if (isCalendarShowingToday && isCompleted && totalExercises > 0) {
+            if (!alreadyNotifiedToday && lastNotifiedDateKey != currentDateKey) {
+                alreadyNotifiedToday = true
+                lastNotifiedDateKey = currentDateKey
+                _dayCompletedEvent.tryEmit(Unit)
+            }
+        }
     }
 }
