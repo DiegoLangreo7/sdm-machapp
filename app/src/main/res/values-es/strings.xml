@@ -318,4 +318,11 @@
     <string name="qr_close">Cerrar</string>
     <string name="exercise_image">Imagen del ejercicio</string>
     <string name="mark_as_done">Marcar como hecho</string>
+    <!--Notifications workouts -->
+    <string name="notif_training_morning_title">Recordatorio de entrenamiento</string>
+    <string name="notif_training_morning_text">¡Llego el momento! No te olvides de entrenar hoy</string>
+    <string name="notif_training_evening_title">Entrenamiento pendiente</string>
+    <string name="notif_training_evening_text">
+Aún no has completado todos los ejercicios de hoy. ¡No seas vago!
+</string>
 </resources>

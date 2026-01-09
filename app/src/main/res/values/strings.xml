@@ -315,4 +315,12 @@
     <string name="qr_close">Close</string>
     <string name="exercise_image">Exercise image</string>
     <string name="mark_as_done">Mark as done</string>
+    <!--Notifications workouts -->
+    <string name="notif_training_morning_title">Training reminder</string>
+    <string name="notif_training_morning_text">Time to shine! Don’t forget to work out!</string>
+    <string name="notif_training_evening_title">Workout not completed</string>
+    <string name="notif_training_evening_text">
+You haven’t completed all today’s exercises yet.Don’t slack off!
+</string>
+
 </resources>
