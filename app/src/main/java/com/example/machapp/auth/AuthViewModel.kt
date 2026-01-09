@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.machapp.data.SessionManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,9 @@ enum class AuthResult {
     FAIL_INVALID_CREDENTIALS,
     FAIL_UNKNOWN,
     SUCCESS_VERIFICATION_SENT,
-    FAIL_EMAIL_NOT_VERIFIED
+    FAIL_EMAIL_NOT_VERIFIED,
+    SUCCESS_PASSWORD_RESET_SENT,
+    FAIL_USER_NOT_FOUND
 }
 
 class AuthViewModel(
@@ -118,6 +121,20 @@ class AuthViewModel(
                     auth.signOut()
                     _authResult.emit(AuthResult.SUCCESS_VERIFICATION_SENT)
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _authResult.emit(AuthResult.FAIL_UNKNOWN)
+            }
+        }
+    }
+
+    fun sendPasswordResetEmail(email: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                auth.sendPasswordResetEmail(email).await()
+                _authResult.emit(AuthResult.SUCCESS_PASSWORD_RESET_SENT)
+            } catch (e: FirebaseAuthInvalidUserException) {
+                _authResult.emit(AuthResult.FAIL_USER_NOT_FOUND)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _authResult.emit(AuthResult.FAIL_UNKNOWN)
