@@ -6,6 +6,7 @@ import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.machapp.R
+import kotlinx.coroutines.flow.first
 
 class MorningTrainingReminderWorker(
     context: Context,
@@ -37,13 +38,16 @@ class MorningTrainingReminderWorker(
         return Result.success()
     }
 
-    private fun reScheduleForTomorrow() {
+    private suspend fun reScheduleForTomorrow() {
+        val prefs = NotificationPreferences(applicationContext)
+        val (h, m) = prefs.morningTime.first()
+
         ReminderScheduler.schedule(
             context = applicationContext,
             uniqueName = "morning_training_reminder",
             workerClass = MorningTrainingReminderWorker::class.java,
-            hour = 8,
-            minute = 0
+            hour = h,
+            minute = m
         )
     }
 }

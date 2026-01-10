@@ -3,18 +3,11 @@ package com.example.machapp
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.Context
 import android.os.Build
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.example.machapp.calendar.EveningTrainingReminderWorker
 import com.example.machapp.calendar.MorningTrainingReminderWorker
 import com.example.machapp.calendar.ReminderScheduler
 import com.example.machapp.data.SessionManager
-import java.time.Duration
-import java.time.LocalDateTime
-import java.util.concurrent.TimeUnit
 
 class MachApp : Application() {
 

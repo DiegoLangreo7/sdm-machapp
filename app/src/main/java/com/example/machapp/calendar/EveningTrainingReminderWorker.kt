@@ -46,12 +46,12 @@ class EveningTrainingReminderWorker(
         val doneSnapshot = db.collection("users")
             .document(userId)
             .collection("exerciseStatus")
-            .whereEqualTo("dateKey", dateKey)
+            .whereEqualTo("date", dateKey)
             .get()
             .await()
 
         val doneMap = doneSnapshot.documents.associate {
-            it.getString("exerciseId")!! to it.getBoolean("isCompleted")!!
+            it.getString("exerciseId")!! to (it.getBoolean("done") ==true)
         }
 
         val hasPending = exercisesSnapshot.documents.any { doc ->
