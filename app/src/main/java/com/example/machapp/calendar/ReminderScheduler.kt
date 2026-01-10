@@ -3,7 +3,7 @@ package com.example.machapp.calendar
 import android.content.Context
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
-import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import java.time.LocalDateTime
 import java.time.Duration
@@ -32,14 +32,14 @@ object ReminderScheduler {
         val delay = Duration.between(now, nextRun).toMillis()
 
         val request =
-            OneTimeWorkRequestBuilder<ListenableWorker>()
+            OneTimeWorkRequest.Builder(workerClass)
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
                 .build()
 
         WorkManager.getInstance(context)
             .enqueueUniqueWork(
                 uniqueName,
-                ExistingWorkPolicy.REPLACE,
+                    ExistingWorkPolicy.REPLACE,
                 request
             )
     }
