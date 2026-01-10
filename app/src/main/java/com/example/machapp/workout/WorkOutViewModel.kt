@@ -23,7 +23,7 @@ class WorkOutViewModel(
     companion object {
         const val KEY_SECTION_USER = "KEY_USER_SECTION"
         const val KEY_SECTION_COMMUNITY = "KEY_COMMUNITY_SECTION"
-        private const val ADMIN_USER = "XcdFkJB1XfYoPyw4FaMqfK2rlp63"
+        private const val ADMIN_USER = "cjGedfQ0RdPd0DKqPlx3VY71hbi1"
         private const val COMMUNITY_PREVIEW_LIMIT = 4
     }
 

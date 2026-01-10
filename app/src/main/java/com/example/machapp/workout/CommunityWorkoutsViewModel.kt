@@ -17,7 +17,7 @@ class CommunityWorkoutsViewModel(
 ) : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
-    private val ADMIN_USER = "XcdFkJB1XfYoPyw4FaMqfK2rlp63"
+    private val ADMIN_USER = "cjGedfQ0RdPd0DKqPlx3VY71hbi1"
 
     private val _allWorkouts = MutableStateFlow<List<WorkOut>>(emptyList())
     private val _filteredWorkouts = MutableStateFlow<List<WorkOut>>(emptyList())
