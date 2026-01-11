@@ -89,15 +89,18 @@ class CalendarFragment : Fragment() {
         btnNextDay.setOnClickListener { changeDay(1) }
 
         headerContainer.setOnClickListener {
-            if (activeWorkout != null) {
-                // Si hay rutina activa, ir a los detalles
-                val args = Bundle().apply { putParcelable("arg_workout", activeWorkout) }
-                findNavController().navigate(R.id.workOutDetailsFragment, args)
-            } else {
-                // Si no hay rutina activa, ir al fragmento de rutinas para elegir una
-                findNavController().navigate(R.id.workOutFragment)
+            val workoutToOpen = activeWorkout ?: return@setOnClickListener
+
+            viewModel.loadForWorkout(workoutToOpen)
+
+            val args = Bundle().apply {
+                putParcelable("arg_workout", workoutToOpen)
             }
+
+            findNavController().navigate(R.id.workOutDetailsFragment, args)
         }
+
+
 
         userId?.let { viewModel.loadForUser(it) }
 

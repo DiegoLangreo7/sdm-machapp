@@ -2,8 +2,8 @@ package com.example.machapp.calendar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.machapp.workout.Exercise
 import com.example.machapp.workout.WorkOut
+import com.example.machapp.workout.Exercise
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -27,6 +27,7 @@ class CalendarViewModel : ViewModel() {
 
     private val firestore = FirebaseFirestore.getInstance()
 
+
     private val _exercises = MutableStateFlow<List<Exercise>>(emptyList())
     val exercises: StateFlow<List<Exercise>> = _exercises.asStateFlow()
 
@@ -41,6 +42,7 @@ class CalendarViewModel : ViewModel() {
 
     private var currentDayCode: String = ""
     private var currentDateKey: String = ""
+
 
     fun loadForUser(userId: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -86,6 +88,32 @@ class CalendarViewModel : ViewModel() {
             }
         }
     }
+    fun loadForWorkout(workOut: WorkOut) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                // Emitimos el workout seleccionado
+                _activeWorkout.emit(workOut)
+
+                // Cargamos ejercicios por workoutId (sin mirar user)
+                firestore.collection("exercises")
+                    .whereEqualTo("workoutId", workOut.id)
+                    .get()
+                    .addOnSuccessListener { query ->
+                        val list = query.documents.mapNotNull { doc ->
+                            doc.toObject(Exercise::class.java)?.apply {
+                                id = doc.id
+                            }
+                        }
+                        viewModelScope.launch {
+                            _exercises.emit(list)
+                        }
+                    }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
 
     fun loadDoneStatus(userId: String, dateKey: String) {
         val previousDateKey = currentDateKey
